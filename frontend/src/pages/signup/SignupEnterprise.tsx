@@ -341,7 +341,7 @@ export default function SignupEnterprise() {
                             value={w.form.password}
                             onChange={(v) => w.setField("password", v)}
                             onBlur={() => w.markTouched(["password"])}
-                            placeholder="Min. 6 characters"
+                            placeholder="Min. 8 characters"
                             icon={Lock}
                             error={w.fieldError("password")}
                             type={w.showPassword ? "text" : "password"}

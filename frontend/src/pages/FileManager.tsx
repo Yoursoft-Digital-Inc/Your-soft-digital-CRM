@@ -1,6 +1,7 @@
 // src/pages/FileManager.tsx
 
 import React, { useRef, useState, useCallback, useMemo, useEffect } from "react";
+import { canPerformAction } from "@/lib/access-control";
 import { useSearchParams } from "react-router-dom";
 // import { Sidebar } from "@/components/Sidebar"; // Removed: global sidebar in App.tsx
 import { motion, AnimatePresence } from "framer-motion";
@@ -1213,6 +1214,9 @@ const FileManagerPage = () => {
 
   // Dialogs
   const [showCreateFolder, setShowCreateFolder] = useState(false);
+  // Buttons the server would refuse are not shown.
+  const canCreateFolders = canPerformAction("folders", "create");
+  const canUploadFiles = canPerformAction("files", "create");
   const [showShareDialog, setShowShareDialog] = useState(false);
   const [shareItem, setShareItem] = useState<FileItem | null>(null);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
@@ -1435,7 +1439,13 @@ const FileManagerPage = () => {
       try {
         await apiUploadFile(
           file,
-          { folderId: currentFolderId || undefined },
+          {
+            folderId: currentFolderId || undefined,
+            // Opened from a job/client/lead ("Manage Files"): link the upload to it.
+            projectId: projectFilterId,
+            clientId: clientFilterId,
+            leadId: leadFilterId,
+          },
           (pct) => {
             setUploadingFiles((prev) =>
               prev.map((f) => f.id === uploadId ? { ...f, progress: pct } : f)
@@ -1889,14 +1899,18 @@ const FileManagerPage = () => {
                   <Icon name="arrowLeft" size={17} />
                 </button>
               ) : null}
+              {canCreateFolders && (
               <button type="button" className="btn outline" onClick={() => setShowCreateFolder(true)}>
                 <Icon name="plus" size={17} />
                 New Folder
               </button>
+              )}
+              {canUploadFiles && (
               <button type="button" className="btn accent" onClick={handleUploadClick}>
                 <Icon name="upload" size={17} />
                 Upload Files
               </button>
+              )}
             </>
           }
         >
@@ -2091,14 +2105,18 @@ const FileManagerPage = () => {
                     action={
                       !isTrashView ? (
                         <div className="fmx-empty-actions">
+                          {canUploadFiles && (
                           <button type="button" className="btn accent" onClick={handleUploadClick}>
                             <Icon name="upload" size={16} />
                             Upload Files
                           </button>
+                          )}
+                          {canCreateFolders && (
                           <button type="button" className="btn outline" onClick={() => setShowCreateFolder(true)}>
                             <Icon name="plus" size={16} />
                             New Folder
                           </button>
+                          )}
                         </div>
                       ) : undefined
                     }

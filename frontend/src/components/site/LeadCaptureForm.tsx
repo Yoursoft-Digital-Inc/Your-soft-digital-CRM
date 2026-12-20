@@ -80,11 +80,10 @@ export function LeadCaptureForm({
 
     sessionStorage.setItem(PUBLIC_SITE_DRAFT_KEY, JSON.stringify(payload));
 
+    // The address travels in the session draft above, never in the URL
+    // (URLs end up in browser history, logs and analytics).
     const params = new URLSearchParams();
     params.set("intent", requestType);
-    if ((showAddress ? formData.address : initialAddress).trim()) {
-      params.set("address", (showAddress ? formData.address : initialAddress).trim());
-    }
 
     toast.success("Details saved. Continue in ZODO to finish.");
     navigate(`/signup?${params.toString()}`);

@@ -28,6 +28,7 @@ type PriorityValue = ProjectWizardFormValues["priority"];
 interface Step1BasicInfoProps {
   stageOptions: Array<{ id: string; name: string; color?: string }>;
   isLoadingStages?: boolean;
+  stagesError?: boolean;
 }
 
 function FieldError({ message }: { message?: string }) {
@@ -40,7 +41,7 @@ function FieldError({ message }: { message?: string }) {
   );
 }
 
-export function Step1BasicInfo({ stageOptions, isLoadingStages }: Step1BasicInfoProps) {
+export function Step1BasicInfo({ stageOptions, isLoadingStages, stagesError }: Step1BasicInfoProps) {
   const {
     register,
     setValue,
@@ -74,7 +75,7 @@ export function Step1BasicInfo({ stageOptions, isLoadingStages }: Step1BasicInfo
     <div className="space-y-4">
       <Card className="border-[rgba(15,23,42,0.08)]">
         <CardHeader className="pb-3">
-          <CardTitle className="text-sm font-semibold text-foreground">Step 2: Basic Information</CardTitle>
+          <CardTitle className="text-sm font-semibold text-foreground">Basic Information</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
@@ -166,7 +167,7 @@ export function Step1BasicInfo({ stageOptions, isLoadingStages }: Step1BasicInfo
                   ))}
                 </SelectContent>
               </Select>
-              <FieldError message={errors.stageSelection?.message} />
+              <FieldError message={stagesError ? "Pipeline stages could not be loaded. Refresh the page to try again." : errors.stageSelection?.message} />
             </div>
           </div>
 

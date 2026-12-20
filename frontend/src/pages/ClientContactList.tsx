@@ -324,18 +324,20 @@ type ContactActions = {
   onToggleFavorite: () => void;
   onSendEmail: () => void;
   onCall: () => void;
+  /** Edit/Delete show only when the role holds contacts.update / contacts.delete. */
+  canEdit?: boolean;
+  canDelete?: boolean;
 };
 
 const contactMenuItems = (contact: Contact, a: ContactActions) => [
   { label: "Open profile", icon: "eye", run: a.onOpen },
   ...(contact.clientId ? [{ label: "Open client account", icon: "home", run: a.onViewClient }] : []),
-  { label: "Edit contact", icon: "edit", run: a.onEdit },
+  ...(a.canEdit !== false ? [{ label: "Edit contact", icon: "edit", run: a.onEdit }] : []),
   { label: contact.isFavorite ? "Remove from favorites" : "Add to favorites", icon: "star", run: a.onToggleFavorite },
   "divider",
   ...(contact.contactEmail ? [{ label: "Send email", icon: "mail", run: a.onSendEmail }] : []),
   ...(contact.contactNo ? [{ label: "Call", icon: "phone", run: a.onCall }] : []),
-  "divider",
-  { label: "Delete", icon: "trash", tone: "danger", run: a.onDelete },
+  ...(a.canDelete !== false ? ["divider", { label: "Delete", icon: "trash", tone: "danger", run: a.onDelete }] : []),
 ];
 
 const HouseThumb = ({ contact, size = 30 }: { contact: Contact; size?: number }) => (
@@ -614,12 +616,16 @@ const ContactDetailDrawer = ({
     }
     footer={
       <>
-        <button type="button" className="btn soft" onClick={actions.onDelete}>
-          <TplIcon name="trash" size={17} /> Delete
-        </button>
-        <button type="button" className="btn accent" onClick={actions.onEdit}>
-          <TplIcon name="pencil" size={17} /> Edit contact
-        </button>
+        {actions.canDelete !== false ? (
+          <button type="button" className="btn soft" onClick={actions.onDelete}>
+            <TplIcon name="trash" size={17} /> Delete
+          </button>
+        ) : null}
+        {actions.canEdit !== false ? (
+          <button type="button" className="btn accent" onClick={actions.onEdit}>
+            <TplIcon name="pencil" size={17} /> Edit contact
+          </button>
+        ) : null}
       </>
     }
   >
@@ -1174,6 +1180,8 @@ const ClientContactListPage = () => {
   const { toast } = useToast();
   const { isMobile, isTablet } = useIsMobile();
   const canCreateContacts = useCanPerformAction("contacts", "create");
+  const canUpdateContacts = useCanPerformAction("contacts", "update");
+  const canDeleteContacts = useCanPerformAction("contacts", "delete");
   const importInputRef = useRef<HTMLInputElement>(null);
 
   // State
@@ -1627,6 +1635,8 @@ const ClientContactListPage = () => {
     onToggleFavorite: () => handleToggleFavorite(contact.id),
     onSendEmail: () => handleSendEmail(contact),
     onCall: () => handleCall(contact),
+    canEdit: canUpdateContacts,
+    canDelete: canDeleteContacts,
   });
 
   const segments = (() => {
@@ -1687,11 +1697,11 @@ const ClientContactListPage = () => {
             <button type="button" className="btn sm soft" onClick={clearFilters}>
               <TplIcon name="close" size={15} /> Clear Filters
             </button>
-          ) : (
+          ) : canCreateContacts ? (
             <button type="button" className="btn sm accent" onClick={openAddDialog}>
               <TplIcon name="userPlus" size={15} /> Add Contact
             </button>
-          )
+          ) : undefined
         }
       />
     );
@@ -1794,11 +1804,13 @@ const ClientContactListPage = () => {
         <button type="button" className="btn outline" onClick={handleExportContacts} aria-label="Export as CSV">
           <TplIcon name="download" size={17} /> <span className="plc-hide-sm">Export</span>
         </button>
-        <button type="button" className="btn outline" disabled={isImporting || !canCreateContacts} onClick={() => importInputRef.current?.click()}>
-          {isImporting ? <Loader2 size={16} className="animate-spin" /> : <TplIcon name="upload" size={17} />}{" "}
-          <span className="plc-hide-sm">{isImporting ? "Importing..." : "Import"}</span>
-        </button>
-        {!isMobile ? (
+        {canCreateContacts ? (
+          <button type="button" className="btn outline" disabled={isImporting} onClick={() => importInputRef.current?.click()}>
+            {isImporting ? <Loader2 size={16} className="animate-spin" /> : <TplIcon name="upload" size={17} />}{" "}
+            <span className="plc-hide-sm">{isImporting ? "Importing..." : "Import"}</span>
+          </button>
+        ) : null}
+        {!isMobile && canCreateContacts ? (
           <button type="button" className="btn accent" onClick={openAddDialog}>
             <TplIcon name="userPlus" size={17} /> Add Contact
           </button>
@@ -1991,14 +2003,16 @@ const ClientContactListPage = () => {
 
       {isMobile ? (
         <>
-          <button
-            type="button"
-            onClick={openAddDialog}
-            className="mobile-create-fab btn accent plc-fab"
-            aria-label="Add Contact"
-          >
-            <TplIcon name="userPlus" size={22} />
-          </button>
+          {canCreateContacts ? (
+            <button
+              type="button"
+              onClick={openAddDialog}
+              className="mobile-create-fab btn accent plc-fab"
+              aria-label="Add Contact"
+            >
+              <TplIcon name="userPlus" size={22} />
+            </button>
+          ) : null}
           <Drawer open={isFilterDrawerOpen} onOpenChange={setIsFilterDrawerOpen}>
             <DrawerContent className="max-h-[80vh] rounded-t-[24px] border-none bg-card">
               <DrawerHeader className="px-5 pb-2 text-left">
@@ -2051,6 +2065,8 @@ const ClientContactListPage = () => {
           onViewClient={() => openContactClientDetail(viewingContact)}
           onEdit={actionsFor(viewingContact).onEdit}
           onDelete={actionsFor(viewingContact).onDelete}
+          canEdit={canUpdateContacts}
+          canDelete={canDeleteContacts}
           onToggleFavorite={() => handleToggleFavorite(viewingContact.id)}
           onSendEmail={() => handleSendEmail(viewingContact)}
           onCall={() => handleCall(viewingContact)}

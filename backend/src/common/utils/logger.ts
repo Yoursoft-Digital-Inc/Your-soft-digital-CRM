@@ -1,8 +1,19 @@
 import winston from 'winston';
 import path from 'path';
 import { config } from '../../config';
+import { redactLogValue, redactText } from './redact';
 
 const { combine, timestamp, printf, colorize, errors } = winston.format;
+
+// Keep personal data (emails, phone numbers, names) out of every log line.
+const redactPii = winston.format((info) => {
+  for (const key of Object.keys(info)) {
+    if (key === 'level' || key === 'stack') continue;
+    (info as Record<string, unknown>)[key] = redactLogValue((info as Record<string, unknown>)[key]);
+  }
+  if (typeof info.message === 'string') info.message = redactText(info.message);
+  return info;
+});
 
 // Custom log format
 const logFormat = printf(({ level, message, timestamp, stack, ...metadata }) => {
@@ -56,6 +67,7 @@ if (config.app.isProduction) {
 
 export const logger = winston.createLogger({
   level: config.logging.level,
+  format: redactPii(),
   transports,
   exitOnError: false,
 });

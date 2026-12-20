@@ -1,4 +1,5 @@
 import fs from 'fs/promises';
+import { escapeHtml } from '../../common/utils/escape-html';
 import path from 'path';
 import { TicketStatus } from '@prisma/client';
 import { BadRequestError, NotFoundError } from '../../common/errors/HttpErrors';
@@ -156,19 +157,19 @@ export class SupportTicketsService {
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
             <div style="background: #0891B2; color: white; padding: 20px; border-radius: 8px 8px 0 0;">
               <h2 style="margin: 0;">New Support Ticket</h2>
-              <p style="margin: 6px 0 0; opacity: 0.9;">${ticket.ticketNumber}</p>
+              <p style="margin: 6px 0 0; opacity: 0.9;">${escapeHtml(ticket.ticketNumber)}</p>
             </div>
             <div style="border: 1px solid #e2e8f0; border-top: none; padding: 20px; border-radius: 0 0 8px 8px;">
               <table style="width: 100%; border-collapse: collapse;">
-                <tr><td style="padding: 8px 0; color: #64748b; width: 120px;">Subject:</td><td style="padding: 8px 0; font-weight: 600;">${ticket.subject}</td></tr>
-                <tr><td style="padding: 8px 0; color: #64748b;">Priority:</td><td style="padding: 8px 0;">${ticket.priority}</td></tr>
-                <tr><td style="padding: 8px 0; color: #64748b;">Category:</td><td style="padding: 8px 0;">${ticket.category}</td></tr>
-                <tr><td style="padding: 8px 0; color: #64748b;">Requester:</td><td style="padding: 8px 0;">${ticket.requesterName} (${ticket.requesterEmail})</td></tr>
+                <tr><td style="padding: 8px 0; color: #64748b; width: 120px;">Subject:</td><td style="padding: 8px 0; font-weight: 600;">${escapeHtml(ticket.subject)}</td></tr>
+                <tr><td style="padding: 8px 0; color: #64748b;">Priority:</td><td style="padding: 8px 0;">${escapeHtml(ticket.priority)}</td></tr>
+                <tr><td style="padding: 8px 0; color: #64748b;">Category:</td><td style="padding: 8px 0;">${escapeHtml(ticket.category)}</td></tr>
+                <tr><td style="padding: 8px 0; color: #64748b;">Requester:</td><td style="padding: 8px 0;">${escapeHtml(ticket.requesterName)} (${escapeHtml(ticket.requesterEmail)})</td></tr>
                 <tr><td style="padding: 8px 0; color: #64748b;">Attachments:</td><td style="padding: 8px 0;">${emailAttachments.length > 0 ? `${emailAttachments.length} file(s)` : 'None'}</td></tr>
               </table>
               <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 16px 0;">
               <h3 style="color: #0f172a; margin: 0 0 8px;">Description</h3>
-              <p style="color: #475569; line-height: 1.6; white-space: pre-wrap;">${ticket.description}</p>
+              <p style="color: #475569; line-height: 1.6; white-space: pre-wrap;">${escapeHtml(ticket.description)}</p>
             </div>
           </div>
         `,

@@ -15,6 +15,7 @@ import { activityLogger } from '../../common/services/activity-logger.service';
 import { proposalsService } from './proposals.service';
 import { proposalReminderService } from './proposal-reminder.service';
 import { LeadStatus, CommunicationType } from '@prisma/client';
+import { tenantSlot } from '../../common/utils/tenant-time';
 const APP_BASE_URL = process.env.APP_BASE_URL || process.env.FRONTEND_URL || '';
 
 // ============================================================================
@@ -61,17 +62,10 @@ export class Stage4SendWorkflowService {
             leadName: event.leadName,
         });
 
+        // Delivery (automations 1-2) already happened in
+        // proposalsService.sendProposal: proposal.sent is emitted only once
+        // the email or SMS went out.
         const results = await Promise.allSettled([
-            // Automation 1: Email proposal (if email delivery selected)
-            (event.deliveryMethod === 'email' || event.deliveryMethod === 'email_sms')
-                ? this.sendProposalEmail(event)
-                : Promise.resolve(),
-
-            // Automation 2: SMS proposal link (if SMS delivery selected)
-            (event.deliveryMethod === 'sms' || event.deliveryMethod === 'email_sms')
-                ? this.sendProposalSms(event)
-                : Promise.resolve(),
-
             // Automation 3: Pipeline update
             this.updatePipeline(event),
 
@@ -87,7 +81,7 @@ export class Stage4SendWorkflowService {
 
         results.forEach((result, idx) => {
             if (result.status === 'rejected') {
-                const names = ['Email', 'SMS', 'Pipeline', 'Task', 'Calendar', 'Reminders'];
+                const names = ['Pipeline', 'Task', 'Calendar', 'Reminders'];
                 logger.error(`[Stage4] Automation "${names[idx]}" failed`, {
                     proposalId: event.proposalId,
                     error: result.reason?.message || result.reason,
@@ -96,10 +90,47 @@ export class Stage4SendWorkflowService {
         });
     }
 
+    /**
+     * Automations 1-2: send the proposal by the chosen channel(s). Delivered
+     * when at least one requested channel went out.
+     */
+    async deliver(event: ProposalSentEvent): Promise<{ delivered: boolean; reason: string }> {
+        const wantsEmail = event.deliveryMethod === 'email' || event.deliveryMethod === 'email_sms';
+        const wantsSms = event.deliveryMethod === 'sms' || event.deliveryMethod === 'email_sms';
+        const [email, sms] = await Promise.allSettled([
+            wantsEmail ? this.sendProposalEmail(event) : Promise.resolve(false),
+            wantsSms ? this.sendProposalSms(event) : Promise.resolve(false),
+        ]);
+        const emailOk = email.status === 'fulfilled' && email.value === true;
+        const smsOk = sms.status === 'fulfilled' && sms.value === true;
+        const reason = [email, sms]
+            .filter((r): r is PromiseRejectedResult => r.status === 'rejected')
+            .map((r) => r.reason?.message || String(r.reason))
+            .join('; ') || 'No delivery channel succeeded';
+        return { delivered: emailOk || smsOk, reason: emailOk || smsOk ? '' : reason };
+    }
+
+    /** Delivery failed: the proposal stays Draft/Generated; record why on the timeline. */
+    async recordDeliveryFailure(event: ProposalSentEvent, reason: string): Promise<void> {
+        try {
+            activityLogger.log({
+                tenantId: event.tenantId,
+                entityType: 'Proposal',
+                entityId: event.proposalId,
+                action: 'STATUS_CHANGE',
+                module: 'proposals',
+                description: `Proposal ${event.quoteNumber || event.proposalId} could not be delivered to ${event.leadName}: ${reason}`,
+                metadata: { deliveryMethod: event.deliveryMethod, reason, deliveryFailed: true },
+            });
+        } catch (err) {
+            logger.error('[Stage4] Recording proposal delivery failure failed', { proposalId: event.proposalId, err });
+        }
+    }
+
     // ── Automation 1: Email Proposal ────────────────────────────────────
 
-    private async sendProposalEmail(event: ProposalSentEvent): Promise<void> {
-        if (!event.leadEmail) return;
+    private async sendProposalEmail(event: ProposalSentEvent): Promise<boolean> {
+        if (!event.leadEmail) return false;
 
         // Build tracking pixel URL
         const trackPixelUrl = `${APP_BASE_URL}/api/v1/public/proposals/${event.publicToken}/track`;
@@ -161,23 +192,27 @@ export class Stage4SendWorkflowService {
             success: sent,
             error: delivery.error,
         });
+        if (!sent) throw new Error(delivery.error || 'Proposal email was not delivered');
+        return true;
     }
 
     // ── Automation 2: SMS Proposal Link ─────────────────────────────────
 
-    private async sendProposalSms(event: ProposalSentEvent): Promise<void> {
-        if (!event.leadPhone) return;
+    private async sendProposalSms(event: ProposalSentEvent): Promise<boolean> {
+        if (!event.leadPhone) return false;
 
         const proposalUrl = `${APP_BASE_URL}${event.proposalLink}`;
         const message = `Hi ${event.leadName.split(' ')[0]}, your roofing proposal is ready. View & accept here: ${proposalUrl}`;
 
-        const sent = await smsService.sendSms({
+        const smsResult = await smsService.sendSmsDetailed({
             to: event.leadPhone,
             message,
             tenantId: event.tenantId,
         });
+        const sent = smsResult.sent;
+        if (!sent) throw new Error(smsResult.error || 'Proposal SMS was not sent');
 
-        // Log in CommunicationLog
+        // Log in CommunicationLog (only for an SMS that was actually sent)
         await communicationLogService.createSafe({
             tenantId: event.tenantId,
             leadId: event.leadId,
@@ -193,6 +228,7 @@ export class Stage4SendWorkflowService {
             to: event.leadPhone,
             success: sent,
         });
+        return true;
     }
 
     // ── Automation 3: Pipeline Update ───────────────────────────────────
@@ -227,8 +263,7 @@ export class Stage4SendWorkflowService {
                 action: 'STATUS_CHANGE',
                 module: 'leads',
                 description: `Pipeline updated to PROPOSAL — proposal sent to ${event.leadName}`,
-                userId: event.salesRepId,
-                metadata: { oldStatus: lead.status, newStatus: 'PROPOSAL', trigger: 'proposal.sent' },
+                metadata: { oldStatus: lead.status, newStatus: 'PROPOSAL', trigger: 'proposal.sent', salesRepId: event.salesRepId },
             });
         }
 
@@ -254,6 +289,7 @@ export class Stage4SendWorkflowService {
             priority: 'HIGH',
             assignedToId: event.salesRepId,
             dueDate: dueDate.toISOString(),
+            leadId: event.leadId,
         });
 
         logger.info('[Stage4] Follow-up task created', {
@@ -265,9 +301,8 @@ export class Stage4SendWorkflowService {
     // ── Automation 5: Calendar Event ────────────────────────────────────
 
     private async createCalendarEvent(event: ProposalSentEvent): Promise<void> {
-        const eventDate = new Date();
-        eventDate.setDate(eventDate.getDate() + 3);
-        eventDate.setHours(10, 0, 0, 0); // 10 AM default
+        // 3 days out, 10 AM in the workspace's timezone, on a weekday (#40).
+        const eventDate = await tenantSlot(event.tenantId, 3, 10);
 
         const endDate = new Date(eventDate);
         endDate.setMinutes(endDate.getMinutes() + 30);
@@ -286,6 +321,7 @@ export class Stage4SendWorkflowService {
             eventType: 'REMINDER',
             priority: 'high',
             attendeeIds: [event.salesRepId],
+            leadId: event.leadId,
         });
 
         logger.info('[Stage4] Calendar event created', {
@@ -329,7 +365,7 @@ export class Stage4SendWorkflowService {
     // ── Automation 7: Schedule Reminder Sequence ────────────────────────
 
     private async scheduleReminders(event: ProposalSentEvent): Promise<void> {
-        proposalReminderService.scheduleReminders({
+        await proposalReminderService.scheduleReminders({
             tenantId: event.tenantId,
             proposalId: event.proposalId,
             leadId: event.leadId,

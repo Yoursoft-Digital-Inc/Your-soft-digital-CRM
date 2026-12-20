@@ -26,12 +26,36 @@ export const updateGeneralSchema = z.object({
   }),
 });
 
+// "https://www.acme.ca/" is stored as "www.acme.ca"; anything that isn't a hostname is refused.
+export const companyDomainSchema = z.preprocess(
+  (value) => typeof value === 'string'
+    ? value.trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '').toLowerCase()
+    : value,
+  z.union([
+    z.literal(''),
+    z.string().max(253).regex(
+      /^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/,
+      'Enter a domain like acme.ca'
+    ),
+  ]),
+);
+
+export const companyPhoneSchema = z.union([
+  z.literal(''),
+  z.string().trim().max(30)
+    .regex(/^\+?[0-9 ().-]+$/, 'Phone numbers can contain digits, spaces, +, -, ( and ) only')
+    .refine((value) => {
+      const digits = value.replace(/\D/g, '').length;
+      return digits >= 7 && digits <= 15;
+    }, 'Enter a phone number with 7 to 15 digits'),
+]);
+
 export const updateCompanySchema = z.object({
   body: z.object({
     companyName: z.string().min(1).max(255).optional(),
-    domain: z.string().max(255).optional().or(z.literal('')),
+    domain: companyDomainSchema.optional(),
     email: z.string().email().optional().or(z.literal('')),
-    phone: z.string().max(50).optional().or(z.literal('')),
+    phone: companyPhoneSchema.optional(),
     taxId: z.string().max(100).optional().or(z.literal('')),
     address: z.string().max(500).optional().or(z.literal('')),
   }),

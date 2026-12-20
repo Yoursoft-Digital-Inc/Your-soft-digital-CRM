@@ -23,6 +23,25 @@ export function forgetSharedTaskList(): void {
     queryClient.removeQueries({ queryKey: sharedKeys.taskList });
 }
 
+/**
+ * Every task the user can see. The list endpoint pages (20 by default, 200
+ * max), so the Tasks page and its count cards read all pages instead of
+ * silently stopping at the first 20.
+ */
+export async function getAllTasks(params?: Record<string, unknown>): Promise<TaskEntity[]> {
+    const pageSize = 200;
+    const all: TaskEntity[] = [];
+    for (let page = 1; page <= 50; page += 1) {
+        const response = await api.get("/tasks", { params: { ...params, page, limit: pageSize } });
+        const rows = extractApiArray<TaskEntity>(response.data);
+        all.push(...rows);
+        const meta = (response.data as { meta?: { hasNextPage?: boolean } } | undefined)?.meta;
+        const hasNext = typeof meta?.hasNextPage === "boolean" ? meta.hasNextPage : rows.length === pageSize;
+        if (!hasNext || rows.length === 0) break;
+    }
+    return all;
+}
+
 export async function getKanbanTasks(): Promise<unknown> {
     const response = await api.get("/tasks/kanban");
     return response.data?.data || response.data;

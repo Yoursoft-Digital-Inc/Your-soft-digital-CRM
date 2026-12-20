@@ -28,7 +28,7 @@ function mockedRequire(name) {
   if (name === '@/features/demo/demo-safety') return { isDemoPath: (path) => /^\/demo(?:\/|$)/.test(path) };
   if (name === '@/features/guidance/events') return { openProductTour: () => state.tours++ };
   if (name === '@/components/help/TutorialDialog') return { TutorialDialog: ({ id }) => React.createElement('div', { 'data-tutorial': id }) };
-  if (name === '@/features/settings/services/settings-service' || name === '@/features/reports/services/reports-service') {
+  if (name === '@/features/settings/services/settings-service' || name === '@/features/reports/services/reports-service' || name === '@/features/expenses/services/expenses-service' || name === '@/features/leads/services/lead-sources-service') {
     return proxy((method) => (...args) => {
       state.calls.push({ method, args });
       assert.ok(method in state.api, `Unexpected service call: ${method}`);
@@ -78,6 +78,8 @@ beforeEach(() => {
       getEmailSettings: () => ({ smtp: { configured: false }, imap: { configured: false } }),
       getSalesSummary: () => ({ ...emptySummary }), getSalesRepPerformance: () => [],
       getRevenueOverTime: () => [], getSalesReps: () => [], exportReportCsv: () => undefined,
+      getLeadSources: () => [], getGeneralSettings: () => ({ currency: 'CAD' }),
+      getCustomReport: () => ({ groupBy: null, area: null, timeZone: 'America/Toronto', from: null, to: null, rows: [], totals: { leadsCreated: 0, jobsCreated: 0, jobsWon: 0, contractValue: 0, revenue: 0, outstanding: 0 } }),
     },
   };
   globalThis.window = new EventTarget();
@@ -318,18 +320,21 @@ for (const path of ['/reports/sales', '/reports/revenue']) test(`${path} empty d
 
 test('sales summary cards display only returned metrics and accurate context', async () => {
   state.path = '/reports/sales';
-  state.api.getSalesSummary = () => ({ totalProjects: 9, completedProjects: 3, cancelledProjects: 1, openProjects: 5, totalRevenue: 42000, winRate: 75, avgDealCycle: 17.5, avgDealSize: 14000 });
+  state.api.getSalesSummary = () => ({ totalProjects: 9, completedProjects: 3, cancelledProjects: 1, openProjects: 5, totalRevenue: 42000, dealsWon: 3, dealsWonValue: 51000, winRate: 75, avgDealCycle: 17.5, avgDealSize: 17000 });
   await mount(ReportsPage);
   const values = reportCards().map(textOf);
   assert.match(values[0], /9 Total Projects 3 completed/);
-  assert.match(values[1], /\$42\.0K Revenue Generated Completed project contract value/);
+  // #119: revenue is money received; deals won is its own figure.
+  assert.match(values[1], /\$42\.0K Revenue \(paid\) Deals won: 3 · \$51\.0K/);
   assert.match(values[2], /75% Win Rate 4 decided projects/);
   assert.match(values[3], /17\.5 days Avg Deal Cycle/);
   assert.match(values[4], /5 Active Deals/);
   assert.doesNotMatch(content(), /vs last period/);
   await click(/^Last 7 days$/);
   const filters = state.calls.filter((call) => call.method === 'getSalesSummary').at(-1).args[0];
-  assert.match(filters.dateFrom, /^\d{4}-\d{2}-\d{2}$/);
+  // Local day bounds are sent as full ISO timestamps (QA #115: today was cut off).
+  assert.match(filters.dateFrom, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
+  assert.ok(new Date(filters.dateTo) >= new Date(new Date().setHours(23, 59, 0, 0)));
   await click(/^Export CSV$/);
   assert.equal(state.calls.at(-1).method, 'exportReportCsv');
   assert.equal(state.calls.at(-1).args[1], 'sales');
@@ -339,13 +344,47 @@ test('revenue cards are derived from actual series and representatives', async (
   state.path = '/reports/revenue';
   state.api.getRevenueOverTime = () => [{ period: '2026-09', revenue: 6000, count: 2 }, { period: '2026-10', revenue: 9000, count: 1 }];
   state.api.getSalesRepPerformance = () => [{ salesRepId: 'qa', name: 'QA Roofer', revenue: 15000, wonProjects: 3, lostProjects: 0, totalProjects: 3, openProjects: 0, pipeline: 0, winRate: 100, avgDealSize: 5000 }];
+  state.api.getSalesSummary = () => ({ totalProjects: 3, completedProjects: 3, cancelledProjects: 0, openProjects: 0, totalRevenue: 15000, dealsWon: 3, dealsWonValue: 15000, winRate: 100, avgDealCycle: 10, avgDealSize: 5000 });
   await mount(ReportsPage);
   const values = reportCards().map(textOf);
-  assert.match(values[0], /\$15\.0K Total Revenue 2 periods/);
-  assert.match(values[1], /3 Closed Jobs 1 reps with revenue/);
+  assert.match(values[0], /\$15\.0K Revenue \(paid\) 3 payments received/);
+  assert.match(values[1], /3 Deals Won \$15\.0K contract value/);
   assert.match(values[2], /\$5\.0K Avg Deal Size/);
   assert.match(values[3], /QA Roofer/);
   assert.equal(mounted.root.findAllByProps({ className: 'reports-reference-sparkline' }).length, 0);
+});
+
+test('custom report slices by time and area from the server totals (#114)', async () => {
+  state.path = '/reports/custom';
+  state.api.getCustomReport = (params) => ({
+    groupBy: params.groupBy ?? null, area: params.area ?? null, timeZone: 'America/Toronto', from: null, to: null,
+    rows: [
+      { period: '2026-11-01', area: 'Ottawa', leadsCreated: 1, jobsCreated: 1, jobsWon: 0, contractValue: 12000, revenue: 0, outstanding: 5000 },
+      { period: '2026-11-01', area: 'Toronto', leadsCreated: 3, jobsCreated: 2, jobsWon: 1, contractValue: 30000, revenue: 8000, outstanding: 0 },
+    ],
+    totals: { leadsCreated: 4, jobsCreated: 3, jobsWon: 1, contractValue: 42000, revenue: 8000, outstanding: 5000 },
+  });
+  await act(async () => { mounted = TestRenderer.create(React.createElement(ReportsPage)); await new Promise((resolve) => setTimeout(resolve, 300)); });
+  const call = state.calls.filter((entry) => entry.method === 'getCustomReport').at(-1);
+  assert.ok(call, 'Custom report was not requested');
+  assert.equal(call.args[0].groupBy, 'month');
+  assert.equal(call.args[0].area, 'city');
+  const text = content();
+  assert.match(text, /Custom Report/);
+  assert.doesNotMatch(text, /Sales Performance/);
+  assert.match(text, /Nov 2026 Ottawa/);
+  assert.match(text, /Nov 2026 Toronto 3 2 1/);
+  assert.match(text, /Total 4 3 1 \$42,000 \$8,000 \$5,000/);
+});
+
+test('expense report says the module is off instead of calling the disabled API (QA-1 #114)', async () => {
+  state.path = '/reports/expenses';
+  await mount(ReportsPage);
+  const text = content();
+  assert.match(text, /Expenses module is not enabled/);
+  assert.doesNotMatch(text, /could not be loaded/);
+  assert.equal(state.calls.filter((entry) => /expense/i.test(entry.method)).length, 0);
+  assert.ok(mounted.root.findAll((node) => node.props?.href === '/reports/custom').length > 0);
 });
 
 test('help content describes roofing, not recruitment or unsupported guarantees', () => {

@@ -10,6 +10,8 @@
 // time, the full event form with templates, rich text and a conflict timeline)
 // use the same template classes.
 
+import { useCanPerformAction, useHasPermission } from "@/hooks/usePermissionAccess";
+import { getStoredEmployee } from "@/features/auth/lib/auth-storage";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import "./calendar-planora.css";
@@ -86,6 +88,8 @@ interface CalendarEvent {
   status: "scheduled" | "completed" | "cancelled";
   priority: "low" | "medium" | "high";
   createdBy: string;
+  /** Employee id of the creator; null for automation-created events. */
+  createdById?: string | null;
   isPrivate: boolean;
   attachments?: string[];
   notes?: string;
@@ -279,6 +283,9 @@ type RowActions = {
   edit?: (e: CalendarEvent) => void;
   reschedule?: (e: CalendarEvent) => void;
   remove?: (e: CalendarEvent) => void;
+  /** Per-event rights (creator / attendee / calendar.manage), as the API checks them. */
+  canEdit?: (e: CalendarEvent) => boolean;
+  canRemove?: (e: CalendarEvent) => boolean;
 };
 
 function EventRow({ e, i = 0, actions, heading = false }: { e: CalendarEvent; i?: number; actions: RowActions; heading?: boolean }) {
@@ -286,9 +293,11 @@ function EventRow({ e, i = 0, actions, heading = false }: { e: CalendarEvent; i?
   const items: any[] = [];
   if (e.meetingLink) items.push({ label: "Join call", icon: "video", run: () => window.open(e.meetingLink, "_blank", "noopener,noreferrer") });
   items.push({ label: "View details", icon: "eye", run: () => actions.open(e) });
-  if (actions.edit) items.push({ label: "Edit", icon: "edit", run: () => actions.edit(e) });
-  if (actions.reschedule) items.push({ label: "Reschedule", icon: "clock", run: () => actions.reschedule(e) });
-  if (actions.remove) items.push("divider", { label: "Delete", icon: "trash", tone: "danger", run: () => actions.remove(e) });
+  const editable = actions.canEdit ? actions.canEdit(e) : true;
+  const removable = actions.canRemove ? actions.canRemove(e) : true;
+  if (actions.edit && editable) items.push({ label: "Edit", icon: "edit", run: () => actions.edit(e) });
+  if (actions.reschedule && editable) items.push({ label: "Reschedule", icon: "clock", run: () => actions.reschedule(e) });
+  if (actions.remove && removable) items.push("divider", { label: "Delete", icon: "trash", tone: "danger", run: () => actions.remove(e) });
   const where = e.property || e.location;
   return (
     <div
@@ -1262,11 +1271,20 @@ const CalendarPage = () => {
   const location = useLocation();
   const demoMode = isDemoPath(location.pathname);
   const meta = resolveCrmPage(location.pathname);
-  // Event actions stay ungated in the page, as before the redesign: route access is
-  // checked by AccessGuard and each write is authorised by the API.
-  const canCreate = true;
-  const canUpdate = true;
-  const canDelete = true;
+  // Only offer actions the user's role allows (the API still checks each write);
+  // a Manager without calendar delete used to see Delete and get a 403.
+  const canCreate = useCanPerformAction("calendar", "create");
+  const canUpdate = useCanPerformAction("calendar", "update");
+  const canDelete = useCanPerformAction("calendar", "delete");
+  // calendar.manage changes or deletes anyone's event; otherwise the creator
+  // may edit/delete and an attendee may edit (same rule as the API).
+  const canManageCalendar = useHasPermission("calendar.manage");
+  const myEmployeeId = getStoredEmployee()?.id || null;
+  const canEditEvent = (e: CalendarEvent) =>
+    canManageCalendar ||
+    (canUpdate && Boolean(myEmployeeId) && (e.createdById === myEmployeeId || (e.attendees || []).some((a) => a.id === myEmployeeId)));
+  const canDeleteEvent = (e: CalendarEvent) =>
+    canManageCalendar || (canDelete && Boolean(myEmployeeId) && e.createdById === myEmployeeId);
 
   const now = useNow(60000);
   const today = new Date(now);
@@ -1376,6 +1394,7 @@ const CalendarPage = () => {
       status: "scheduled",
       priority: (e.priority?.toLowerCase() || "medium") as CalendarEvent["priority"],
       createdBy: e.createdBy ? `${e.createdBy.firstName} ${e.createdBy.lastName}` : "System",
+      createdById: e.createdBy?.id || null,
       isPrivate: e.isPrivate || false,
       notes: e.notes || undefined,
       leadId: e.leadId || undefined,
@@ -1475,7 +1494,7 @@ const CalendarPage = () => {
   };
 
   const handleDeleteEvent = async () => {
-    if (!currentEvent || !canDelete) return;
+    if (!currentEvent || !canDeleteEvent(currentEvent)) return;
     try {
       await deleteCalendarEvent(currentEvent.id);
       setEvents((prev) => prev.filter((e) => e.id !== currentEvent.id));
@@ -1490,7 +1509,7 @@ const CalendarPage = () => {
   };
 
   const openEdit = (e: CalendarEvent) => {
-    if (!canUpdate) return;
+    if (!canEditEvent(e)) return;
     setCurrentEvent(e);
     setFormEvent(e);
     setFormKey((k) => k + 1);
@@ -1502,14 +1521,16 @@ const CalendarPage = () => {
       setCurrentEvent(e);
       setIsDetailsOpen(true);
     },
-    edit: canUpdate ? openEdit : undefined,
-    reschedule: canUpdate
+    canEdit: canEditEvent,
+    canRemove: canDeleteEvent,
+    edit: canUpdate || canManageCalendar ? openEdit : undefined,
+    reschedule: canUpdate || canManageCalendar
       ? (e) => {
           setCurrentEvent(e);
           setIsRescheduleOpen(true);
         }
       : undefined,
-    remove: canDelete
+    remove: canDelete || canManageCalendar
       ? (e) => {
           setCurrentEvent(e);
           setIsDeleteAlertOpen(true);
@@ -1596,8 +1617,33 @@ const CalendarPage = () => {
   // today: meetings and focus time (an 8h working day)
   const todayMeetings = todayList.filter(isMeeting).sort(byStart);
   const meetingCount = todayMeetings.length;
-  const totalMeetingHours = todayMeetings.reduce((s, e) => s + lenH(e), 0);
-  const focusHours = Math.max(0, WORKDAY_H - totalMeetingHours);
+  // Overlapping meetings are merged into blocks: 23 follow-ups at 4:00 are
+  // one half-hour block, not 23.5 hours or 22 "back-to-back" meetings.
+  const meetingBlocks = todayMeetings
+    .filter((e) => !e.allDay)
+    .reduce<Array<{ start: number; end: number }>>((blocks, e) => {
+      const last = blocks[blocks.length - 1];
+      const start = e.start.getTime();
+      const end = e.end.getTime();
+      if (last && start < last.end) last.end = Math.max(last.end, end);
+      else blocks.push({ start, end });
+      return blocks;
+    }, []);
+  const totalMeetingHours = meetingBlocks.reduce((s, b) => s + (b.end - b.start) / 3600000, 0);
+  // Focus time = free hours inside today's 9–5 working day. Meetings are
+  // clipped to that window and overlaps merged, so an evening or overlapping
+  // meeting can't push focus time below what is really left.
+  const workStart = new Date(today); workStart.setHours(9, 0, 0, 0);
+  const workEnd = new Date(today); workEnd.setHours(17, 0, 0, 0);
+  const busyInWorkday = todayMeetings
+    .filter((e) => !e.allDay)
+    .map((e) => [Math.max(e.start.getTime(), workStart.getTime()), Math.min(e.end.getTime(), workEnd.getTime())] as const)
+    .filter(([s, e]) => e > s)
+    .reduce<{ end: number; ms: number }>((acc, [s, e]) => {
+      const from = Math.max(s, acc.end);
+      return e > from ? { end: e, ms: acc.ms + (e - from) } : acc;
+    }, { end: 0, ms: 0 }).ms / 3600000;
+  const focusHours = Math.max(0, WORKDAY_H - busyInWorkday);
   const focusShare = focusHours / WORKDAY_H;
 
   // this calendar week (Mon–Sun) against the one before
@@ -1624,7 +1670,7 @@ const CalendarPage = () => {
   const typed = eventTypes.filter((t) => t.v > 0);
 
   // back-to-back meetings (≤ 15 min apart), pending RSVPs
-  const backToBackCount = todayMeetings.reduce((count, m, i) => (i > 0 && m.start.getTime() - todayMeetings[i - 1].end.getTime() <= 15 * 60000 ? count + 1 : count), 0);
+  const backToBackCount = meetingBlocks.reduce((count, b, i) => (i > 0 && b.start - meetingBlocks[i - 1].end <= 15 * 60000 ? count + 1 : count), 0);
   const pendingRsvpCount = active.filter((e) => e.start.getTime() > now && e.attendees?.some((a) => a.status === "pending")).length;
 
   type ScheduleAlert = { id: string; tone: "amber" | "red" | "blue"; icon: string; title: string; message: string };
@@ -1689,7 +1735,7 @@ const CalendarPage = () => {
   const nowMin = today.getHours() * 60 + today.getMinutes();
 
   const kpis: TplTile[] = [
-    { id: "today", label: "Today", value: todayCount, icon: "calendar", tone: "var(--accent)", note: nextFreeSlot.when === "Today" ? `Next free ${nextFreeSlot.label}` : "Fully booked today" },
+    { id: "today", label: "Today", value: todayCount, icon: "calendar", tone: "var(--accent)", note: nextFreeSlot.when === "Today" ? `Next free ${nextFreeSlot.label}` : today.getHours() >= 16 ? "Workday is over" : "Fully booked today" },
     { id: "inspections", label: "Inspections", value: weekOf("inspection"), icon: "search", tone: "var(--teal)", note: "This week" },
     { id: "installs", label: "Installs", value: weekOf("install"), icon: "home", tone: "var(--amber)", note: "This week" },
     { id: "visits", label: "Client visits & estimates", value: weekOf("client") + weekOf("estimate"), icon: "pin", tone: "var(--green)", note: "This week" },
@@ -2210,10 +2256,10 @@ const CalendarPage = () => {
             setIsDetailsOpen(false);
             openEdit(currentEvent);
           }}
-          onReschedule={() => canUpdate && setIsRescheduleOpen(true)}
-          onDelete={() => canDelete && setIsDeleteAlertOpen(true)}
-          canEdit={canUpdate}
-          canDelete={canDelete}
+          onReschedule={() => canEditEvent(currentEvent) && setIsRescheduleOpen(true)}
+          onDelete={() => canDeleteEvent(currentEvent) && setIsDeleteAlertOpen(true)}
+          canEdit={canEditEvent(currentEvent)}
+          canDelete={canDeleteEvent(currentEvent)}
         />
       ) : null}
 

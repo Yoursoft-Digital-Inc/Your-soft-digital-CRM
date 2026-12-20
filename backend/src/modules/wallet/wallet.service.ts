@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client';
 import { walletRepository } from './wallet.repository';
 import { WalletTransactionQueryDto } from './wallet.dto';
 import { ServiceUnavailableError } from '../../common/errors/HttpErrors';
@@ -35,7 +36,7 @@ export class WalletService {
             sufficient: balance >= amount,
             currentBalance: balance,
             requiredAmount: amount,
-            shortfall: balance < amount ? amount - balance : 0,
+            shortfall: balance < amount ? new Prisma.Decimal(amount).minus(balance).toNumber() : 0,
         };
     }
 

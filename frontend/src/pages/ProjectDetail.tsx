@@ -1328,7 +1328,8 @@ export default function ProjectDetailPage() {
                   <option value="none">Unassigned</option>
                   {employees.map((employee) => {
                     const user = (employee.user as Record<string, unknown> | undefined) || {};
-                    const employeeId = readText(user.id) || readText(employee.id);
+                    // Task assignees are Employee IDs; the login (User) ID is rejected by the server.
+                    const employeeId = readText(employee.id);
                     const employeeName = [readText(user.firstName), readText(user.lastName)]
                       .filter(Boolean)
                       .join(" ")

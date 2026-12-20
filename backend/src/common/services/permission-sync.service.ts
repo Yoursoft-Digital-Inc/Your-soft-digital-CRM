@@ -37,6 +37,11 @@ export class PermissionSyncService {
       (definition) => !existingByCode.has(definition.code)
     );
 
+    // Role assignments below are only made for permissions introduced by this run.
+    // Re-applying them on every restart would undo edits made on the Roles page
+    // (e.g. a permission removed from a built-in role, or support access on a custom role).
+    const newPermissionCodes = new Set<string>(missingPermissions.map((definition) => definition.code));
+
     if (missingPermissions.length > 0) {
       await prisma.permission.createMany({
         data: missingPermissions.map((definition) => ({
@@ -107,7 +112,7 @@ export class PermissionSyncService {
 
     for (const [targetCode, rule] of Object.entries(BACKFILL_RULES)) {
       const targetPermissionId = permissionIdByCode.get(targetCode);
-      if (!targetPermissionId) {
+      if (!targetPermissionId || !newPermissionCodes.has(targetCode)) {
         continue;
       }
 
@@ -160,7 +165,7 @@ export class PermissionSyncService {
     let baselineAssignments = 0;
 
     for (const role of roles) {
-      const expectedCodes = permissionCodesByRoleName.get(role.name);
+      const expectedCodes = permissionCodesByRoleName.get(role.name)?.filter((code) => newPermissionCodes.has(code));
       if (!expectedCodes || expectedCodes.length === 0) {
         continue;
       }

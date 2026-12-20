@@ -27,6 +27,12 @@ router.get(
 );
 
 router.get(
+  '/custom',
+  requirePermission(PERMISSIONS.ANALYTICS_VIEW),
+  reportsController.getCustomReport.bind(reportsController),
+);
+
+router.get(
   '/sales-reps',
   requirePermission(PERMISSIONS.ANALYTICS_VIEW),
   reportsController.getSalesReps.bind(reportsController),

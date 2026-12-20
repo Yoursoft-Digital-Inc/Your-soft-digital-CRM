@@ -2,20 +2,13 @@ import rateLimit, { Options } from 'express-rate-limit';
 import { Request, Response } from 'express';
 import { config } from '../../config';
 import { TooManyRequestsError } from '../errors/HttpErrors';
+import { getRequestIp } from '../utils/request-ip';
 
 /**
- * Extract real client IP from request.
- * Handles reverse proxies (Nginx) by reading X-Forwarded-For header.
+ * Real client IP. Never read X-Forwarded-For directly: a visitor can set it to
+ * anything and get a fresh rate-limit bucket on every request.
  */
-function getClientIp(req: Request): string {
-  const forwarded = req.headers['x-forwarded-for'];
-  if (forwarded) {
-    // X-Forwarded-For can be comma-separated: "client, proxy1, proxy2"
-    const first = Array.isArray(forwarded) ? forwarded[0] : forwarded.split(',')[0];
-    return first.trim();
-  }
-  return req.ip || req.socket?.remoteAddress || 'unknown';
-}
+const getClientIp = getRequestIp;
 
 /**
  * Default rate limiter configuration

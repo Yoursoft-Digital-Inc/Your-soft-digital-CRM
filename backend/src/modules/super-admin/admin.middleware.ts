@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { config } from '../../config';
+import { prisma } from '../../config/database';
 
 interface AdminTokenPayload {
     adminId: string;
@@ -19,10 +20,11 @@ declare global {
 
 /**
  * Admin authentication middleware — completely separate from CRM auth.
- * Uses ADMIN_JWT_SECRET (or falls back to JWT_ACCESS_SECRET).
- * Only SuperAdmin accounts can pass this middleware.
+ * Uses ADMIN_JWT_SECRET (or a key derived from, but different to, JWT_ACCESS_SECRET).
+ * Only active SuperAdmin accounts can pass this middleware: deactivating an
+ * admin revokes their tokens immediately.
  */
-export function adminAuthenticate(req: Request, res: Response, next: NextFunction): void {
+export async function adminAuthenticate(req: Request, res: Response, next: NextFunction): Promise<void> {
     const authHeader = req.headers.authorization;
 
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -40,7 +42,16 @@ export function adminAuthenticate(req: Request, res: Response, next: NextFunctio
             return;
         }
 
-        req.admin = payload;
+        const admin = await prisma.superAdmin.findUnique({
+            where: { id: payload.adminId },
+            select: { isActive: true, role: true },
+        });
+        if (!admin?.isActive) {
+            res.status(401).json({ success: false, message: 'Invalid admin token' });
+            return;
+        }
+
+        req.admin = { ...payload, role: admin.role };
         next();
     } catch (error: any) {
         if (error.name === 'TokenExpiredError') {

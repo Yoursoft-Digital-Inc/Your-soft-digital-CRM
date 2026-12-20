@@ -28,6 +28,12 @@ export interface PipelineHealth {
     [key: string]: unknown;
 }
 
+/** Analytics date picker range as ISO timestamps (startDate / endDate). */
+export interface AnalyticsDateRange {
+    startDate?: string;
+    endDate?: string;
+}
+
 export async function getDashboardKPIs(): Promise<DashboardKPIs> {
     const response = await api.get("/analytics/dashboard");
     return response.data?.data || response.data;
@@ -38,13 +44,13 @@ export async function getLeadsReport(params?: Record<string, unknown>): Promise<
     return response.data?.data || response.data;
 }
 
-export async function getLeadSourcesReport(): Promise<unknown> {
-    const response = await api.get("/analytics/lead-sources");
+export async function getLeadSourcesReport(range?: AnalyticsDateRange): Promise<unknown> {
+    const response = await api.get("/analytics/lead-sources", { params: range });
     return response.data?.data || response.data;
 }
 
-export async function getPipelineHealth(): Promise<PipelineHealth> {
-    const response = await api.get("/analytics/pipeline");
+export async function getPipelineHealth(range?: AnalyticsDateRange): Promise<PipelineHealth> {
+    const response = await api.get("/analytics/pipeline", { params: range });
     return response.data?.data || response.data;
 }
 
@@ -78,8 +84,14 @@ export async function getBusinessOverview(): Promise<unknown> {
     return response.data?.data || response.data;
 }
 
-export async function getOverviewKPIs(): Promise<unknown> {
-    const response = await api.get("/analytics/overview-kpis");
+export async function getOverviewKPIs(range?: AnalyticsDateRange): Promise<unknown> {
+    const response = await api.get("/analytics/overview-kpis", { params: range });
+    return response.data?.data || response.data;
+}
+
+/** Largest open jobs by contract value (Sales Analytics > Top Deals). */
+export async function getTopDeals(limit = 10): Promise<unknown> {
+    const response = await api.get("/analytics/top-deals", { params: { limit } });
     return response.data?.data || response.data;
 }
 
@@ -93,7 +105,7 @@ export async function getActivityMetricsApi(): Promise<unknown> {
     return response.data?.data || response.data;
 }
 
-export async function getTeamPerformanceApi(): Promise<unknown> {
-    const response = await api.get("/analytics/team-performance");
+export async function getTeamPerformanceApi(range?: AnalyticsDateRange): Promise<unknown> {
+    const response = await api.get("/analytics/team-performance", { params: range });
     return response.data?.data || response.data;
 }

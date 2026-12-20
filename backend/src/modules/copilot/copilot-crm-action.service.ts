@@ -1,6 +1,14 @@
 import { Prisma, ClientStatus, ContactType, LeadStatus } from '@prisma/client';
 import { prisma } from '../../config/database';
 import { logger } from '../../common/utils/logger';
+import { PERMISSIONS } from '../../common/constants/permissions';
+import {
+    buildClientAccessWhere,
+    buildContactAccessWhere,
+    buildLeadAccessWhere,
+    DataAccessContext,
+    mergeWhereWithAccess,
+} from '../../common/access/data-access';
 import { CopilotResponse } from './copilot-intelligence.service';
 import {
     CopilotCRMAction,
@@ -11,6 +19,18 @@ import {
 import { copilotSessionService } from './copilot-session.service';
 
 type CRMRecordType = 'lead' | 'client' | 'contact';
+
+/** What each record type needs before the assistant may show it or change it. */
+const VIEW_PERMISSION: Record<CRMRecordType, string> = {
+    lead: PERMISSIONS.LEADS_VIEW,
+    client: PERMISSIONS.CLIENTS_VIEW,
+    contact: PERMISSIONS.CONTACTS_VIEW,
+};
+const UPDATE_PERMISSION: Record<CRMRecordType, string> = {
+    lead: PERMISSIONS.LEADS_UPDATE,
+    client: PERMISSIONS.CLIENTS_UPDATE,
+    contact: PERMISSIONS.CONTACTS_UPDATE,
+};
 
 interface CRMRecordMatch {
     entityType: CRMRecordType;
@@ -50,14 +70,14 @@ const YES_PATTERN = /^(yes|yep|yeah|confirm|do it|go ahead|proceed|ok|okay|sure)
 const NO_PATTERN = /^(no|nope|cancel|stop|don'?t|do not)$/i;
 
 class CopilotCRMActionService {
-    async tryHandle(tenantId: string, employeeId: string, message: string): Promise<CopilotResponse | null> {
+    async tryHandle(tenantId: string, employeeId: string, message: string, permissions: string[] = [], dataAccess?: DataAccessContext): Promise<CopilotResponse | null> {
         try {
-            const pendingResponse = await this.handlePendingConfirmation(tenantId, employeeId, message);
+            const pendingResponse = await this.handlePendingConfirmation(tenantId, employeeId, message, permissions, dataAccess);
             if (pendingResponse) {
                 return pendingResponse;
             }
 
-            const selectedCandidateResponse = await this.handleCandidateSelection(tenantId, employeeId, message);
+            const selectedCandidateResponse = await this.handleCandidateSelection(tenantId, employeeId, message, permissions, dataAccess);
             if (selectedCandidateResponse) {
                 return selectedCandidateResponse;
             }
@@ -72,11 +92,11 @@ class CopilotCRMActionService {
             }
 
             if (action.action === 'get_record') {
-                return this.handleRead(tenantId, employeeId, action);
+                return this.handleRead(tenantId, employeeId, action, permissions, dataAccess);
             }
 
             if (action.action === 'update_record') {
-                return this.handleUpdateIntent(tenantId, employeeId, action);
+                return this.handleUpdateIntent(tenantId, employeeId, action, permissions, dataAccess);
             }
 
             return null;
@@ -100,6 +120,8 @@ class CopilotCRMActionService {
         tenantId: string,
         employeeId: string,
         message: string,
+        permissions: string[],
+    dataAccess?: DataAccessContext,
     ): Promise<CopilotResponse | null> {
         const state = await copilotSessionService.getState(tenantId, employeeId);
         const pending = state.pendingAction as PendingCRMUpdate | PendingCRMUpdateDisambiguation | undefined;
@@ -113,7 +135,7 @@ class CopilotCRMActionService {
 
         const trimmed = message.trim();
         if (YES_PATTERN.test(trimmed)) {
-            const updated = await this.executeUpdate(tenantId, pending);
+            const updated = await this.executeUpdate(tenantId, pending, permissions, dataAccess);
             await this.patchSessionState(tenantId, employeeId, { pendingAction: null, lastCandidates: null });
 
             return {
@@ -154,8 +176,8 @@ class CopilotCRMActionService {
         };
     }
 
-    private async handleRead(tenantId: string, employeeId: string, action: CopilotCRMAction): Promise<CopilotResponse> {
-        const matches = await this.findRecords(tenantId, action.entityType, action.filters);
+    private async handleRead(tenantId: string, employeeId: string, action: CopilotCRMAction, permissions: string[], dataAccess?: DataAccessContext): Promise<CopilotResponse> {
+        const matches = await this.findRecords(tenantId, action.entityType, action.filters, permissions, dataAccess);
 
         if (matches.length === 0) {
             await this.patchSessionState(tenantId, employeeId, { lastCandidates: null });
@@ -191,6 +213,8 @@ class CopilotCRMActionService {
         tenantId: string,
         employeeId: string,
         action: CopilotCRMAction,
+        permissions: string[],
+    dataAccess?: DataAccessContext,
     ): Promise<CopilotResponse> {
         if (!action.update.field || !ALLOWED_FIELDS.has(action.update.field)) {
             return {
@@ -218,7 +242,7 @@ class CopilotCRMActionService {
             };
         }
 
-        const matches = await this.findRecords(tenantId, action.entityType, action.filters);
+        const matches = await this.findRecords(tenantId, action.entityType, action.filters, permissions, dataAccess);
 
         if (matches.length === 0) {
             return {
@@ -287,6 +311,8 @@ class CopilotCRMActionService {
         tenantId: string,
         employeeId: string,
         message: string,
+        permissions: string[],
+    dataAccess?: DataAccessContext,
     ): Promise<CopilotResponse | null> {
         const state = await copilotSessionService.getState(tenantId, employeeId);
         const candidates = (state.lastCandidates || []) as unknown as CRMRecordMatch[];
@@ -306,7 +332,7 @@ class CopilotCRMActionService {
                 };
             }
 
-            const hydrated = await this.getRecordById(tenantId, selected.entityType, selected.id);
+            const hydrated = await this.getRecordById(tenantId, selected.entityType, selected.id, permissions, dataAccess);
             if (!hydrated) {
                 await this.patchSessionState(tenantId, employeeId, { pendingAction: null, lastCandidates: null });
                 return {
@@ -346,7 +372,7 @@ class CopilotCRMActionService {
             };
         }
 
-        const hydrated = await this.getRecordById(tenantId, selected.entityType, selected.id);
+        const hydrated = await this.getRecordById(tenantId, selected.entityType, selected.id, permissions, dataAccess);
         await this.patchSessionState(tenantId, employeeId, { lastCandidates: null });
 
         if (!hydrated) {
@@ -364,7 +390,14 @@ class CopilotCRMActionService {
         };
     }
 
-    private async executeUpdate(tenantId: string, pending: PendingCRMUpdate): Promise<CRMRecordMatch> {
+    private async executeUpdate(tenantId: string, pending: PendingCRMUpdate, permissions: string[], dataAccess?: DataAccessContext): Promise<CRMRecordMatch> {
+        if (!permissions.includes(UPDATE_PERMISSION[pending.entityType])) {
+            throw new Error(`Your role is not allowed to edit ${this.labelEntity(pending.entityType).toLowerCase()} records.`);
+        }
+        // Same visibility as the REST API: a record the user cannot open cannot be changed here either.
+        if (!(await this.getRecordById(tenantId, pending.entityType, pending.entityId, permissions, dataAccess))) {
+            throw new Error('That record is no longer available. Please search again.');
+        }
         if (pending.entityType === 'lead') {
             const updated = await prisma.lead.update({
                 where: { id_tenantId: { id: pending.entityId, tenantId } },
@@ -459,12 +492,15 @@ class CopilotCRMActionService {
         tenantId: string,
         entityType: CopilotCRMEntityType,
         filters: { name?: string; email?: string; phone?: string },
+        permissions: string[],
+    dataAccess?: DataAccessContext,
     ): Promise<CRMRecordMatch[]> {
-        const targets: CRMRecordType[] = entityType === 'unknown'
-            ? ['lead', 'client', 'contact']
-            : [entityType];
+        const targets: CRMRecordType[] = (entityType === 'unknown'
+            ? (['lead', 'client', 'contact'] as CRMRecordType[])
+            : [entityType]
+        ).filter((target) => permissions.includes(VIEW_PERMISSION[target]));
 
-        const matches = (await Promise.all(targets.map((target) => this.findByEntity(target, tenantId, filters))))
+        const matches = (await Promise.all(targets.map((target) => this.findByEntity(target, tenantId, filters, dataAccess))))
             .flat()
             .filter((match) => match.score > 0)
             .sort((a, b) => b.score - a.score);
@@ -484,10 +520,13 @@ class CopilotCRMActionService {
         tenantId: string,
         entityType: CRMRecordType,
         id: string,
+        permissions: string[],
+    dataAccess?: DataAccessContext,
     ): Promise<CRMRecordMatch | null> {
+        if (!permissions.includes(VIEW_PERMISSION[entityType])) return null;
         if (entityType === 'lead') {
             const row = await prisma.lead.findFirst({
-                where: { id, tenantId },
+                where: mergeWhereWithAccess({ id, tenantId }, buildLeadAccessWhere(dataAccess)),
                 include: {
                     assignedTo: { include: { user: { select: { firstName: true, lastName: true } } } },
                     leadSource: true,
@@ -497,12 +536,12 @@ class CopilotCRMActionService {
         }
 
         if (entityType === 'client') {
-            const row = await prisma.client.findFirst({ where: { id, tenantId } });
+            const row = await prisma.client.findFirst({ where: mergeWhereWithAccess({ id, tenantId }, buildClientAccessWhere(dataAccess)) });
             return row ? this.mapClient(row) : null;
         }
 
         const row = await prisma.contact.findFirst({
-            where: { id, tenantId },
+            where: mergeWhereWithAccess({ id, tenantId }, buildContactAccessWhere(dataAccess)),
             include: { company: { select: { clientName: true } } },
         });
         return row ? this.mapContact(row) : null;
@@ -512,13 +551,14 @@ class CopilotCRMActionService {
         entityType: CRMRecordType,
         tenantId: string,
         filters: { name?: string; email?: string; phone?: string },
+        dataAccess?: DataAccessContext,
     ): Promise<CRMRecordMatch[]> {
+        const leadScope = buildLeadAccessWhere(dataAccess);
+        const clientScope = buildClientAccessWhere(dataAccess);
+        const contactScope = buildContactAccessWhere(dataAccess);
         if (entityType === 'lead') {
             let rows = await prisma.lead.findMany({
-                where: {
-                    tenantId,
-                    ...this.buildLeadWhere(filters),
-                },
+                where: mergeWhereWithAccess({ tenantId, ...this.buildLeadWhere(filters) }, leadScope),
                 include: {
                     assignedTo: { include: { user: { select: { firstName: true, lastName: true } } } },
                     leadSource: true,
@@ -527,7 +567,7 @@ class CopilotCRMActionService {
             });
             if (rows.length === 0 && filters.name) {
                 rows = await prisma.lead.findMany({
-                    where: { tenantId },
+                    where: mergeWhereWithAccess({ tenantId }, leadScope),
                     include: {
                         assignedTo: { include: { user: { select: { firstName: true, lastName: true } } } },
                         leadSource: true,
@@ -541,15 +581,12 @@ class CopilotCRMActionService {
 
         if (entityType === 'client') {
             let rows = await prisma.client.findMany({
-                where: {
-                    tenantId,
-                    ...this.buildClientWhere(filters),
-                },
+                where: mergeWhereWithAccess({ tenantId, ...this.buildClientWhere(filters) }, clientScope),
                 take: 6,
             });
             if (rows.length === 0 && filters.name) {
                 rows = await prisma.client.findMany({
-                    where: { tenantId },
+                    where: mergeWhereWithAccess({ tenantId }, clientScope),
                     orderBy: { updatedAt: 'desc' },
                     take: 100,
                 });
@@ -558,16 +595,13 @@ class CopilotCRMActionService {
         }
 
         let rows = await prisma.contact.findMany({
-            where: {
-                tenantId,
-                ...this.buildContactWhere(filters),
-            },
+            where: mergeWhereWithAccess({ tenantId, ...this.buildContactWhere(filters) }, contactScope),
             include: { company: { select: { clientName: true } } },
             take: 6,
         });
         if (rows.length === 0 && filters.name) {
             rows = await prisma.contact.findMany({
-                where: { tenantId },
+                where: mergeWhereWithAccess({ tenantId }, contactScope),
                 include: { company: { select: { clientName: true } } },
                 orderBy: { updatedAt: 'desc' },
                 take: 100,

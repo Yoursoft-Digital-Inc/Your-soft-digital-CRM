@@ -14,6 +14,9 @@ export interface QuoteItemDto {
     sortOrder?: number;
 }
 
+// On write the line total is ignored and recomputed as quantity x unitPrice.
+export type QuoteItemInputDto = Omit<QuoteItemDto, 'total'> & { total?: number };
+
 export interface CreateQuoteDto {
     title?: string | null;
     projectName?: string | null;
@@ -33,7 +36,7 @@ export interface CreateQuoteDto {
     paymentScheduleType?: string | null;  // "full_upfront", "50_50", "milestone", "net_30"
     warrantySelected?: string | null;     // "standard", "extended", "premium"
     validDays?: number;                   // days quote remains valid (default: 30)
-    items: QuoteItemDto[];
+    items: QuoteItemInputDto[];
 }
 
 export interface UpdateQuoteDto extends Partial<CreateQuoteDto> {

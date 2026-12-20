@@ -12,6 +12,14 @@ import {
     isValidPersonName,
 } from '@contracts/contact';
 
+/**
+ * Optional text inputs arrive as "" when a form field is left empty. Treat that
+ * as "not provided" so optional fields (postal code, emergency contact, phone)
+ * don't fail their format checks and block the whole save.
+ */
+const blankAsNull = <T extends z.ZodTypeAny>(schema: T) =>
+    z.preprocess((value) => (typeof value === 'string' && value.trim() === '' ? null : value), schema);
+
 const employmentStatusSchema = z.enum(['active', 'inactive', 'on-leave', 'probation']);
 const employmentTypeSchema = z.enum(['full-time', 'part-time', 'contract', 'intern']);
 
@@ -19,14 +27,14 @@ const employeeAddressSchema = z.object({
     street: z.string().max(200).optional().nullable(),
     city: z.string().max(100).optional().nullable(),
     state: z.string().max(100).optional().nullable(),
-    zipCode: z.string().trim().max(30).refine(isValidCanadianPostalCode, CANADIAN_POSTAL_CODE_VALIDATION_MESSAGE).optional().nullable(),
+    zipCode: blankAsNull(z.string().trim().max(30).refine(isValidCanadianPostalCode, CANADIAN_POSTAL_CODE_VALIDATION_MESSAGE).optional().nullable()),
     country: z.string().max(100).optional().nullable(),
 });
 
 const emergencyContactSchema = z.object({
-    name: z.string().trim().max(100).refine(isValidPersonName, `Emergency contact name ${PERSON_NAME_VALIDATION_MESSAGE}`).optional().nullable(),
+    name: blankAsNull(z.string().trim().max(100).refine(isValidPersonName, `Emergency contact name ${PERSON_NAME_VALIDATION_MESSAGE}`).optional().nullable()),
     relationship: z.string().max(100).optional().nullable(),
-    phone: z.string().trim().max(50).refine(isValidCanadianPhoneNumber, CANADIAN_PHONE_VALIDATION_MESSAGE).optional().nullable(),
+    phone: blankAsNull(z.string().trim().max(50).refine(isValidCanadianPhoneNumber, CANADIAN_PHONE_VALIDATION_MESSAGE).optional().nullable()),
 });
 
 export const createEmployeeSchema = z.object({
@@ -37,7 +45,7 @@ export const createEmployeeSchema = z.object({
         department: z.string().max(100).optional().nullable(),
         position: z.string().max(100).optional().nullable(),
         hireDate: z.string().datetime().optional().nullable(),
-        phone: z.string().trim().max(50).refine(isValidCanadianPhoneNumber, CANADIAN_PHONE_VALIDATION_MESSAGE).optional().nullable(),
+        phone: blankAsNull(z.string().trim().max(50).refine(isValidCanadianPhoneNumber, CANADIAN_PHONE_VALIDATION_MESSAGE).optional().nullable()),
         salary: z.coerce.number().min(0).optional().nullable(),
         employmentStatus: employmentStatusSchema.optional(),
         employmentType: employmentTypeSchema.optional(),
@@ -54,7 +62,7 @@ export const updateEmployeeSchema = z.object({
         lastName: z.string().trim().min(1).max(100).refine(isValidPersonName, `Last name ${PERSON_NAME_VALIDATION_MESSAGE}`).optional(),
         email: z.string().trim().refine(isValidEmailAddress, EMAIL_VALIDATION_MESSAGE).optional(),
         avatar: z.string().url().optional().nullable(),
-        phone: z.string().trim().max(50).refine(isValidCanadianPhoneNumber, CANADIAN_PHONE_VALIDATION_MESSAGE).optional().nullable(),
+        phone: blankAsNull(z.string().trim().max(50).refine(isValidCanadianPhoneNumber, CANADIAN_PHONE_VALIDATION_MESSAGE).optional().nullable()),
         roleId: z.string().uuid().optional(),
         employeeCode: z.string().max(50).optional(),
         employeeNumber: z.string().max(50).optional(),
@@ -86,13 +94,12 @@ export const updateMyEmployeeSchema = z.object({
 
 export const createPortalAccessSchema = z.object({
     body: z.object({
-        email: z.string().trim().refine(isValidEmailAddress, EMAIL_VALIDATION_MESSAGE).refine((value) => value.endsWith('@zodo.ca'), {
-            message: 'Portal email must end with @zodo.ca',
-        }),
+        // Any valid address: each company gives its crews its own company emails.
+        email: z.string().trim().refine(isValidEmailAddress, EMAIL_VALIDATION_MESSAGE),
         password: z.string().min(8).max(128),
         firstName: z.string().trim().min(1).max(100).refine(isValidPersonName, `First name ${PERSON_NAME_VALIDATION_MESSAGE}`),
         lastName: z.string().trim().min(1).max(100).refine(isValidPersonName, `Last name ${PERSON_NAME_VALIDATION_MESSAGE}`),
-        phone: z.string().trim().max(50).refine(isValidCanadianPhoneNumber, CANADIAN_PHONE_VALIDATION_MESSAGE).optional().nullable(),
+        phone: blankAsNull(z.string().trim().max(50).refine(isValidCanadianPhoneNumber, CANADIAN_PHONE_VALIDATION_MESSAGE).optional().nullable()),
         position: z.string().max(100).optional().nullable(),
         department: z.string().max(100).optional().nullable(),
         hireDate: z.string().datetime().optional().nullable(),

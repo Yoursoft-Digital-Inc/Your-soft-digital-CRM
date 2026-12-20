@@ -32,6 +32,7 @@ import { activityLogger } from '../../common/services/activity-logger.service';
 import { eventBus } from '../../common/events/event-bus';
 import { prisma } from '../../config/database';
 import { hashPassword } from '../../common/utils/password';
+import { SYSTEM_ROLES } from '../../common/constants/roles';
 import { v4 as uuidv4 } from 'uuid';
 
 type EmployeeDepartmentRow = {
@@ -500,11 +501,6 @@ export class EmployeesService {
             phone?: string | null;
         } | null;
     }) {
-        // Validate email domain
-        if (!data.email.endsWith('@zodo.ca')) {
-            throw new BadRequestError('Portal email must end with @zodo.ca');
-        }
-
         // Check if user already exists
         const existingUser = await prisma.user.findUnique({
             where: { email: data.email.toLowerCase() },
@@ -517,13 +513,9 @@ export class EmployeesService {
             );
         }
 
-        // Find Staff role for this tenant (lowest permission level for crew)
-        const staffRole = await prisma.role.findFirst({
-            where: { tenantId, name: 'Staff' },
-        });
-
+        const staffRole = await this.findCrewRole(tenantId);
         if (!staffRole) {
-            throw new BadRequestError('Staff role not found for this tenant. Please contact support.');
+            throw new BadRequestError('No crew role exists for this company. Create a Staff or Employee role first.');
         }
 
         const passwordHash = await hashPassword(data.password);
@@ -589,6 +581,24 @@ export class EmployeesService {
                 role: result.employee.role?.name,
             },
         };
+    }
+
+    /**
+     * Role for new crew portal accounts. Newer companies have a "Staff" role;
+     * older ones only have the built-in "Employee" role or a custom default role.
+     */
+    async findCrewRole(tenantId: string) {
+        const roles = await prisma.role.findMany({
+            where: { tenantId },
+            select: { id: true, name: true, isDefault: true },
+        });
+        const byName = (name: string) => roles.find((role) => role.name.toLowerCase() === name.toLowerCase());
+        const privileged = new Set<string>([SYSTEM_ROLES.OWNER, SYSTEM_ROLES.ADMIN].map((name) => name.toLowerCase()));
+
+        return byName('Staff')
+            || byName(SYSTEM_ROLES.EMPLOYEE)
+            || roles.find((role) => role.isDefault && !privileged.has(role.name.toLowerCase()))
+            || null;
     }
 
     async getDepartments(tenantId: string): Promise<DepartmentResponseDto[]> {
@@ -1730,13 +1740,48 @@ export class EmployeesService {
             throw new ConflictError('Leave request has already been reviewed', ErrorCodes.RESOURCE_ALREADY_EXISTS);
         }
 
-        const updated = await prisma.leaveRequest.update({
+        const nextStatus = data.status.trim().toUpperCase();
+
+        // The overlap check and the status change run in one transaction that holds a
+        // per-employee lock, so two approvals of overlapping requests made at the same
+        // moment are serialised: the second sees the first and gets 409.
+        await prisma.$transaction(async (tx) => {
+            await tx.$queryRaw`SELECT 1 AS locked FROM pg_advisory_xact_lock(hashtext(${`leave-approval:${tenantId}:${existing.employeeId}`}))`;
+
+            if (nextStatus === 'APPROVED') {
+                const overlapping = await tx.leaveRequest.findFirst({
+                    where: {
+                        tenantId,
+                        employeeId: existing.employeeId,
+                        id: { not: leaveRequestId },
+                        status: 'APPROVED',
+                        startDate: { lte: existing.endDate },
+                        endDate: { gte: existing.startDate },
+                    },
+                    select: { id: true },
+                });
+                if (overlapping) {
+                    throw new ConflictError('This employee already has approved leave overlapping these dates', ErrorCodes.RESOURCE_ALREADY_EXISTS);
+                }
+            }
+
+            // Only move a request that is still PENDING, so two reviewers clicking at
+            // once cannot both approve (or approve and reject) the same request.
+            const claimed = await tx.leaveRequest.updateMany({
+                where: { id: leaveRequestId, tenantId, status: existing.status },
+                data: {
+                    status: nextStatus,
+                    reviewNote: data.reviewNote?.trim() || null,
+                    reviewedById: reviewerEmployeeId || null,
+                },
+            });
+            if (claimed.count === 0) {
+                throw new ConflictError('Leave request has already been reviewed', ErrorCodes.RESOURCE_ALREADY_EXISTS);
+            }
+        });
+
+        const updated = await prisma.leaveRequest.findUniqueOrThrow({
             where: { id: leaveRequestId },
-            data: {
-                status: data.status.trim().toUpperCase(),
-                reviewNote: data.reviewNote?.trim() || null,
-                reviewedById: reviewerEmployeeId || null,
-            },
             include: {
                 employee: {
                     select: {

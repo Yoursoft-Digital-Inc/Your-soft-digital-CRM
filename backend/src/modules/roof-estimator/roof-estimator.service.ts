@@ -8,7 +8,8 @@ import {
 } from './roof-estimator.dto';
 import { logger } from '../../common/utils/logger';
 import { activityLogger } from '../../common/services/activity-logger.service';
-import { BadRequestError, ServiceUnavailableError } from '../../common/errors/HttpErrors';
+import { eventBus } from '../../common/events/event-bus';
+import { BadRequestError, NotFoundError, ServiceUnavailableError } from '../../common/errors/HttpErrors';
 import { generateEstimateSchema, satelliteImageUrlSchema } from './roof-estimator.validators';
 import { assertPaidEstimatorUsageEnabled } from './paid-provider-access';
 
@@ -1169,8 +1170,25 @@ The totalEstimate must equal the sum of breakdown totals and must not be less th
 
     // ---- CRUD operations (delegate to repository) ----
 
+    /**
+     * The estimation workflow waits for `ai_estimate.completed` before it
+     * drafts a proposal; nothing emitted it, so the chain never ran.
+     */
+    private announceCompletedEstimate(tenantId: string, estimate: any, previousArea = 0) {
+        const area = Number(estimate?.roofAreaSqft || 0);
+        if (!estimate?.leadId || area <= 0 || previousArea > 0) return;
+        eventBus.emit('ai_estimate.completed', {
+            tenantId,
+            leadId: estimate.leadId,
+            estimateId: estimate.id,
+            roofAreaSqft: area,
+            totalEstimate: Number(estimate.totalEstimate || 0) || undefined,
+        });
+    }
+
     async create(tenantId: string, data: CreateEstimateDto, createdBy: string) {
         const estimate = await roofEstimatorRepository.create(tenantId, data, createdBy);
+        this.announceCompletedEstimate(tenantId, estimate);
 
         activityLogger.log({
             tenantId, entityType: 'RoofEstimate', entityId: (estimate as any).id,
@@ -1186,7 +1204,7 @@ The totalEstimate must equal the sum of breakdown totals and must not be less th
     async getById(id: string, tenantId: string) {
         const estimate = await roofEstimatorRepository.findById(id, tenantId);
         if (!estimate) {
-            throw Object.assign(new Error('Estimate not found'), { statusCode: 404 });
+            throw new NotFoundError('Estimate not found');
         }
         return estimate;
     }
@@ -1210,8 +1228,9 @@ The totalEstimate must equal the sum of breakdown totals and must not be less th
     }
 
     async update(id: string, tenantId: string, data: UpdateEstimateDto) {
-        await this.getById(id, tenantId); // ensure exists in tenant
+        const previous: any = await this.getById(id, tenantId); // ensure exists in tenant
         const estimate = await roofEstimatorRepository.update(id, tenantId, data);
+        this.announceCompletedEstimate(tenantId, estimate, Number(previous?.roofAreaSqft || 0));
 
         activityLogger.log({
             tenantId, entityType: 'RoofEstimate', entityId: id,

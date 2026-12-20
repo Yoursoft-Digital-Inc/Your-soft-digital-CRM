@@ -12,6 +12,8 @@ import { calendarService } from '../calendar/calendar.service';
 import { notificationsService } from '../notifications/notifications.service';
 import { activityLogger } from '../../common/services/activity-logger.service';
 import { autoInvoiceService } from './auto-invoice.service';
+import { tenantSlot } from '../../common/utils/tenant-time';
+import { claimCompletionAutomation, ensurePaymentFollowUp, unpaidProjectInvoices } from './completion-automation';
 
 // ============================================================================
 // STAGE 6 — PROJECT EXECUTION WORKFLOW
@@ -110,6 +112,7 @@ export class Stage6ProjectWorkflowService {
             assignedToId: event.projectManagerId || event.salesRepId || undefined,
             dueDate: new Date(Date.now() + daysOffset * 86400000).toISOString(),
             projectId: event.projectId,
+            ...(event.clientId && { clientId: event.clientId }),
         });
     }
 
@@ -143,6 +146,7 @@ export class Stage6ProjectWorkflowService {
     private async onContractSigned(event: ProjectStageChangedEvent): Promise<void> {
         logger.info('[Stage6:ContractSigned] Running automations', { projectId: event.projectId });
 
+        const depositDue = await tenantSlot(event.tenantId, 7, 9);
         const results = await Promise.allSettled([
             // Auto 1: Send deposit invoice
             event.clientId && event.contractValue
@@ -158,22 +162,24 @@ export class Stage6ProjectWorkflowService {
             // Auto 2: Activate "Collect deposit" task
             tasksService.create(event.tenantId, {
                 title: `Collect deposit payment – ${event.projectName}`,
-                description: `Collect 33% deposit for project. Contract value: $${(event.contractValue || 0).toLocaleString()}.`,
+                description: `Collect the deposit for this project. Contract value: $${(event.contractValue || 0).toLocaleString()}.`,
                 priority: 'URGENT',
                 assignedToId: event.salesRepId || event.projectManagerId || undefined,
-                dueDate: new Date(Date.now() + 7 * 86400000).toISOString(),
+                dueDate: depositDue.toISOString(),
                 projectId: event.projectId,
+                ...(event.clientId && { clientId: event.clientId }),
             }),
 
             // Auto 3: Calendar event — deposit due date
             calendarService.create(event.tenantId, {
                 title: `Deposit Due – ${event.projectName}`,
-                description: `33% deposit payment due for ${event.projectName}.`,
+                description: `Deposit payment due for ${event.projectName}.`,
                 eventType: 'TASK' as any,
-                startTime: new Date(Date.now() + 7 * 86400000).toISOString(),
-                endTime: new Date(Date.now() + 7 * 86400000 + 3600000).toISOString(),
+                startTime: depositDue.toISOString(),
+                endTime: new Date(depositDue.getTime() + 3600000).toISOString(),
                 reminderMinutes: 1440, // 1 day reminder
-            }),
+                ...(event.clientId && { clientId: event.clientId }),
+            } as any),
         ]);
 
         this.logResults('[Stage6:ContractSigned]', results, ['DepositInvoice', 'CollectDepositTask', 'DepositCalendar']);
@@ -191,6 +197,7 @@ export class Stage6ProjectWorkflowService {
 
         const totalMaterialCost = materials.reduce((sum: number, m: any) => sum + Number(m.totalCost || 0), 0);
 
+        const deliveryAt = await tenantSlot(event.tenantId, 7, 8);
         const results = await Promise.allSettled([
             // Auto 1: Log material cost to project expense tracker
             totalMaterialCost > 0
@@ -212,6 +219,7 @@ export class Stage6ProjectWorkflowService {
                 assignedToId: event.projectManagerId || event.salesRepId || undefined,
                 dueDate: new Date(Date.now() + 3 * 86400000).toISOString(),
                 projectId: event.projectId,
+                ...(event.clientId && { clientId: event.clientId }),
             }),
 
             // Auto 3: Calendar event — expected delivery
@@ -219,10 +227,11 @@ export class Stage6ProjectWorkflowService {
                 title: `Material Delivery – ${event.projectName}`,
                 description: `Expected material delivery for ${event.projectName}.`,
                 eventType: 'TASK' as any,
-                startTime: new Date(Date.now() + 7 * 86400000).toISOString(),
-                endTime: new Date(Date.now() + 7 * 86400000 + 7200000).toISOString(),
+                startTime: deliveryAt.toISOString(),
+                endTime: new Date(deliveryAt.getTime() + 7200000).toISOString(),
                 reminderMinutes: 1440,
-            }),
+                ...(event.clientId && { clientId: event.clientId }),
+            } as any),
         ]);
 
         this.logResults('[Stage6:MaterialsOrdered]', results, ['MaterialCost', 'ConfirmDeliveryTask', 'DeliveryCalendar']);
@@ -274,6 +283,7 @@ export class Stage6ProjectWorkflowService {
             })
             : null;
 
+        const progressDue = await tenantSlot(event.tenantId, 14, 9);
         const results = await Promise.allSettled([
             // Auto 1: Create progress invoice (33%)
             event.clientId && event.contractValue
@@ -298,8 +308,9 @@ export class Stage6ProjectWorkflowService {
                 description: `Collect 33% progress payment. Materials delivered.`,
                 priority: 'HIGH',
                 assignedToId: event.salesRepId || event.projectManagerId || undefined,
-                dueDate: new Date(Date.now() + 14 * 86400000).toISOString(),
+                dueDate: progressDue.toISOString(),
                 projectId: event.projectId,
+                ...(event.clientId && { clientId: event.clientId }),
             }),
 
             // Auto 4: Calendar event — payment due
@@ -307,10 +318,11 @@ export class Stage6ProjectWorkflowService {
                 title: `Progress Payment Due – ${event.projectName}`,
                 description: `Progress payment (33%) due for ${event.projectName}.`,
                 eventType: 'TASK' as any,
-                startTime: new Date(Date.now() + 14 * 86400000).toISOString(),
-                endTime: new Date(Date.now() + 14 * 86400000 + 3600000).toISOString(),
+                startTime: progressDue.toISOString(),
+                endTime: new Date(progressDue.getTime() + 3600000).toISOString(),
                 reminderMinutes: 1440,
-            }),
+                ...(event.clientId && { clientId: event.clientId }),
+            } as any),
 
             // Auto 5: Notify accounts team
             this.notifyAdmins(event.tenantId, {
@@ -382,8 +394,7 @@ export class Stage6ProjectWorkflowService {
     private async onFinalInspection(event: ProjectStageChangedEvent): Promise<void> {
         logger.info('[Stage6:FinalInspection] Running automations', { projectId: event.projectId });
 
-        const inspectionDate = new Date(Date.now() + 3 * 86400000);
-        inspectionDate.setHours(10, 0, 0, 0);
+        const inspectionDate = await tenantSlot(event.tenantId, 3, 10);
 
         const results = await Promise.allSettled([
             // Auto 1: Create inspection task
@@ -394,6 +405,7 @@ export class Stage6ProjectWorkflowService {
                 assignedToId: event.projectManagerId || event.salesRepId || undefined,
                 dueDate: inspectionDate.toISOString(),
                 projectId: event.projectId,
+                ...(event.clientId && { clientId: event.clientId }),
             }),
 
             // Auto 2: Calendar event — inspection date
@@ -404,7 +416,8 @@ export class Stage6ProjectWorkflowService {
                 startTime: inspectionDate.toISOString(),
                 endTime: new Date(inspectionDate.getTime() + 3600000).toISOString(),
                 reminderMinutes: 60,
-            }),
+                ...(event.clientId && { clientId: event.clientId }),
+            } as any),
 
             // Auto 3: Notify team
             this.notifyAdmins(event.tenantId, {
@@ -435,22 +448,20 @@ export class Stage6ProjectWorkflowService {
             })
             : null;
 
-        const results = await Promise.allSettled([
-            // Final Auto 1: Create final invoice (34%)
-            event.clientId && event.contractValue
-                ? autoInvoiceService.createFinalInvoice({
-                    tenantId: event.tenantId,
-                    projectId: event.projectId,
-                    projectName: event.projectName,
-                    clientId: event.clientId,
-                    contractValue: event.contractValue,
-                })
-                : Promise.resolve(),
+        // Billing and the job's own state are safe to repeat: the final
+        // invoice is idempotent per job and the status update is absolute.
+        if (event.clientId && event.contractValue) {
+            await autoInvoiceService.createFinalInvoice({
+                tenantId: event.tenantId,
+                projectId: event.projectId,
+                projectName: event.projectName,
+                clientId: event.clientId,
+                contractValue: event.contractValue,
+            }).catch((err: any) => logger.error('[Stage6:Completed] Final invoice failed', { err: err?.message }));
+        }
 
-            // Final Auto 2: Complete all remaining tasks
+        const base = await Promise.allSettled([
             this.completeAllProjectTasks(event.tenantId, event.projectId),
-
-            // Final Auto 3: Mark project as completed
             prisma.project.update({
                 where: { id: event.projectId },
                 data: {
@@ -462,40 +473,58 @@ export class Stage6ProjectWorkflowService {
                     completionPercentage: 100,
                 },
             }),
+            // Open until the final invoice is paid, on every path (QA Final-C).
+            ensurePaymentFollowUp({
+                tenantId: event.tenantId,
+                projectId: event.projectId,
+                projectName: event.projectName,
+                clientId: event.clientId,
+                assignedToId: event.salesRepId || event.projectManagerId,
+            }),
+        ]);
+        this.logResults('[Stage6:Completed]', base, ['CompleteTasks', 'MarkCompleted', 'PaymentFollowUp']);
 
-            // Final Auto 4: Client completion email
+        // Everything else happens once per job: re-entering Completed (or
+        // completing again through the status path) adds nothing.
+        if (!(await claimCompletionAutomation(event.tenantId, event.projectId))) {
+            logger.info('[Stage6:Completed] Completion automation already ran for this job', { projectId: event.projectId });
+            return;
+        }
+
+        const unpaid = await unpaidProjectInvoices(event.tenantId, event.projectId).catch(() => []);
+        const billingLine = unpaid.length > 0
+            ? `Awaiting payment on ${unpaid.map((invoice) => invoice.invoiceNumber).join(', ')}.`
+            : 'All invoices are paid.';
+
+        const results = await Promise.allSettled([
             client?.primaryEmail
                 ? this.sendCompletionEmail(event.tenantId, client.primaryEmail, client.clientName, event.projectName)
                 : Promise.resolve(),
-
-            // Final Auto 5: Schedule future follow-ups
             this.scheduleFollowUps(event),
-
-            // Final Auto 6: Create post-completion tasks
             this.createPostCompletionTasks(event),
-
-            // Final Auto 7: Notify all stakeholders
             this.notifyAdmins(event.tenantId, {
                 title: '🎉 Project Completed!',
-                message: `${event.projectName} is now complete. Final invoice sent. Revenue: $${(event.contractValue || 0).toLocaleString()}.`,
+                message: `${event.projectName} is now complete. ${billingLine} Contract value: $${(event.contractValue || 0).toLocaleString()}.`,
                 type: 'SUCCESS',
             }),
         ]);
 
         this.logResults('[Stage6:Completed]', results, [
-            'FinalInvoice', 'CompleteTasks', 'MarkCompleted', 'ClientEmail',
-            'ScheduleFollowUps', 'PostCompletionTasks', 'NotifyStakeholders',
+            'ClientEmail', 'ScheduleFollowUps', 'PostCompletionTasks', 'NotifyStakeholders',
         ]);
     }
 
     // ── Helper: Complete all remaining project tasks ─────────────────────
 
     private async completeAllProjectTasks(tenantId: string, projectId: string): Promise<void> {
+        // Payment tasks stay open while an invoice on the job is unpaid.
+        const owed = (await unpaidProjectInvoices(tenantId, projectId)).length > 0;
         await prisma.task.updateMany({
             where: {
                 tenantId,
                 projectId,
-                status: { not: 'COMPLETED' },
+                status: { notIn: ['COMPLETED', 'DONE', 'CANCELLED'] },
+                ...(owed && { NOT: { title: { contains: 'payment', mode: 'insensitive' as any } } }),
             },
             data: {
                 status: 'COMPLETED',
@@ -551,8 +580,7 @@ export class Stage6ProjectWorkflowService {
         ];
 
         for (const fu of followUps) {
-            const startDate = new Date(Date.now() + fu.daysOffset * 86400000);
-            startDate.setHours(10, 0, 0, 0);
+            const startDate = await tenantSlot(event.tenantId, fu.daysOffset, 10);
 
             await calendarService.create(event.tenantId, {
                 title: `${fu.title} – ${event.projectName}`,
@@ -561,7 +589,8 @@ export class Stage6ProjectWorkflowService {
                 startTime: startDate.toISOString(),
                 endTime: new Date(startDate.getTime() + fu.duration * 60000).toISOString(),
                 reminderMinutes: 1440,
-            });
+                ...(event.clientId && { clientId: event.clientId }),
+            } as any);
         }
 
         logger.info('[Stage6] Follow-up events scheduled', { projectId: event.projectId, count: followUps.length });
@@ -584,6 +613,7 @@ export class Stage6ProjectWorkflowService {
                 assignedToId: event.salesRepId || event.projectManagerId || undefined,
                 dueDate: new Date(Date.now() + task.daysOffset * 86400000).toISOString(),
                 projectId: event.projectId,
+                ...(event.clientId && { clientId: event.clientId }),
             });
         }
 

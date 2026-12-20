@@ -158,17 +158,19 @@ export function Checkbox({ checked, mixed = false, onChange, label }: any) {
   )
 }
 
-export function Toggle({ on, onChange, label, size = 'md' }: any) {
+export function Toggle({ on, onChange, label, size = 'md', disabled = false }: any) {
   return (
     <button
       type="button"
       role="switch"
       aria-checked={on}
       aria-label={label}
+      disabled={disabled}
       className={cx('toggle', size, on && 'on')}
+      style={disabled ? { opacity: 0.45, cursor: 'not-allowed' } : undefined}
       onClick={(e) => {
         e.stopPropagation()
-        onChange(!on)
+        if (!disabled) onChange(!on)
       }}
     >
       <i />

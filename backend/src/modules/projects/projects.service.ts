@@ -536,13 +536,10 @@ export class ProjectsService {
         leadId: inspection.leadId || undefined,
         clientId: inspection.clientId || undefined,
       };
-      let project = await this.findPipelineProject(tenantId, refs);
-      if (!project) {
-        project = await this.createPipelineProject(tenantId, refs, 'inspection', changedById) as any;
-      }
-      if (!project) {
-        throw new BadRequestError('Project pipeline could not be created for this inspection', ErrorCodes.INVALID_INPUT);
-      }
+      // Jobs are created only when the deal is won (QA-1 #7). An inspection
+      // is linked to a job that already exists, never creates one.
+      const project = await this.findPipelineProject(tenantId, refs);
+      if (!project) return null;
       const projectId = project.id;
 
       await this.moveProjectToStageSlug(
@@ -617,13 +614,11 @@ export class ProjectsService {
     changedById?: string,
   ) {
     return this.guarded(async () => {
-      let project = await this.findPipelineProject(tenantId, quote);
-      if (!project) {
-        project = await this.createPipelineProject(tenantId, quote, 'estimate', changedById) as any;
-      }
-      if (!project) {
-        throw new BadRequestError('Project pipeline could not be created for this estimate', ErrorCodes.INVALID_INPUT);
-      }
+      // Jobs are created only when the deal is won (QA-1 #7): a draft or sent
+      // estimate updates the job that already exists and never creates one
+      // (that made jobs with no client, and a second job per extra quote).
+      const project = await this.findPipelineProject(tenantId, quote);
+      if (!project) return null;
       const projectId = project.id;
 
       if (!(project as any).quoteId && quote.quoteId) {
@@ -657,13 +652,135 @@ export class ProjectsService {
     });
   }
 
+  /**
+   * Lead lost (QA-1 #7): archive its jobs that never got past the sales
+   * stage — no signed/accepted quote, no payment, not in production.
+   * Returns the number of jobs archived.
+   */
+  async archiveJobsForLostLead(tenantId: string, leadId: string): Promise<number> {
+    const result = await prisma.project.updateMany({
+      where: {
+        tenantId,
+        leadId,
+        deletedAt: null,
+        status: { in: ['DRAFT', 'PENDING', 'PLANNING', 'ACTIVE'] },
+        isCompleted: false,
+        OR: [{ quoteId: null }, { quote: { status: { notIn: ['SIGNED', 'ACCEPTED'] } } }],
+        invoices: { none: { amountPaid: { gt: 0 } } },
+      },
+      data: { status: 'ARCHIVED', archivedAt: new Date() },
+    });
+    return result.count;
+  }
+
+  /**
+   * Deal won (quote accepted/signed or proposal accepted): returns the one job
+   * for this quote/lead/client, creating it only if the pipeline has none yet.
+   * Every deal-won listener goes through here so an acceptance never creates
+   * more than one job.
+   */
+  /**
+   * The job that belongs to this deal: the one linked to the quote, else an
+   * open job of the same lead that has no won quote of its own. Never a job
+   * found only through the client — signing a quote must not re-price an
+   * unrelated job of the same client (QA Final-B #1).
+   */
+  async findDealProject(tenantId: string, refs: { quoteId?: string | null; leadId?: string | null }) {
+    const base = { tenantId, deletedAt: null, status: { not: 'ARCHIVED' as const } };
+    const include = {
+      stage: true,
+      projectInspections: { select: { id: true }, take: 1 },
+      projectDocuments: { where: { category: 'INSPECTION_REPORT' as const }, select: { id: true }, take: 1 },
+    };
+    if (refs.quoteId) {
+      const byQuote = await prisma.project.findFirst({ where: { ...base, quoteId: refs.quoteId }, include, orderBy: { createdAt: 'desc' } });
+      if (byQuote) return byQuote;
+    }
+    if (refs.leadId) {
+      return prisma.project.findFirst({
+        where: {
+          ...base,
+          leadId: refs.leadId,
+          OR: [{ quoteId: null }, { quote: { status: { notIn: ['SIGNED', 'ACCEPTED'] } } }],
+        },
+        include,
+        orderBy: { createdAt: 'desc' },
+      });
+    }
+    return null;
+  }
+
+  async ensureProjectForAcceptedQuote(
+    tenantId: string,
+    refs: { quoteId?: string | null; clientId?: string | null; leadId?: string | null; total?: number | null },
+    createdById?: string,
+  ) {
+    return this.guarded(async () => {
+      let project = await this.findDealProject(tenantId, refs);
+      if (!project) {
+        project = await this.createPipelineProject(tenantId, refs, 'estimate', createdById) as any;
+      }
+      if (!project) {
+        throw new BadRequestError('Project pipeline could not be created for this deal', ErrorCodes.INVALID_INPUT);
+      }
+      const projectId = project.id;
+      const total = Number(refs.total || 0);
+
+      await projectsRepository.update(projectId, tenantId, {
+        clientId: (project as any).clientId || refs.clientId || undefined,
+        leadId: (project as any).leadId || refs.leadId || undefined,
+        quoteId: refs.quoteId || (project as any).quoteId || undefined,
+        // The accepted quote is the contract.
+        ...(total > 0 ? { contractValue: total, budget: total } : {}),
+      });
+      await this.syncProjectRevenueState(projectId, tenantId);
+      return this.getProjectDetailOrThrow(projectId, tenantId);
+    });
+  }
+
   async create(tenantId: string, data: Record<string, any>, createdById?: string) {
     const dto = normalizeProjectDto(data);
     return this.guarded(async () => {
       const project = await projectsRepository.create(tenantId, dto, createdById);
       await this.runPostCreateActions(project as any, tenantId, createdById);
       await this.emitCreatedStageEvent(project as any, tenantId, createdById);
+      await this.emitProjectCreated(project as any, tenantId);
       return this.getProjectDetailOrThrow(project.id, tenantId);
+    });
+  }
+
+  /** Every job (hand-made or automatic) starts the project.created automation. */
+  private async emitProjectCreated(project: Record<string, any>, tenantId: string) {
+    // Job templates are stored as projects but are not real jobs.
+    if (this.asCustomFields(project).jobTemplate === true) return;
+    let assignedToUserId: string | undefined;
+    const assigneeId = project.projectManagerId || project.salesRepId;
+    if (assigneeId) {
+      const employee = await prisma.employee.findFirst({ where: { id: assigneeId, tenantId }, select: { userId: true } });
+      assignedToUserId = employee?.userId || undefined;
+    }
+    const { eventBus } = await import('../../common/events/event-bus');
+    eventBus.emit('project.created', {
+      tenantId,
+      projectId: project.id,
+      projectName: project.name || '',
+      clientId: project.clientId || undefined,
+      assignedToUserId,
+    });
+  }
+
+  private async emitStatusChanged(previous: Record<string, any> | null | undefined, project: Record<string, any>, tenantId: string) {
+    const previousStatus = String(previous?.status || '');
+    const newStatus = String(project?.status || '');
+    if (!newStatus || previousStatus === newStatus) return;
+    const { eventBus } = await import('../../common/events/event-bus');
+    eventBus.emit('project.statusChanged', {
+      tenantId,
+      projectId: project.id,
+      projectName: project.name || '',
+      previousStatus,
+      newStatus,
+      clientId: project.clientId || undefined,
     });
   }
 
@@ -755,9 +872,11 @@ export class ProjectsService {
   async update(id: string, tenantId: string, data: Record<string, any>, changedById?: string) {
     const dto = normalizeProjectDto(data);
     return this.guarded(async () => {
+      const previous = dto.status !== undefined ? await projectsRepository.findById(id, tenantId) : null;
       const project = await projectsRepository.update(id, tenantId, dto);
       await this.syncProjectRevenueState(project.id, tenantId);
       await this.autoAdvanceApprovedPermit(project.id, tenantId, changedById);
+      if (previous) await this.emitStatusChanged(previous as any, project as any, tenantId);
       return this.getProjectDetailOrThrow(project.id, tenantId);
     });
   }
@@ -796,7 +915,9 @@ export class ProjectsService {
 
   async updateStatus(id: string, tenantId: string, status: string) {
     return this.guarded(async () => {
+      const previous = await projectsRepository.findById(id, tenantId);
       const project = await projectsRepository.updateStatus(id, tenantId, status);
+      await this.emitStatusChanged(previous as any, project as any, tenantId);
       const allowCompletedSync = status === 'COMPLETED';
       await this.syncProjectRevenueState(project.id, tenantId, { allowCompletedSync });
       return this.getProjectDetailOrThrow(project.id, tenantId);

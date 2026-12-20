@@ -1,9 +1,11 @@
+import { escapeHtml } from '../../common/utils/escape-html';
 import { prisma } from '../../config/database';
 import { logger } from '../../common/utils/logger';
 import { tenantMailerService } from '../../common/services/tenant-mailer.service';
 import { smsService } from '../../common/services/sms.service';
 import { communicationLogService } from '../communication-logs/communication-log.service';
-import { CommunicationType } from '@prisma/client';
+import { CommunicationType, ScheduledJob } from '@prisma/client';
+import { scheduledJobService } from '../../common/services/scheduled-job.service';
 
 const APP_BASE_URL = process.env.APP_BASE_URL || process.env.FRONTEND_URL || '';
 
@@ -13,9 +15,14 @@ const APP_BASE_URL = process.env.APP_BASE_URL || process.env.FRONTEND_URL || '';
 // Schedules automated reminder emails + SMS at Day 3, 7, 14, 25 after send.
 // Stops if proposal is accepted, declined, or expired.
 //
-// Uses an in-memory scheduler with setInterval checks.
-// For production scale, consider replacing with a job queue (Bull, Agenda, etc.)
+// Each reminder is a ScheduledJob row (see scheduled-job.service.ts), so the
+// sequence survives restarts and deploys and is sent once even when several
+// API processes are running.
 // ============================================================================
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+export const PROPOSAL_REMINDER_JOB = 'proposal.reminder';
+const STOP_STATUSES = ['ACCEPTED', 'DECLINED', 'EXPIRED'];
 
 interface ScheduledReminder {
     tenantId: string;
@@ -43,111 +50,78 @@ const REMINDER_SCHEDULE: ReminderSchedule[] = [
 ];
 
 class ProposalReminderService {
-    private scheduledProposals: Map<string, ScheduledReminder> = new Map();
-    private checkInterval: ReturnType<typeof setInterval> | null = null;
-    private readonly CHECK_INTERVAL_MS = 60 * 60 * 1000; // Check every hour
+    private initialized = false;
 
     initialize(): void {
-        // Start the periodic checker
-        this.checkInterval = setInterval(() => {
-            this.processReminders().catch((err) => {
-                logger.error('[ProposalReminder] Process reminders failed', { err: err.message });
-            });
-        }, this.CHECK_INTERVAL_MS);
-
-        logger.info('[ProposalReminder] Reminder service initialized', {
-            checkIntervalMs: this.CHECK_INTERVAL_MS,
+        if (this.initialized) return;
+        this.initialized = true;
+        scheduledJobService.registerHandler(PROPOSAL_REMINDER_JOB, (job) => this.handleJob(job));
+        logger.info('[ProposalReminder] Reminder job handler registered', {
             schedulePoints: REMINDER_SCHEDULE.map(r => `Day ${r.day}`),
         });
     }
 
     /**
-     * Schedule reminders for a newly sent proposal
+     * Schedule reminders for a newly sent proposal (replaces any pending
+     * sequence for the same proposal). Never throws.
      */
-    scheduleReminders(data: ScheduledReminder): void {
-        this.scheduledProposals.set(data.proposalId, data);
-
-        logger.info('[ProposalReminder] Reminders scheduled', {
-            proposalId: data.proposalId,
-            leadName: data.leadName,
-            sentAt: data.sentAt.toISOString(),
-        });
-    }
-
-    /**
-     * Cancel reminders for a proposal (e.g., on acceptance/decline)
-     */
-    cancelReminders(proposalId: string): void {
-        this.scheduledProposals.delete(proposalId);
-        logger.info('[ProposalReminder] Reminders cancelled', { proposalId });
-    }
-
-    /**
-     * Periodic check: iterate all scheduled proposals and send due reminders
-     */
-    private async processReminders(): Promise<void> {
-        if (this.scheduledProposals.size === 0) return;
-
-        const now = new Date();
-
-        for (const [proposalId, reminder] of this.scheduledProposals.entries()) {
-            try {
-                await this.processOneProposal(proposalId, reminder, now);
-            } catch (err: any) {
-                logger.error('[ProposalReminder] Error processing reminder', {
-                    proposalId,
-                    error: err.message,
-                });
-            }
+    async scheduleReminders(data: ScheduledReminder): Promise<void> {
+        try {
+            await scheduledJobService.cancelPending(data.tenantId, [PROPOSAL_REMINDER_JOB], 'proposalId', data.proposalId);
+            await scheduledJobService.enqueueMany(REMINDER_SCHEDULE.map((schedule) => ({
+                tenantId: data.tenantId,
+                type: PROPOSAL_REMINDER_JOB,
+                runAt: new Date(data.sentAt.getTime() + schedule.day * DAY_MS),
+                payload: {
+                    ...JSON.parse(JSON.stringify(data)),
+                    sentAt: data.sentAt.toISOString(),
+                    day: schedule.day,
+                },
+            })));
+            logger.info('[ProposalReminder] Reminders scheduled', {
+                proposalId: data.proposalId,
+                leadName: data.leadName,
+                sentAt: data.sentAt.toISOString(),
+            });
+        } catch (err: any) {
+            logger.error('[ProposalReminder] Failed to schedule reminders', { proposalId: data.proposalId, error: err?.message });
         }
     }
 
-    private async processOneProposal(
-        proposalId: string,
-        reminder: ScheduledReminder,
-        now: Date,
-    ): Promise<void> {
+    /**
+     * Cancel reminders for a proposal (e.g., on acceptance/decline). Never throws.
+     */
+    async cancelReminders(tenantId: string, proposalId: string): Promise<void> {
+        try {
+            await scheduledJobService.cancelPending(tenantId, [PROPOSAL_REMINDER_JOB], 'proposalId', proposalId);
+            logger.info('[ProposalReminder] Reminders cancelled', { proposalId });
+        } catch (err: any) {
+            logger.error('[ProposalReminder] Failed to cancel reminders', { proposalId, error: err?.message });
+        }
+    }
+
+    async handleJob(job: ScheduledJob, now: Date = new Date()): Promise<void> {
+        const payload = job.payload as unknown as Omit<ScheduledReminder, 'sentAt'> & { sentAt: string; day: number };
+        const schedule = REMINDER_SCHEDULE.find((entry) => entry.day === Number(payload.day));
+        if (!schedule) return;
+
         // Check if proposal is still in a state that needs reminders
         const proposal = await (prisma as any).proposal.findFirst({
-            where: { id: proposalId, tenantId: reminder.tenantId },
+            where: { id: payload.proposalId, tenantId: job.tenantId },
             select: { status: true },
         });
+        if (!proposal || STOP_STATUSES.includes(proposal.status)) return;
 
-        if (!proposal) {
-            this.cancelReminders(proposalId);
+        // Same window as before: only send on the reminder's own day.
+        const sentAt = new Date(payload.sentAt);
+        const dueAt = sentAt.getTime() + schedule.day * DAY_MS;
+        if (now.getTime() >= dueAt + DAY_MS) {
+            logger.info('[ProposalReminder] Skipping stale reminder', { proposalId: payload.proposalId, day: schedule.day });
             return;
         }
 
-        // Stop reminders if proposal is no longer pending
-        const stopStatuses = ['ACCEPTED', 'DECLINED', 'EXPIRED'];
-        if (stopStatuses.includes(proposal.status)) {
-            this.cancelReminders(proposalId);
-            return;
-        }
-
-        // Calculate days since sent
-        const daysSinceSent = Math.floor((now.getTime() - reminder.sentAt.getTime()) / (1000 * 60 * 60 * 24));
-
-        // Find the appropriate reminder to send
-        for (const schedule of REMINDER_SCHEDULE) {
-            if (daysSinceSent >= schedule.day && daysSinceSent < schedule.day + 1) {
-                // Check if already sent for this day (use a simple key check)
-                const sentKey = `${proposalId}_day${schedule.day}`;
-                if (this.sentReminders.has(sentKey)) continue;
-
-                await this.sendReminder(reminder, schedule);
-                this.sentReminders.add(sentKey);
-            }
-        }
-
-        // Clean up after last reminder (day 25 + buffer)
-        if (daysSinceSent > 30) {
-            this.cancelReminders(proposalId);
-        }
+        await this.sendReminder({ ...payload, tenantId: job.tenantId, sentAt }, schedule);
     }
-
-    // Track which reminders have already been sent
-    private sentReminders: Set<string> = new Set();
 
     private async sendReminder(reminder: ScheduledReminder, schedule: ReminderSchedule): Promise<void> {
         const firstName = reminder.leadName.split(' ')[0];
@@ -180,7 +154,8 @@ class ProposalReminderService {
                     leadEmail: reminder.leadEmail,
                     error: delivery.error,
                 });
-                return;
+                // Throwing lets the queue retry with backoff.
+                throw new Error(delivery.error || `Proposal reminder email for day ${schedule.day} was not sent`);
             }
 
             await communicationLogService.createSafe({
@@ -198,21 +173,30 @@ class ProposalReminderService {
         if (reminder.leadPhone) {
             const smsMessage = `Hi ${firstName}, ${schedule.message} View your proposal: ${proposalUrl}`;
 
-            await smsService.sendSms({
-                to: reminder.leadPhone,
-                message: smsMessage,
-                tenantId: reminder.tenantId,
-            });
+            try {
+                await smsService.sendSms({
+                    to: reminder.leadPhone,
+                    message: smsMessage,
+                    tenantId: reminder.tenantId,
+                });
 
-            await communicationLogService.createSafe({
-                tenantId: reminder.tenantId,
-                leadId: reminder.leadId,
-                type: 'SMS' as CommunicationType,
-                direction: 'OUTBOUND',
-                subject: `Proposal Reminder Day ${schedule.day}`,
-                content: smsMessage,
-                to: reminder.leadPhone,
-            });
+                await communicationLogService.createSafe({
+                    tenantId: reminder.tenantId,
+                    leadId: reminder.leadId,
+                    type: 'SMS' as CommunicationType,
+                    direction: 'OUTBOUND',
+                    subject: `Proposal Reminder Day ${schedule.day}`,
+                    content: smsMessage,
+                    to: reminder.leadPhone,
+                });
+            } catch (err) {
+                // The email already went out; retrying the job would send it again.
+                if (reminder.leadEmail) {
+                    logger.warn('[ProposalReminder] SMS reminder failed', { proposalId: reminder.proposalId, error: (err as Error)?.message });
+                } else {
+                    throw err;
+                }
+            }
         }
     }
 
@@ -231,12 +215,12 @@ class ProposalReminderService {
             <h1 style="color:#ffffff;margin:0;font-size:20px;font-weight:600;">ZODO Roofing</h1>
         </div>
         <div style="padding:36px 40px;">
-            <h2 style="color:#1e293b;font-size:18px;margin:0 0 16px;">Hi ${opts.firstName},</h2>
+            <h2 style="color:#1e293b;font-size:18px;margin:0 0 16px;">Hi ${escapeHtml(opts.firstName)},</h2>
             <p style="color:#475569;font-size:15px;line-height:1.7;margin:0 0 24px;">
-                ${opts.message}
+                ${escapeHtml(opts.message)}
             </p>
             <div style="text-align:center;margin:0 0 24px;">
-                <a href="${opts.proposalLink}" style="display:inline-block;background:linear-gradient(135deg,#3b82f6 0%,#2563eb 100%);color:#ffffff;text-decoration:none;padding:12px 36px;border-radius:8px;font-size:15px;font-weight:600;">
+                <a href="${escapeHtml(opts.proposalLink)}" style="display:inline-block;background:linear-gradient(135deg,#3b82f6 0%,#2563eb 100%);color:#ffffff;text-decoration:none;padding:12px 36px;border-radius:8px;font-size:15px;font-weight:600;">
                     View Your Proposal
                 </a>
             </div>

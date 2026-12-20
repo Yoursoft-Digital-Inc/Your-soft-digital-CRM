@@ -1,4 +1,5 @@
 // src/pages/Quotes.tsx
+import { useCanPerformAction } from "@/hooks/usePermissionAccess";
 import { useState, useMemo, useEffect, useCallback, useRef, type CSSProperties } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -54,6 +55,7 @@ import {
   getInitials, formatCurrency, formatDate, getDaysUntilExpiry,
   isExpired, getAiInsights, isSignedQuote, isRejectedQuote, canSendForSignature,
 } from "./quotes-data";
+import { downloadQuotePdf, printQuotePdf } from "@/features/quotes/utils/generate-quote-pdf";
 import {
   getAllQuotes, createQuote, updateQuote, deleteQuote as deleteQuoteApi,
   sendQuoteEmail, type QuoteEntity,
@@ -65,6 +67,21 @@ import { getEstimates, type RoofEstimate } from "@/features/roof-estimator";
 import "./quotes-planora.css";
 
 type Quote = QuoteData & { taxRate?: number | null };
+
+/** A stored date as the user's local YYYY-MM-DD (UTC split moved dates back a day). */
+const localDateInput = (value?: string | null) => {
+  if (!value) return "";
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return "";
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+
+/** A date input's day as local noon, so it reads as the same day in any Canadian timezone. */
+const dateInputToIso = (value?: string | null) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || "");
+  if (!m) return value || "";
+  return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12).toISOString();
+};
 
 const getClientEmail = (client: ClientEntity | undefined) =>
   client?.primaryEmail?.trim() || client?.contactEmail?.trim() || client?.ContactEmail?.trim() || client?.email?.trim() || client?.contacts?.[0]?.email?.trim() || "";
@@ -146,8 +163,8 @@ const StatCard = ({ title, value, subtitle, icon, color, trend, ring, delay = 0 
 // ============================================
 const QuoteRow = ({ quote, isSelected, onSelect, onView, onEdit, onDelete, onSend, onDuplicate, onConvert, estimate }: {
   quote: Quote; isSelected: boolean; onSelect: (c: boolean) => void;
-  onView: () => void; onEdit: () => void; onDelete: () => void;
-  onSend: () => void; onDuplicate: () => void; onConvert: () => void;
+  onView: () => void; onEdit?: () => void; onDelete?: () => void;
+  onSend: () => void; onDuplicate?: () => void; onConvert: () => void;
   estimate?: RoofEstimate;
 }) => {
   const expired = isExpired(quote.validUntil, quote.status);
@@ -224,7 +241,7 @@ const QuoteRow = ({ quote, isSelected, onSelect, onView, onEdit, onDelete, onSen
               <Icon name="arrowRight" size={16} />
             </TplButton>
           )}
-          {!isSignedQuote(quote.status) && (
+          {onEdit && !isSignedQuote(quote.status) && (
             <TplButton variant="ghost" size="icon" onClick={onEdit} title="Edit Quote" aria-label={`Edit ${quote.quoteNumber}`}>
               <Icon name="pencil" size={16} />
             </TplButton>
@@ -235,19 +252,19 @@ const QuoteRow = ({ quote, isSelected, onSelect, onView, onEdit, onDelete, onSen
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48 rounded-md">
               <DropdownMenuItem onClick={onView} className="rounded-md"><Eye size={14} className="mr-2" />View Quote</DropdownMenuItem>
-              {!isSignedQuote(quote.status) && <DropdownMenuItem onClick={onEdit} className="rounded-md"><Pencil size={14} className="mr-2" />Edit Quote</DropdownMenuItem>}
-              <DropdownMenuItem onClick={onDuplicate} className="rounded-md"><Copy size={14} className="mr-2" />Duplicate</DropdownMenuItem>
+              {onEdit && !isSignedQuote(quote.status) && <DropdownMenuItem onClick={onEdit} className="rounded-md"><Pencil size={14} className="mr-2" />Edit Quote</DropdownMenuItem>}
+              {onDuplicate ? <DropdownMenuItem onClick={onDuplicate} className="rounded-md"><Copy size={14} className="mr-2" />Duplicate</DropdownMenuItem> : null}
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={onSend} className="rounded-md"><Send size={14} className="mr-2" />Send for Signature</DropdownMenuItem>
-              <DropdownMenuItem className="rounded-md"><FileDown size={14} className="mr-2" />Download PDF</DropdownMenuItem>
-              <DropdownMenuItem className="rounded-md"><Printer size={14} className="mr-2" />Print</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => downloadQuotePdf(quote)} className="rounded-md"><FileDown size={14} className="mr-2" />Download PDF</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => printQuotePdf(quote)} className="rounded-md"><Printer size={14} className="mr-2" />Print</DropdownMenuItem>
               {isSignedQuote(quote.status) && !quote.linkedProjectId && (
                 <><DropdownMenuSeparator /><DropdownMenuItem onClick={onConvert} className="rounded-md text-success"><ArrowRight size={14} className="mr-2" />Convert to Job</DropdownMenuItem></>
               )}
               <DropdownMenuSeparator />
-              <DropdownMenuItem className="rounded-md text-destructive focus:text-destructive" onClick={onDelete}>
+              {onDelete ? <DropdownMenuItem className="rounded-md text-destructive focus:text-destructive" onClick={onDelete}>
                 <Trash2 size={14} className="mr-2" />Delete
-              </DropdownMenuItem>
+              </DropdownMenuItem> : null}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
@@ -261,7 +278,7 @@ const QuoteRow = ({ quote, isSelected, onSelect, onView, onEdit, onDelete, onSen
 // ============================================
 const QuoteCard = ({ quote, index = 0, isSelected, onSelect, onView, onEdit, onDelete, onSend, onConvert, estimate }: {
   quote: Quote; index?: number; isSelected: boolean; onSelect: (c: boolean) => void;
-  onView: () => void; onEdit: () => void; onDelete: () => void; onSend: () => void; onConvert: () => void;
+  onView: () => void; onEdit?: () => void; onDelete?: () => void; onSend: () => void; onConvert: () => void;
   estimate?: RoofEstimate;
 }) => {
   const expired = isExpired(quote.validUntil, quote.status);
@@ -294,13 +311,13 @@ const QuoteCard = ({ quote, index = 0, isSelected, onSelect, onView, onEdit, onD
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48 rounded-md">
               <DropdownMenuItem onClick={onView} className="rounded-md"><Eye size={14} className="mr-2" />View</DropdownMenuItem>
-              {!isSignedQuote(quote.status) && <DropdownMenuItem onClick={onEdit} className="rounded-md"><Pencil size={14} className="mr-2" />Edit</DropdownMenuItem>}
+              {onEdit && !isSignedQuote(quote.status) && <DropdownMenuItem onClick={onEdit} className="rounded-md"><Pencil size={14} className="mr-2" />Edit</DropdownMenuItem>}
               <DropdownMenuItem onClick={onSend} className="rounded-md"><Send size={14} className="mr-2" />Send for Signature</DropdownMenuItem>
               {isSignedQuote(quote.status) && !quote.linkedProjectId && (
                 <DropdownMenuItem onClick={onConvert} className="rounded-md text-success"><ArrowRight size={14} className="mr-2" />Convert to Job</DropdownMenuItem>
               )}
               <DropdownMenuSeparator />
-              <DropdownMenuItem className="rounded-md text-destructive" onClick={onDelete}><Trash2 size={14} className="mr-2" />Delete</DropdownMenuItem>
+              {onDelete ? <DropdownMenuItem className="rounded-md text-destructive" onClick={onDelete}><Trash2 size={14} className="mr-2" />Delete</DropdownMenuItem> : null}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
@@ -343,7 +360,7 @@ const QuoteCard = ({ quote, index = 0, isSelected, onSelect, onView, onEdit, onD
             <Icon name="eye" size={14} />View
           </TplButton>
         )}
-        {!isSignedQuote(quote.status) ? (
+        {onEdit && !isSignedQuote(quote.status) ? (
           <TplButton size="sm" variant="outline" onClick={onEdit}>
             <Icon name="pencil" size={14} />Edit
           </TplButton>
@@ -482,7 +499,7 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
         leadId: quote.leadId || "", leadName: quote.leadName || "",
         projectName: quote.projectName || "",
         description: quote.description || "", notes: quote.notes || "", terms: quote.terms || "",
-        validUntil: quote.validUntil ? new Date(quote.validUntil).toISOString().split("T")[0] : "",
+        validUntil: localDateInput(quote.validUntil),
         priority: quote.priority, status: quote.status,
         items: quote.items.length > 0 ? quote.items : [{ id: "new-1", description: "", quantity: 1, rate: 0, amount: 0 }],
         discount: quote.discount,
@@ -532,14 +549,18 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
     setFormData(prev => ({ ...prev, items: prev.items.filter((_, i) => i !== index) }));
   };
 
-  const subtotal = formData.items.reduce((sum, item) => sum + item.amount, 0);
-  const taxAmount = subtotal * (formData.tax / 100);
-  const total = subtotal + taxAmount - formData.discount;
+  const roundMoney = (value: number) => Math.round((Number.isFinite(value) ? value : 0) * 100) / 100;
+  const subtotal = roundMoney(formData.items.reduce((sum, item) => sum + roundMoney(item.quantity * item.rate), 0));
+  // Same order as the server and invoices: discount first, then tax on the rest.
+  const taxableAmount = Math.max(subtotal - formData.discount, 0);
+  const taxAmount = roundMoney(taxableAmount * (formData.tax / 100));
+  const total = roundMoney(taxableAmount + taxAmount);
+  const discountTooLarge = formData.discount > subtotal;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (saving) return;
-    const validUntilDate = formData.validUntil || new Date(Date.now() + 30 * 86400000).toISOString();
+    if (saving || discountTooLarge) return;
+    const validUntilDate = dateInputToIso(formData.validUntil) || new Date(Date.now() + 30 * 86400000).toISOString();
     setSaving(true);
     try {
       const saved = await onSubmit({
@@ -563,7 +584,8 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
     }
   };
 
-  const hasRecipient = recipientType === "client" ? !!formData.clientName : !!formData.leadName;
+  // A picked client or lead (its id), not just text typed into the search box.
+  const hasRecipient = recipientType === "client" ? !!formData.clientId : !!formData.leadId;
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && !saving && onClose()}>
@@ -773,7 +795,8 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
                               value={item.quantity}
                               onChange={e => updateItem(idx, "quantity", Number(e.target.value))}
                               className="mt-1 rounded-md text-center text-sm"
-                              min={1}
+                              min={0.01}
+                              step="any"
                             />
                           </div>
                           <div>
@@ -784,6 +807,7 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
                               onChange={e => updateItem(idx, "rate", Number(e.target.value))}
                               className="mt-1 rounded-md text-right text-sm tabular-nums"
                               min={0}
+                              step="any"
                             />
                           </div>
                         </div>
@@ -811,9 +835,9 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
                           <td className="px-3 py-2"><Input value={item.description} onChange={e => updateItem(idx, "description", e.target.value)}
                             placeholder="Tear-off, underlayment, shingles, flashing, cleanup" className="h-8 rounded-md text-sm" /></td>
                           <td className="px-3 py-2"><Input type="number" value={item.quantity} onChange={e => updateItem(idx, "quantity", Number(e.target.value))}
-                            className="h-8 rounded-md text-sm text-center" min={1} /></td>
+                            className="h-8 rounded-md text-sm text-center" min={0.01} step="any" /></td>
                           <td className="px-3 py-2"><Input type="number" value={item.rate} onChange={e => updateItem(idx, "rate", Number(e.target.value))}
-                            className="h-8 rounded-md text-sm text-right tabular-nums" min={0} /></td>
+                            className="h-8 rounded-md text-sm text-right tabular-nums" min={0} step="any" /></td>
                           <td className="px-3 py-2 text-right font-medium text-foreground whitespace-nowrap tabular-nums">{formatCurrency(item.amount)}</td>
                           <td className="px-2 py-2">
                             {formData.items.length > 1 && (
@@ -839,8 +863,11 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
                   <div className="flex items-center justify-between gap-3 text-sm">
                     <span className="text-ink-2">Discount</span>
                     <Input type="number" value={formData.discount} onChange={e => setFormData(p => ({ ...p, discount: Number(e.target.value) }))}
-                      className="w-20 h-7 text-xs text-center rounded-md" min={0} />
+                      className="w-20 h-7 text-xs text-center rounded-md" min={0} max={subtotal} step="any" />
                   </div>
+                  {discountTooLarge && (
+                    <p className="text-xs text-destructive text-right">Discount cannot be more than the subtotal.</p>
+                  )}
                   <div className="flex justify-between text-base font-bold pt-2 border-t border-[rgba(15,23,42,0.06)]">
                     <span>Total</span><span className="text-primary">{formatCurrency(total)}</span>
                   </div>
@@ -918,7 +945,7 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
 // ============================================
 const QuoteDetailDialog = ({ isOpen, onClose, quote, estimate, onEdit, onDelete, onSend, onConvert, onOpenEstimator }: {
   isOpen: boolean; onClose: () => void; quote: Quote | null; estimate?: RoofEstimate;
-  onEdit: () => void; onDelete: () => void; onSend: () => void; onConvert: () => void; onOpenEstimator: () => void;
+  onEdit?: () => void; onDelete?: () => void; onSend: () => void; onConvert: () => void; onOpenEstimator: () => void;
 }) => {
   if (!quote) return null;
   const status = statusLabel(quote);
@@ -1026,13 +1053,13 @@ const QuoteDetailDialog = ({ isOpen, onClose, quote, estimate, onEdit, onDelete,
           )}
         </div>
         <DialogFooter className="p-6 pt-4 gap-2 border-t border-border flex-wrap">
-          <Button variant="outline" onClick={onDelete} className="rounded-md text-destructive hover:bg-destructive/10">
+          {onDelete ? <Button variant="outline" onClick={onDelete} className="rounded-md text-destructive hover:bg-destructive/10">
             <Trash2 size={16} className="mr-2" />Delete
-          </Button>
+          </Button> : null}
           <div className="flex-1" />
           {canSendForSignature(quote.status) && <Button onClick={onSend} className="rounded-md"><Send size={16} className="mr-2" />Send for Signature</Button>}
           {isSignedQuote(quote.status) && !quote.linkedProjectId && <Button onClick={onConvert} className="rounded-md"><ArrowRight size={16} className="mr-2" />Convert to Job</Button>}
-          {!isSignedQuote(quote.status) && <Button onClick={onEdit} className="rounded-md"><Pencil size={16} className="mr-2" />Edit</Button>}
+          {onEdit && !isSignedQuote(quote.status) && <Button onClick={onEdit} className="rounded-md"><Pencil size={16} className="mr-2" />Edit</Button>}
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -1102,6 +1129,10 @@ const QuotesPage = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { toast } = useToast();
+  // Only offer what the role allows (#101); the API still checks every write.
+  const canCreateQuotes = useCanPerformAction("quotes", "create");
+  const canUpdateQuotes = useCanPerformAction("quotes", "update");
+  const canDeleteQuotes = useCanPerformAction("quotes", "delete");
   const { isMobile } = useIsMobile();
   const location = useLocation();
   const routePrefix = location.pathname.startsWith("/demo") ? "/demo" : "";
@@ -1441,13 +1472,15 @@ const QuotesPage = () => {
       "Quote #": quote.quoteNumber,
       Recipient: quote.leadId ? quote.leadName || quote.clientName : quote.clientName,
       Status: quote.status,
-      "Valid Until": formatDate(quote.validUntil),
-      Total: quote.total,
+      "Valid Until": localDateInput(quote.validUntil),
+      Total: Number(quote.total || 0).toFixed(2),
     }));
 
+    // Quote every cell so commas (names, dates) and quotes don't break columns.
+    const cell = (value: unknown) => `"${String(value ?? "").replace(/"/g, '""')}"`;
     const csv = [
-      Object.keys(data[0] || {}).join(","),
-      ...data.map((row) => Object.values(row).join(",")),
+      Object.keys(data[0] || {}).map(cell).join(","),
+      ...data.map((row) => Object.values(row).map(cell).join(",")),
     ].join("\n");
 
     const blob = new Blob([csv], { type: "text/csv" });
@@ -1560,9 +1593,11 @@ const QuotesPage = () => {
                 <TplButton variant="outline" onClick={handleExport}>
                   <Icon name="download" size={16} />Export
                 </TplButton>
-                <TplButton onClick={openCreate}>
-                  <Icon name="plus" size={16} stroke={2.4} />New Quote
-                </TplButton>
+                {canCreateQuotes ? (
+                  <TplButton onClick={openCreate}>
+                    <Icon name="plus" size={16} stroke={2.4} />New Quote
+                  </TplButton>
+                ) : null}
               </>
             )}
           </PageHead>
@@ -1627,9 +1662,11 @@ const QuotesPage = () => {
                     <TplButton size="sm" onClick={handleBulkSend}>
                       <Icon name="send" size={14} />Send
                     </TplButton>
-                    <TplButton size="sm" variant="destructive" onClick={handleBulkDelete}>
-                      <Icon name="trash" size={14} />Delete
-                    </TplButton>
+                    {canDeleteQuotes ? (
+                      <TplButton size="sm" variant="destructive" onClick={handleBulkDelete}>
+                        <Icon name="trash" size={14} />Delete
+                      </TplButton>
+                    ) : null}
                   </div>
                 )}
 
@@ -1645,7 +1682,10 @@ const QuotesPage = () => {
                         <SwipeActionCard
                           key={quote.id}
                           onView={() => { setCurrentQuote(quote); setIsDetailOpen(true); }}
-                          onDelete={() => setDeleteQuoteId(quote.id)}
+                          onDelete={() => {
+                            if (canDeleteQuotes) setDeleteQuoteId(quote.id);
+                            else toast({ title: "Not allowed", description: "Your role can't delete quotes.", variant: "destructive" });
+                          }}
                           onLongPress={() => {
                             const nextSelection = new Set(selectedQuotes);
                             if (isSelected) nextSelection.delete(quote.id);
@@ -1716,9 +1756,11 @@ const QuotesPage = () => {
                 <TplButton size="sm" variant="outline" onClick={handleBulkSend}>
                   <Icon name="send" size={14} />Send for Signature
                 </TplButton>
-                <TplButton size="sm" variant="destructive" onClick={handleBulkDelete}>
-                  <Icon name="trash" size={14} />Delete Selected
-                </TplButton>
+                {canDeleteQuotes ? (
+                  <TplButton size="sm" variant="destructive" onClick={handleBulkDelete}>
+                    <Icon name="trash" size={14} />Delete Selected
+                  </TplButton>
+                ) : null}
                 <TplButton size="sm" variant="ghost" onClick={() => setSelectedQuotes(new Set())}>
                   Clear Selection
                 </TplButton>
@@ -1762,10 +1804,10 @@ const QuotesPage = () => {
                               setSelectedQuotes(nextIds);
                             }}
                             onView={() => { setCurrentQuote(q); setIsDetailOpen(true); }}
-                            onEdit={() => { setCurrentQuote(q); setIsFormOpen(true); }}
-                            onDelete={() => setDeleteQuoteId(q.id)}
+                            onEdit={canUpdateQuotes ? () => { setCurrentQuote(q); setIsFormOpen(true); } : undefined}
+                            onDelete={canDeleteQuotes ? () => setDeleteQuoteId(q.id) : undefined}
                             onSend={() => handleSendQuote(q.id)}
-                            onDuplicate={() => handleDuplicate(q.id)}
+                            onDuplicate={canCreateQuotes ? () => handleDuplicate(q.id) : undefined}
                             onConvert={() => handleConvertToJob(q.id)} />
                         ))}
                       </AnimatePresence>
@@ -1788,8 +1830,8 @@ const QuotesPage = () => {
                         setSelectedQuotes(nextIds);
                       }}
                       onView={() => { setCurrentQuote(q); setIsDetailOpen(true); }}
-                      onEdit={() => { setCurrentQuote(q); setIsFormOpen(true); }}
-                      onDelete={() => setDeleteQuoteId(q.id)}
+                      onEdit={canUpdateQuotes ? () => { setCurrentQuote(q); setIsFormOpen(true); } : undefined}
+                      onDelete={canDeleteQuotes ? () => setDeleteQuoteId(q.id) : undefined}
                       onSend={() => handleSendQuote(q.id)}
                       onConvert={() => handleConvertToJob(q.id)} />
                   ))}
@@ -1859,8 +1901,8 @@ const QuotesPage = () => {
 
       <QuoteDetailDialog isOpen={isDetailOpen} onClose={closeQuoteDetail} quote={currentQuote}
         estimate={estimateFor(currentQuote)}
-        onEdit={() => { setIsDetailOpen(false); setIsFormOpen(true); }}
-        onDelete={() => { setIsDetailOpen(false); if (currentQuote) setDeleteQuoteId(currentQuote.id); }}
+        onEdit={canUpdateQuotes ? () => { setIsDetailOpen(false); setIsFormOpen(true); } : undefined}
+        onDelete={canDeleteQuotes ? () => { setIsDetailOpen(false); if (currentQuote) setDeleteQuoteId(currentQuote.id); } : undefined}
         onSend={() => { if (currentQuote) handleSendQuote(currentQuote.id); setIsDetailOpen(false); }}
         onConvert={() => { if (currentQuote) handleConvertToJob(currentQuote.id); }}
         onOpenEstimator={() => { const target = currentQuote; closeQuoteDetail(); openEstimator(target); }} />

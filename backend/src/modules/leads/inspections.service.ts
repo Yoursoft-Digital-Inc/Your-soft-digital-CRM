@@ -6,12 +6,17 @@ import { clientsService } from '../clients/clients.service';
 import { projectsService } from '../projects/projects.service';
 import { prisma } from '../../config/database';
 import { logger } from '../../common/utils/logger';
+import { eventBus } from '../../common/events/event-bus';
 import type { DataAccessContext } from '../../common/access/data-access';
 import {
     buildClientAccessWhere,
     buildLeadAccessWhere,
     mergeWhereWithAccess,
 } from '../../common/access/data-access';
+
+/** Estimate statuses that mean the inspection is done and its estimate is out. */
+const COMPLETED_ESTIMATE_STATUSES = new Set(['SENT', 'ACCEPTED']);
+const isCompletedEstimate = (status?: string | null) => COMPLETED_ESTIMATE_STATUSES.has(String(status || '').trim().toUpperCase());
 
 interface InspectionListFilters {
     leadId?: string;
@@ -35,6 +40,7 @@ export class InspectionsService {
 
         const inspection = await inspectionsRepository.create(tenantId, normalizedData, createdByEmployeeId);
         const dto = toLeadInspectionResponseDto(inspection);
+        if (isCompletedEstimate(dto.estimateStatus)) this.emitCompleted(tenantId, dto);
 
         await projectsService.syncLeadInspectionToProject(
             tenantId,
@@ -72,9 +78,13 @@ export class InspectionsService {
     }
 
     async update(inspectionId: string, tenantId: string, data: UpdateLeadInspectionDto, dataAccess?: DataAccessContext, leadId?: string) {
-        await this.getById(inspectionId, tenantId, dataAccess, leadId);
+        const before = await this.getById(inspectionId, tenantId, dataAccess, leadId);
         const updated = await inspectionsRepository.update(inspectionId, tenantId, data, dataAccess);
         const dto = toLeadInspectionResponseDto(updated);
+        // Estimate went out (Sent/Accepted): the lead's estimation workflow moves on.
+        if (isCompletedEstimate(dto.estimateStatus) && !isCompletedEstimate(before.estimateStatus)) {
+            this.emitCompleted(tenantId, dto);
+        }
 
         await projectsService.syncLeadInspectionToProject(
             tenantId,
@@ -90,6 +100,17 @@ export class InspectionsService {
         });
 
         return dto;
+    }
+
+    private emitCompleted(tenantId: string, dto: ReturnType<typeof toLeadInspectionResponseDto>) {
+        if (!dto.leadId) return;
+        eventBus.emit('inspection.completed', {
+            tenantId,
+            leadId: dto.leadId,
+            inspectionId: dto.id,
+            inspectorName: dto.inspectorName || undefined,
+            totalEstimate: dto.totalEstimate ?? undefined,
+        });
     }
 
     async delete(inspectionId: string, tenantId: string, dataAccess?: DataAccessContext, leadId?: string) {

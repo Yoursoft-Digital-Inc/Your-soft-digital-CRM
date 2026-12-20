@@ -13,5 +13,6 @@ export {
     getRevenueVsTarget,
     getActivityMetricsApi,
     getTeamPerformanceApi,
+    getTopDeals,
 } from "./services/analytics-service";
-export type { DashboardKPIs, LeadsReport, RevenueReport, PipelineHealth } from "./services/analytics-service";
+export type { DashboardKPIs, LeadsReport, RevenueReport, PipelineHealth, AnalyticsDateRange } from "./services/analytics-service";

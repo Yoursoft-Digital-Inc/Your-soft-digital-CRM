@@ -20,12 +20,12 @@ import { getLeads } from "@/features/leads";
 import { getAllInspections, deleteInspection, type InspectionEntity } from "@/features/leads/services/inspections-service";
 import InspectionEditor from "@/components/inspections/InspectionEditor";
 import { ComposeEmailSheet } from "@/features/emails/components/ComposeEmailSheet";
-import { WhatsAppActionButton } from "@/features/whatsapp/components/WhatsAppActionButton";
 import { ActivityTimeline } from "@/components/ActivityTimeline";
 import { useToast } from "@/hooks/use-toast";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { X } from "lucide-react";
 import "./client-detail-planora.css";
+import { useCanPerformAction } from "@/hooks/usePermissionAccess";
 
 // ── Interfaces ──────────────────────────────────────────────────────
 interface ClientData {
@@ -208,6 +208,9 @@ const ClientDetailContent = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { isMobile } = useIsMobile();
+  const canEditClient = useCanPerformAction("clients", "update");
+  const canCreateJob = useCanPerformAction("projects", "create");
+  const editClient = canEditClient ? () => navigate(`/client-list/${id}/edit`) : undefined;
   const [client, setClient] = useState<ClientData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [relatedLeadId, setRelatedLeadId] = useState<string | null>(null);
@@ -537,17 +540,18 @@ const ClientDetailContent = () => {
         <button type="button" className="btn outline cdd-hide-sm" onClick={() => setShowComposeEmail(true)}>
           <TplIcon name="mail" size={16} /> Email
         </button>
-        <WhatsAppActionButton contactName={client.clientName} phoneNumber={client.primaryPhone} className="btn outline cdd-hide-sm" />
         <button type="button" className="btn outline cdd-hide-sm" onClick={() => setShowNoteForm(true)}>
           <TplIcon name="note" size={16} /> Add Note
         </button>
-        <button type="button" className="btn accent" onClick={() => navigate('/projects/add')}>
-          <TplIcon name="plus" size={16} stroke={2.4} /> Create Job
-        </button>
+        {canCreateJob ? (
+          <button type="button" className="btn accent" onClick={() => navigate('/projects/add')}>
+            <TplIcon name="plus" size={16} stroke={2.4} /> Create Job
+          </button>
+        ) : null}
         <Menu
           label="More actions"
           items={[
-            { label: "Edit Client", icon: "edit", run: () => navigate(`/client-list/${id}/edit`) },
+            ...(canEditClient ? [{ label: "Edit Client", icon: "edit", run: () => navigate(`/client-list/${id}/edit`) }] : []),
             { label: "View on Map", icon: "pin", run: () => window.open(mapUrl, '_blank') },
           ]}
         />
@@ -615,7 +619,7 @@ const ClientDetailContent = () => {
         {/* ═══════════ LEFT COLUMN ═══════════ */}
         <div className="lp-stack">
           <Card d={140}>
-            <CardHeader title="Contact Information" actionLabel="Edit" action={() => navigate(`/client-list/${id}/edit`)} />
+            <CardHeader title="Contact Information" actionLabel="Edit" action={editClient} />
             <dl className="lp-kv one">
               <InfoField label="Primary Email" value={client.primaryEmail} onClick={() => setShowComposeEmail(true)} />
               <InfoField label="Contact Person" value={client.contactName} />
@@ -634,9 +638,9 @@ const ClientDetailContent = () => {
           </Card>
 
           <Card d={200}>
-            <CardHeader title="Property Details" actionLabel="Edit" action={() => navigate(`/client-list/${id}/edit`)} />
+            <CardHeader title="Property Details" actionLabel="Edit" action={editClient} />
             {!client.propertyType && !client.currentRoofMaterial && !client.roofSize ? (
-              <EmptyState icon="home" title="No property details" subtitle="Add property details to this client" cta="Add Property Details" onCta={() => navigate(`/client-list/${id}/edit`)} />
+              <EmptyState icon="home" title="No property details" subtitle="Add property details to this client" cta="Add Property Details" onCta={editClient} />
             ) : (
               <dl className="lp-kv">
                 <InfoField label="Property Type" value={client.propertyType} />
@@ -656,7 +660,7 @@ const ClientDetailContent = () => {
           </Card>
 
           <Card d={260}>
-            <CardHeader title="Lead & Source" actionLabel="Edit" action={() => navigate(`/client-list/${id}/edit`)} />
+            <CardHeader title="Lead & Source" actionLabel="Edit" action={editClient} />
             <KvRows
               rows={[
                 { label: "Lead Source", value: client.leadSource || "—" },
@@ -1028,9 +1032,11 @@ const ClientDetailContent = () => {
           <button type="button" className="btn outline" onClick={() => setShowComposeEmail(true)}>
             <TplIcon name="mail" size={15} /> Email
           </button>
-          <button type="button" className="btn accent" onClick={() => navigate(`/client-list/${id}/edit`)}>
-            <TplIcon name="edit" size={15} /> Edit
-          </button>
+          {editClient ? (
+            <button type="button" className="btn accent" onClick={editClient}>
+              <TplIcon name="edit" size={15} /> Edit
+            </button>
+          ) : null}
         </div>
       )}
 

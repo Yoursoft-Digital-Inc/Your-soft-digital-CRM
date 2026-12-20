@@ -1,18 +1,19 @@
 import { proposalsRepository } from './proposals.repository';
 import { toProposalResponseDto } from './proposals.dto';
 import type { CreateProposalDto, UpdateProposalDto, ProposalQueryDto } from '@contracts/proposal';
-import { NotFoundError, BadRequestError } from '../../common/errors/HttpErrors';
+import { NotFoundError, BadRequestError, ConflictError } from '../../common/errors/HttpErrors';
 import { ErrorCodes } from '../../common/errors/errorCodes';
 import { activityLogger } from '../../common/services/activity-logger.service';
 import { eventBus } from '../../common/events/event-bus';
 import { generateProposalPdfBuffer } from './proposal-pdf';
-import { PrismaClient } from '@prisma/client';
+import { proposalReminderService } from './proposal-reminder.service';
+import { decimalsToNumbers } from '../../common/utils/decimal';
+import { prisma } from '../../config/database';
 import { randomUUID } from 'crypto';
 import { logger } from '../../common/utils/logger';
 import { config } from '../../config';
 import jwt from 'jsonwebtoken';
 
-const prisma = new PrismaClient();
 
 // ============================================================================
 // PROPOSALS SERVICE — Stage 3C
@@ -96,8 +97,7 @@ export class ProposalsService {
             action: 'CREATE',
             module: 'proposals',
             description: `Created proposal "${proposalNumber}" for lead "${dto.leadName}"`,
-            userId: createdById,
-            metadata: { proposalNumber, quoteId: data.quoteId, leadId: data.leadId },
+            metadata: { proposalNumber, quoteId: data.quoteId, leadId: data.leadId, createdById },
         });
 
         return dto;
@@ -135,6 +135,12 @@ export class ProposalsService {
     async update(id: string, tenantId: string, data: UpdateProposalDto) {
         const existing = await proposalsRepository.findById(id, tenantId);
         if (!existing) throw new NotFoundError('Proposal not found', ErrorCodes.RESOURCE_NOT_FOUND);
+        // Acceptance and signatures come only from the customer's signing flow.
+        const d = data as Record<string, unknown>;
+        if ((d.status === 'ACCEPTED' && (existing as any).status !== 'ACCEPTED')
+            || d.signedAt != null || d.signedByName != null || d.signatureData != null) {
+            throw new BadRequestError('A proposal is accepted only through the customer signing flow');
+        }
 
         const proposal = await proposalsRepository.update(id, tenantId, data);
         const dto = toProposalResponseDto(proposal);
@@ -186,9 +192,9 @@ export class ProposalsService {
         // Load AI estimate data
         let estimate: any = null;
         if (proposal.roofEstimateId) {
-            estimate = await prisma.roofEstimate.findFirst({
+            estimate = decimalsToNumbers(await prisma.roofEstimate.findFirst({
                 where: { id: proposal.roofEstimateId, tenantId },
-            });
+            }));
         }
 
         // Load company settings
@@ -244,10 +250,16 @@ export class ProposalsService {
             termsAndConditions: proposal.termsAndConditions || undefined,
         });
 
-        // Update proposal with PDF metadata
-        await proposalsRepository.update(id, tenantId, {
-            status: 'GENERATED',
-            pdfGeneratedAt: new Date(),
+        // Update proposal with PDF metadata. Only a DRAFT moves to GENERATED:
+        // re-rendering (download, email attachment, a late background render)
+        // must not pull a Sent/Viewed proposal back to Generated.
+        await prisma.proposal.updateMany({
+            where: { id, tenantId },
+            data: { pdfGeneratedAt: new Date() },
+        });
+        await prisma.proposal.updateMany({
+            where: { id, tenantId, status: 'DRAFT' },
+            data: { status: 'GENERATED' },
         });
 
         activityLogger.log({
@@ -266,7 +278,28 @@ export class ProposalsService {
     // ── Generate + Emit Event (used after create) ───────────────────────
 
     async generateAndEmit(id: string, tenantId: string): Promise<void> {
-        const { buffer, fileName } = await this.generatePdf(id, tenantId);
+        // Create already starts a background render and the editor may call
+        // /generate as well: only the first caller renders and emits.
+        const claim = await prisma.proposal.updateMany({
+            where: { id, tenantId, status: 'DRAFT' },
+            data: { status: 'GENERATED' },
+        });
+        if (claim.count === 0) {
+            logger.info('[ProposalsService] Proposal already generated, skipping duplicate render', { proposalId: id });
+            return;
+        }
+
+        let buffer: Buffer;
+        let fileName: string;
+        try {
+            ({ buffer, fileName } = await this.generatePdf(id, tenantId));
+        } catch (err) {
+            await prisma.proposal.updateMany({
+                where: { id, tenantId, status: 'GENERATED' },
+                data: { status: 'DRAFT' },
+            });
+            throw err;
+        }
 
         const proposal = await proposalsRepository.findById(id, tenantId);
         if (!proposal) return;
@@ -375,16 +408,7 @@ export class ProposalsService {
             aiReportUrl = estimate?.pdfUrl || undefined;
         }
 
-        // Update proposal: status → SENT, store token + delivery method
-        await proposalsRepository.update(id, tenantId, {
-            status: 'SENT',
-            sentAt: new Date(),
-            publicToken,
-            deliveryMethod,
-        } as any);
-
-        // Emit proposal.sent event
-        eventBus.emit('proposal.sent', {
+        const sentEvent = {
             tenantId,
             proposalId: proposal.id,
             leadId: proposal.leadId,
@@ -402,7 +426,29 @@ export class ProposalsService {
             salesRepId,
             ownerUserId: lead.assignedTo?.userId || undefined,
             recipientEmail: leadEmail,
-        });
+        };
+
+        // The link in the message must work as soon as it arrives.
+        await proposalsRepository.update(id, tenantId, { publicToken, deliveryMethod } as any);
+
+        // Deliver first and report the real outcome (QA-1 #34): the proposal
+        // is Sent, and the follow-ups are scheduled, only when the email or
+        // SMS actually went out.
+        const { stage4SendWorkflowService } = await import('./stage4-send-workflow.service');
+        const delivery = await stage4SendWorkflowService.deliver(sentEvent);
+        if (!delivery.delivered) {
+            await stage4SendWorkflowService.recordDeliveryFailure(sentEvent, delivery.reason);
+            throw new BadRequestError(`Proposal was not delivered: ${delivery.reason}`);
+        }
+
+        await proposalsRepository.update(id, tenantId, {
+            status: 'SENT',
+            sentAt: new Date(),
+        } as any);
+
+        // proposal.sent now means delivered: pipeline, follow-up task,
+        // calendar event and reminders hang off it.
+        eventBus.emit('proposal.sent', sentEvent);
 
         activityLogger.log({
             tenantId,
@@ -411,8 +457,9 @@ export class ProposalsService {
             action: 'STATUS_CHANGE',
             module: 'proposals',
             description: `Proposal "${p.proposalNumber}" sent to ${leadName} via ${deliveryMethod}`,
-            userId: salesRepId,
-            metadata: { deliveryMethod, proposalLink, leadEmail, leadPhone },
+            // AuditLog.userId is a user id; the sender is an employee id, so
+            // the signed-in user from the request context is recorded instead.
+            metadata: { deliveryMethod, proposalLink, leadEmail, leadPhone, salesRepId },
         });
 
         logger.info('[ProposalsService] Proposal sent', {
@@ -433,7 +480,7 @@ export class ProposalsService {
     // ── Stage 4: Track Proposal View ────────────────────────────────────
 
     async trackView(token: string): Promise<void> {
-        const proposal = await proposalsRepository.findByPublicToken(token);
+        const proposal = await this.findByValidPublicToken(token);
         if (!proposal) return; // silently ignore invalid tokens for tracking pixel
 
         const p = proposal as any;
@@ -486,10 +533,71 @@ export class ProposalsService {
 
     // ── Public: get proposal by token (for e-signature) ─────────────────
 
-    async getByPublicToken(token: string) {
+    /**
+     * The proposal a public link points at. The link is a signed JWT with a
+     * 30-day expiry: an expired, tampered or replaced token finds nothing.
+     */
+    private async findByValidPublicToken(token: string) {
+        let payload: { proposalId?: string; type?: string };
+        try {
+            payload = jwt.verify(token, config.jwt.accessSecret) as { proposalId?: string; type?: string };
+        } catch {
+            return null;
+        }
+        if (payload?.type !== 'proposal_access' || !payload.proposalId) return null;
         const proposal = await proposalsRepository.findByPublicToken(token);
+        if (!proposal || proposal.id !== payload.proposalId) return null;
+        return proposal;
+    }
+
+    private async requireValidPublicToken(token: string) {
+        const proposal = await this.findByValidPublicToken(token);
         if (!proposal) throw new NotFoundError('Proposal not found or link has expired');
         return proposal;
+    }
+
+    /** What the customer sees: no internal ids, notes about staff, or file URLs. */
+    async getByPublicToken(token: string) {
+        const proposal = await this.requireValidPublicToken(token) as any;
+        const tenant = await prisma.tenant.findUnique({ where: { id: proposal.tenantId }, select: { name: true } });
+        const quote = proposal.quote;
+        const estimate = proposal.roofEstimate;
+        return {
+            proposalNumber: proposal.proposalNumber,
+            status: proposal.status,
+            companyName: tenant?.name || null,
+            customerName: proposal.lead ? `${proposal.lead.firstName} ${proposal.lead.lastName}`.trim() : null,
+            propertyAddress: proposal.lead?.propertyAddress || estimate?.address || null,
+            customMessageToClient: proposal.customMessageToClient || null,
+            scopeOfWork: proposal.scopeOfWork || null,
+            termsAndConditions: proposal.termsAndConditions || null,
+            sentAt: proposal.sentAt || null,
+            signedAt: proposal.signedAt || null,
+            signedByName: proposal.signedByName || null,
+            quote: quote ? {
+                quoteNumber: quote.quoteNumber,
+                currency: quote.currency || 'CAD',
+                items: (quote.items || []).map((item: any) => ({
+                    description: item.description,
+                    quantity: Number(item.quantity),
+                    unitPrice: Number(item.unitPrice),
+                    total: Number(item.total),
+                })),
+                subtotal: Number(quote.subtotal || 0),
+                discountAmount: Number(quote.discountAmount || 0),
+                taxAmount: Number(quote.taxAmount || 0),
+                total: Number(quote.total || 0),
+                paymentScheduleType: quote.paymentScheduleType || null,
+                warrantySelected: quote.warrantySelected || null,
+                terms: quote.terms || null,
+            } : null,
+            roof: estimate ? {
+                roofAreaSqft: estimate.roofAreaSqft ?? null,
+                pitch: estimate.pitch ?? null,
+                roofType: estimate.roofType ?? null,
+                stories: estimate.stories ?? null,
+            } : null,
+        };
     }
 
     // ── Public: sign proposal ───────────────────────────────────────────
@@ -500,37 +608,46 @@ export class ProposalsService {
         initials?: string;
         ipAddress?: string;
     }) {
-        const proposal = await proposalsRepository.findByPublicToken(token);
-        if (!proposal) throw new NotFoundError('Proposal not found or link has expired');
+        const proposal = await this.requireValidPublicToken(token);
 
         if (!['SENT', 'GENERATED', 'VIEWED'].includes((proposal as any).status)) {
-            throw new BadRequestError(`This proposal has already been ${(proposal as any).status.toLowerCase()}`);
+            throw new ConflictError(`This proposal has already been ${(proposal as any).status.toLowerCase()}`);
         }
 
         const now = new Date();
 
-        // Update proposal status to ACCEPTED
-        await proposalsRepository.update(proposal.id, proposal.tenantId, {
-            status: 'ACCEPTED',
-            signedAt: now,
-            signedByName: data.signedByName,
-            signatureData: data.signatureData || null,
-            initials: data.initials || null,
-            signerIpAddress: data.ipAddress || null,
-        });
+        // Accept + record the signed contract atomically. The status update is
+        // conditional, so a repeated or concurrent submit changes nothing (409)
+        // and the deal is converted once.
+        await prisma.$transaction(async (tx) => {
+            const claimed = await tx.proposal.updateMany({
+                where: { id: proposal.id, tenantId: proposal.tenantId, status: { in: ['SENT', 'GENERATED', 'VIEWED'] } as any },
+                data: {
+                    status: 'ACCEPTED',
+                    signedAt: now,
+                    signedByName: data.signedByName,
+                    signatureData: data.signatureData || null,
+                    initials: data.initials || null,
+                    signerIpAddress: data.ipAddress || null,
+                } as any,
+            });
+            if (claimed.count === 0) {
+                throw new ConflictError('This proposal has already been signed');
+            }
 
-        // Stage 5: Create SignedContract record
-        await (prisma as any).signedContract.create({
-            data: {
-                proposalId: proposal.id,
-                leadId: proposal.leadId,
-                fullLegalName: data.signedByName,
-                signatureImage: data.signatureData || '',
-                initials: data.initials || '',
-                dateSigned: now,
-                ipAddress: data.ipAddress || 'unknown',
-                tenantId: proposal.tenantId,
-            },
+            // Stage 5: Create SignedContract record
+            await (tx as any).signedContract.create({
+                data: {
+                    proposalId: proposal.id,
+                    leadId: proposal.leadId,
+                    fullLegalName: data.signedByName,
+                    signatureImage: data.signatureData || '',
+                    initials: data.initials || '',
+                    dateSigned: now,
+                    ipAddress: data.ipAddress || 'unknown',
+                    tenantId: proposal.tenantId,
+                },
+            });
         });
 
         // Get lead details for the enhanced event
@@ -579,16 +696,20 @@ export class ProposalsService {
     // ── Public: decline proposal ────────────────────────────────────────
 
     async declineProposal(token: string) {
-        const proposal = await proposalsRepository.findByPublicToken(token);
-        if (!proposal) throw new NotFoundError('Proposal not found or link has expired');
+        const proposal = await this.requireValidPublicToken(token);
 
         if (!['SENT', 'GENERATED', 'VIEWED'].includes((proposal as any).status)) {
-            throw new BadRequestError(`This proposal has already been ${(proposal as any).status.toLowerCase()}`);
+            throw new ConflictError(`This proposal has already been ${(proposal as any).status.toLowerCase()}`);
         }
 
-        await proposalsRepository.update(proposal.id, proposal.tenantId, {
-            status: 'DECLINED',
+        const declined = await prisma.proposal.updateMany({
+            where: { id: proposal.id, tenantId: proposal.tenantId, status: { in: ['SENT', 'GENERATED', 'VIEWED'] } as any },
+            data: { status: 'DECLINED' },
         });
+        if (declined.count === 0) {
+            throw new ConflictError('This proposal has already been answered');
+        }
+        await proposalReminderService.cancelReminders(proposal.tenantId, proposal.id);
 
         eventBus.emit('proposal.declined', {
             tenantId: proposal.tenantId,

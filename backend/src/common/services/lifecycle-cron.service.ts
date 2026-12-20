@@ -1,6 +1,7 @@
 import { prisma } from '../../config/database';
 import { clientLifecycleService } from './client-lifecycle.service';
 import { logger } from '../utils/logger';
+import { withAdvisoryLock } from '../utils/advisory-lock';
 
 // ============================================================================
 // LIFECYCLE CRON — Daily tenant-isolated AT_RISK detection
@@ -32,20 +33,25 @@ class LifecycleCronService {
 
         // Run immediately on startup (deferred via setImmediate to not block boot)
         setImmediate(() => {
-            this.runAllTenants().catch(err => {
+            this.runLocked().catch(err => {
                 logger.error('[LifecycleCron] Initial run failed', { err });
             });
         });
 
         // Schedule recurring runs
         this.intervalId = setInterval(() => {
-            this.runAllTenants().catch(err => {
+            this.runLocked().catch(err => {
                 logger.error('[LifecycleCron] Scheduled run failed', { err });
             });
         }, intervalMs);
 
         const hours = Math.round(intervalMs / (60 * 60 * 1000));
         logger.info(`[LifecycleCron] Started — evaluating every ${hours}h`);
+    }
+
+    /** Only one API process evaluates at a time (Postgres advisory lock). */
+    private async runLocked(): Promise<void> {
+        await withAdvisoryLock('lifecycle-cron', () => this.runAllTenants(), { timeoutMs: 60 * 60 * 1000 });
     }
 
     /**

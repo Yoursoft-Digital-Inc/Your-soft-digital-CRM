@@ -164,3 +164,29 @@ export const routeCopy = (pathname: string) => {
   };
   return { placeholder: "Search jobs, clients, codes...", action: "Create Roofing Job", intent: "create" as const };
 };
+
+// Permission each route's top-bar actions need. A button the role cannot use is
+// hidden rather than shown and then refused by the server.
+export const routeActionPermissions = (pathname: string): { primary?: string; secondary?: string } => {
+  const path = pathname.replace(/^\/demo(?=\/|$)/, "") || "/dashboard";
+
+  if (path === "/dashboard" || path.startsWith("/leads/pipeline")) return { primary: "projects.create" };
+  if (path === "/leads") return { primary: "leads.create" };
+  if (path.startsWith("/leads/sources")) return { primary: "lead-sources.create" };
+  if (path.startsWith("/contacts")) return { primary: "contacts.create" };
+  if (path.startsWith("/client-list") || path.startsWith("/clients")) return { primary: "clients.create" };
+  if (path.startsWith("/tasks") || path.startsWith("/kanban")) return { primary: "tasks.create" };
+  if (path.startsWith("/calendar")) return { primary: "calendar.create" };
+  if (path === "/invoice" || path === "/invoice/list") return {};
+  if (path.startsWith("/invoice")) return { primary: "invoices.create" };
+  if (path.startsWith("/quotes")) return { primary: "quotes.create" };
+  if (path.startsWith("/employees/departments")) return { primary: "employees.create" };
+  if (path.startsWith("/employees/attendance") || path.startsWith("/employees/leave-requests")) return {};
+  if (path.startsWith("/employees")) return { primary: "employees.create" };
+  if (path.startsWith("/users")) return { primary: "users.create", secondary: "users.create" };
+  if (path.startsWith("/roles")) return { primary: "roles.create", secondary: "roles.view" };
+  // Mailbox settings can be saved with several permissions; that page hides its own buttons.
+  if (path.startsWith("/settings/email")) return {};
+  if (path.startsWith("/settings")) return { primary: "settings.update" };
+  return {};
+};

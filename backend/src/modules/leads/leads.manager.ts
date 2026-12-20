@@ -16,6 +16,7 @@ import { ErrorCodes } from '../../common/errors/errorCodes';
 import { logger } from '../../common/utils/logger';
 import { Request } from 'express';
 import { LeadSourceRequestMetadata } from './lead-source-detector';
+import { CreateLeadSchema } from '@contracts/lead';
 
 
 /**
@@ -36,22 +37,8 @@ export class LeadsManager {
   ): Promise<LeadResponseDto> {
     const sourceMetadata = this.buildLeadSourceMetadata(req, data);
     const lead = await leadsService.create(tenantId, data, createdById, sourceMetadata, options);
-
-    // Notify assigned employee if different from creator
-    if (data.assignedToId && data.assignedToId !== createdById) {
-      const assignee = lead.assignedTo;
-      if (assignee) {
-        const creatorName = `${(req.employee as any)?.user?.firstName || 'Someone'} ${(req.employee as any)?.user?.lastName || ''}`.trim();
-
-        await notificationManager.notifyLeadAssigned(
-          assignee.userId,
-          tenantId,
-          lead.id,
-          lead.fullName,
-          creatorName
-        );
-      }
-    }
+    // The owner's "New Lead Assigned" notification comes from the lead.created automation;
+    // notifying here as well sent it twice.
 
     logger.info('Lead created', {
       leadId: lead.id,
@@ -247,9 +234,10 @@ export class LeadsManager {
     req: Request,
     leadIds: string[],
     tenantId: string,
-    status: LeadStatus
+    status: LeadStatus,
+    closureReason?: string
   ): Promise<number> {
-    const count = await leadsService.bulkUpdateStatus(leadIds, tenantId, status);
+    const count = await leadsService.bulkUpdateStatus(leadIds, tenantId, status, closureReason);
 
     logger.info('Bulk lead status update', {
       count,
@@ -345,8 +333,21 @@ export class LeadsManager {
     const errors: string[] = [];
 
     for (let i = 0; i < leads.length; i++) {
+      // Each row gets the same checks as a lead created by hand: bad emails,
+      // negative values etc. are reported per row instead of being stored.
+      const parsedRow = CreateLeadSchema.safeParse(leads[i]);
+      if (!parsedRow.success) {
+        failed++;
+        const reasons = parsedRow.error.issues
+          .map((issue) => (issue.path.length ? `${issue.path.join('.')}: ${issue.message}` : issue.message))
+          .join('; ');
+        errors.push(`Row ${i + 1}: ${reasons}`);
+        continue;
+      }
+      leads[i] = parsedRow.data as CreateLeadDto;
+
       try {
-        await leadsService.create(tenantId, leads[i], createdById);
+        await leadsService.create(tenantId, leads[i], createdById, undefined, { skipAutomation: true });
         imported++;
       } catch (error: any) {
         if (error.name === 'DuplicateLeadError') {
@@ -354,7 +355,7 @@ export class LeadsManager {
           duplicatesFound++;
           errors.push(`Row ${i + 1}: Duplicate detected (${error.duplicates?.[0]?.matchedFields?.join(', ') || 'unknown field'}), created anyway`);
           try {
-            await leadsService.create(tenantId, leads[i], createdById, undefined, { skipDuplicateCheck: true });
+            await leadsService.create(tenantId, leads[i], createdById, undefined, { skipDuplicateCheck: true, skipAutomation: true });
             imported++;
           } catch (innerErr: any) {
             failed++;

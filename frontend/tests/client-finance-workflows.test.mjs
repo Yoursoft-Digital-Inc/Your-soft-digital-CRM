@@ -80,7 +80,8 @@ function mockedRequire(name) {
   if (name.endsWith('/DemoContext')) return { isDemoPath: () => false, BLOCKED_MESSAGE: 'Mock demo block' };
   if (name === '@/lib/utils') return { cn: (...parts) => parts.filter(Boolean).join(' ') };
   // All services are intercepted, including mutation functions. No HTTP client is loaded.
-  if (name.startsWith('@/features/') || name.startsWith('@/services/')) return moduleProxy((key) => (...args) => api(key, ...args));
+  // The duplicate payload builder is pure: use the real one (QA-1 #73).
+  if (name.startsWith('@/features/') || name.startsWith('@/services/')) return moduleProxy((key) => key === 'buildDuplicateInvoicePayload' ? invoiceServiceReal.buildDuplicateInvoicePayload : (...args) => api(key, ...args));
   // Planora template kit (the dashboard's cards): presentational only, never rendered here.
   // Page headings: the finance and Planora page frames fall back to their own titles.
   if (name === '@/config/crm-pages') return { resolveCrmPage: () => undefined, CRM_PAGE_META: [] };
@@ -117,6 +118,7 @@ const apiTypes = await compile('api', [], 'types', 'ts');
 const pagination = await compile('pagination', [], 'services/api', 'ts');
 const quoteService = await compile('quotes-service', [], 'features/quotes/services', 'ts');
 const clientService = await compile('clients-service', [], 'features/clients/services', 'ts');
+const invoiceServiceReal = await compile('invoice-service', [], 'features/invoices/services', 'ts');
 const roofingOperations = await compile('roofing-operations', [], 'features/projects', 'ts');
 const quotes = await compile('Quotes', ['QuoteFormDialog', 'QuoteRow', 'MobileQuoteCard', 'mapApiQuote', 'StatCard']);
 const clients = await compile('ClientList', ['ClientRow', 'MobileClientCard']);
@@ -1270,7 +1272,8 @@ test('AddInvoiceDialog preserves client UUIDs and submits canonical amounts with
   assert.match(text(mounted.root), /Total: \$1,000\.00/);
   await act(async () => button('Save Invoice').props.onClick());
   assert.equal(payload.clientId, clientId);
-  assert.match(payload.invoiceNumber, /^INV-\d+$/);
+  // The server assigns the number (QA-1 #14).
+  assert.equal(payload.invoiceNumber, undefined);
   assert.equal(typeof payload.invoiceDate, 'string');
   assert.equal(typeof payload.dueDate, 'string');
   assert.equal(new Date(payload.invoiceDate).toISOString(), payload.invoiceDate);

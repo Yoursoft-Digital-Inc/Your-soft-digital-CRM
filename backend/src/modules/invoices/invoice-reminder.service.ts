@@ -1,8 +1,11 @@
+import { escapeHtml } from '../../common/utils/escape-html';
 import { InvoiceStatus } from '@prisma/client';
 import { prisma } from '../../config/database';
 import { tenantMailerService } from '../../common/services/tenant-mailer.service';
 import { logger } from '../../common/utils/logger';
 import { communicationLogService } from '../communication-logs/communication-log.service';
+import { eventBus } from '../../common/events/event-bus';
+import { withAdvisoryLock } from '../../common/utils/advisory-lock';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -15,14 +18,25 @@ class InvoiceReminderService {
       return;
     }
 
-    void this.processDueReminders();
+    void this.runLocked();
     this.checkInterval = setInterval(() => {
-      void this.processDueReminders();
+      void this.runLocked();
     }, this.CHECK_INTERVAL_MS);
 
     logger.info('[InvoiceReminder] Reminder service started', {
       checkIntervalMs: this.CHECK_INTERVAL_MS,
     });
+  }
+
+  /** Only one API process runs the sweep at a time (Postgres advisory lock). */
+  private async runLocked(): Promise<void> {
+    try {
+      await withAdvisoryLock('invoice-reminder-sweep', () => this.processDueReminders());
+    } catch (error) {
+      logger.error('[InvoiceReminder] Sweep failed', {
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
   }
 
   stop(): void {
@@ -32,7 +46,62 @@ class InvoiceReminderService {
     }
   }
 
+  /**
+   * Sent invoices with money still owing whose due date has passed become
+   * OVERDUE on the server, so lists, reports and the overdue automation all
+   * see it (it used to exist only as an on-screen label).
+   */
+  async markOverdueInvoices(now: Date = new Date()): Promise<number> {
+    const todayStart = new Date(now);
+    todayStart.setHours(0, 0, 0, 0);
+
+    const candidates = await prisma.invoice.findMany({
+      where: {
+        dueDate: { lt: todayStart },
+        status: { in: [InvoiceStatus.SENT, InvoiceStatus.VIEWED, InvoiceStatus.PARTIALLY_PAID] },
+        amountDue: { gt: 0 },
+      },
+      select: { id: true, tenantId: true, invoiceNumber: true, status: true, clientId: true },
+      take: 500,
+    });
+
+    let marked = 0;
+    for (const invoice of candidates) {
+      try {
+        // Conditional update: a payment recorded meanwhile wins.
+        const result = await prisma.invoice.updateMany({
+          where: { id: invoice.id, status: invoice.status, amountDue: { gt: 0 } },
+          data: { status: InvoiceStatus.OVERDUE },
+        });
+        if (result.count === 0) continue;
+        marked += 1;
+        eventBus.emit('invoice.statusChanged', {
+          tenantId: invoice.tenantId,
+          invoiceId: invoice.id,
+          invoiceNumber: invoice.invoiceNumber,
+          oldStatus: invoice.status,
+          newStatus: InvoiceStatus.OVERDUE,
+          clientId: invoice.clientId || undefined,
+        });
+      } catch (error) {
+        logger.error('[InvoiceReminder] Failed to mark invoice overdue', {
+          invoiceId: invoice.id,
+          error: error instanceof Error ? error.message : String(error),
+        });
+      }
+    }
+    return marked;
+  }
+
   private async processDueReminders(): Promise<void> {
+    try {
+      await this.markOverdueInvoices();
+    } catch (error) {
+      logger.error('[InvoiceReminder] Overdue sweep failed', {
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
+
     const todayStart = new Date();
     todayStart.setHours(0, 0, 0, 0);
 
@@ -144,14 +213,14 @@ class InvoiceReminderService {
 
     const html = `
       <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0F172A;line-height:1.6;">
-        <h2 style="margin:0 0 12px;">Hi ${clientName},</h2>
+        <h2 style="margin:0 0 12px;">Hi ${escapeHtml(clientName)},</h2>
         <p style="margin:0 0 12px;">
-          This is a friendly reminder that invoice <strong>${invoice.invoiceNumber}</strong> is due
+          This is a friendly reminder that invoice <strong>${escapeHtml(invoice.invoiceNumber)}</strong> is due
           <strong>${daysUntilDue === 0 ? 'today' : `in ${daysUntilDue} day${daysUntilDue === 1 ? '' : 's'}`}</strong>.
         </p>
         <p style="margin:0 0 12px;">
-          Due date: <strong>${dueDateLabel}</strong><br />
-          Amount due: <strong>${amountDue}</strong>
+          Due date: <strong>${escapeHtml(dueDateLabel)}</strong><br />
+          Amount due: <strong>${escapeHtml(amountDue)}</strong>
         </p>
         <p style="margin:0;">
           If you have already arranged payment, thank you and please disregard this reminder.

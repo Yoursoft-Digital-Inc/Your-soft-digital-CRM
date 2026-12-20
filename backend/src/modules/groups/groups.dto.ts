@@ -8,6 +8,7 @@ export interface CreateGroupDto {
     name: string;
     description?: string | null;
     color?: string | null;
+    type?: string;
     autoUpdateEnabled?: boolean;
     autoUpdateRules?: Record<string, unknown>;
 }
@@ -27,6 +28,7 @@ export interface GroupResponseDto {
     name: string;
     description: string | null;
     color: string | null;
+    type: string;
     autoUpdateEnabled: boolean;
     autoUpdateRules: Record<string, unknown> | null;
     membersCount: number;
@@ -46,6 +48,7 @@ export function toGroupResponseDto(g: ClientGroupWithRelations): GroupResponseDt
         name: g.name,
         description: g.description,
         color: g.color,
+        type: g.type || 'custom',
         autoUpdateEnabled: g.autoUpdateEnabled,
         autoUpdateRules: (g.autoUpdateRules as Record<string, unknown>) || null,
         membersCount: g._count?.members || 0,

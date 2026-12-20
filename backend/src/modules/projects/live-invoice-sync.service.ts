@@ -1,6 +1,7 @@
 import { Prisma } from '@prisma/client';
 import { prisma } from '../../config/database';
 import { toNumber } from './projects.dto';
+import { generateTenantInvoiceNumber, getTenantInvoiceDefaults, normalizeCurrency } from '../invoices/invoice-defaults';
 
 const projectInvoiceSyncInclude = {
   client: {
@@ -117,11 +118,22 @@ function getMaterialUnitPrice(material: Record<string, unknown>): number {
   return markup > 0 ? unitCost * (1 + markup / 100) : unitCost;
 }
 
-function parsePaymentTermDays(term: unknown): number {
+function parsePaymentTermDays(term: unknown, fallback = 30): number {
   const text = readText(term).toLowerCase();
   const match = text.match(/(\d{1,3})/);
   if (match) return Number(match[1]);
-  return 30;
+  return fallback;
+}
+
+export const AUTO_BUILT_NOTE_PREFIX = 'Auto-built from job';
+
+export function isAutoBuiltDraft(invoice: { status: unknown; notes?: string | null; amountPaid?: unknown }): boolean {
+  return (
+    invoice.status === 'DRAFT' &&
+    typeof invoice.notes === 'string' &&
+    invoice.notes.startsWith(AUTO_BUILT_NOTE_PREFIX) &&
+    toNumber(invoice.amountPaid) === 0
+  );
 }
 
 export class LiveInvoiceSyncService {
@@ -144,30 +156,56 @@ export class LiveInvoiceSyncService {
       return project.invoices.find((invoice) => invoice.status === 'DRAFT') ?? project.invoices[0] ?? null;
     }
 
+    const defaults = await getTenantInvoiceDefaults(tenantId);
+    const quoteSubtotal = toNumber(project.quote?.subtotal);
+    const quoteDiscount = toNumber(project.quote?.discountAmount);
     const quoteTaxRate = project.quote?.taxRate ? toNumber(project.quote.taxRate) : 0;
-    const derivedTaxRate =
-      quoteTaxRate > 0
+    // Quotes charge tax on (subtotal - discount); derive the rate on that base.
+    const quoteTaxBase = quoteSubtotal - quoteDiscount;
+    const derivedTaxRate = project.quote
+      ? quoteTaxRate > 0
         ? quoteTaxRate
-        : toNumber(project.quote?.subtotal) > 0
-          ? (toNumber(project.quote?.taxAmount) / toNumber(project.quote?.subtotal)) * 100
-          : 0;
+        : quoteTaxBase > 0
+          ? (toNumber(project.quote?.taxAmount) / quoteTaxBase) * 100
+          : 0
+      : defaults.taxRate;
 
     const lineItems = this.buildLineItems(project, derivedTaxRate);
     const subtotal = clampMoney(lineItems.reduce((sum, item) => sum + item.amount, 0));
-    const taxAmount = clampMoney((subtotal * derivedTaxRate) / 100);
-    const discountAmount = clampMoney(toNumber(project.quote?.discountAmount));
-    const total = clampMoney(Math.max(subtotal + taxAmount - discountAmount, 0));
-    const dueDate = this.buildDueDate(project);
+    // Same order as invoices and quotes: discount first, then tax on the rest.
+    const discountAmount = clampMoney(Math.min(quoteDiscount, subtotal));
+    const taxAmount = clampMoney(((subtotal - discountAmount) * derivedTaxRate) / 100);
+    const total = clampMoney(Math.max(subtotal - discountAmount + taxAmount, 0));
+    const dueDate = this.buildDueDate(project, defaults.paymentTermsDays);
     const notes = this.buildNotes(project);
-    const terms = readText(project.quote?.terms) || null;
-    const currency = (readText(project.currency) ||
-      readText(project.quote?.currency) ||
-      readText(project.client.currency) ||
-      'CAD') as any;
+    const terms = readText(project.quote?.terms) || defaults.terms || null;
+    // Project.currency defaults to USD in the schema, so it is the last resort.
+    const currency = normalizeCurrency(
+      readText(project.quote?.currency) || readText(project.client.currency) || defaults.currency || readText(project.currency),
+      defaults.currency,
+    ) as any;
 
-    const existingDraft = project.invoices.find((invoice) => invoice.status === 'DRAFT') ?? null;
-    if (isCompleted && !existingDraft && project.invoices.length > 0) {
-      return project.invoices[0];
+    // Only the draft this service built is kept in sync. Deposit, progress,
+    // final and hand-made invoices on the job are never rewritten, and once
+    // any of those exist no new 100% draft is added next to them.
+    const existingDraft = project.invoices.find((invoice) => isAutoBuiltDraft(invoice)) ?? null;
+    if (!existingDraft && project.invoices.length > 0) {
+      return project.invoices.find((invoice) => invoice.status === 'DRAFT') ?? project.invoices[0];
+    }
+
+    if (!existingDraft) {
+      // The user unticked "Generate invoice draft" when creating the job
+      // (QA-1 #10): no automatic 100% draft for it.
+      const customFields = project.customFields && typeof project.customFields === 'object' && !Array.isArray(project.customFields)
+        ? project.customFields as Record<string, any>
+        : {};
+      const postCreateActions = customFields.postCreateActions && typeof customFields.postCreateActions === 'object'
+        ? customFields.postCreateActions
+        : {};
+      if (postCreateActions.generateInvoice === false) return null;
+      // Nothing to bill yet (e.g. a lead converted without a quote): never
+      // create a $0.00 invoice (QA-1 #11).
+      if (total <= 0) return null;
     }
 
     if (existingDraft) {
@@ -250,7 +288,7 @@ export class LiveInvoiceSyncService {
   private buildLineItems(project: ProjectWithInvoiceSyncData, taxRate: number): DraftLineItem[] {
     const materialItems: DraftLineItem[] = project.projectMaterials.map((material) => {
       const quantity = getMaterialQuantity(material as unknown as Record<string, unknown>);
-      const unitPrice = getMaterialUnitPrice(material as unknown as Record<string, unknown>);
+      const unitPrice = clampMoney(getMaterialUnitPrice(material as unknown as Record<string, unknown>));
       const amount = quantity * unitPrice;
       return {
         description: getInvoiceLineDescription('Material', material.name, material.description),
@@ -297,10 +335,13 @@ export class LiveInvoiceSyncService {
       return items;
     }
 
+    // A linked quote's subtotal is pre-tax and pre-discount, so tax and the
+    // discount are applied exactly once on top of it. contractValue (often
+    // the quote's grand total) would charge them a second time.
     const fallbackAmount =
-      toNumber(project.contractValue) > 0
-        ? toNumber(project.contractValue)
-        : toNumber(project.quote?.total);
+      toNumber(project.quote?.subtotal) > 0
+        ? toNumber(project.quote?.subtotal)
+        : toNumber(project.contractValue);
 
     return [
       {
@@ -313,8 +354,8 @@ export class LiveInvoiceSyncService {
     ];
   }
 
-  private buildDueDate(project: ProjectWithInvoiceSyncData): Date {
-    const paymentDays = parsePaymentTermDays(project.client?.paymentTerms);
+  private buildDueDate(project: ProjectWithInvoiceSyncData, defaultDays: number): Date {
+    const paymentDays = parsePaymentTermDays(project.client?.paymentTerms, defaultDays);
     const baseDate = new Date();
     baseDate.setDate(baseDate.getDate() + paymentDays);
     return baseDate;
@@ -324,7 +365,7 @@ export class LiveInvoiceSyncService {
     const address = getProjectAddress(project);
     const sourceNote = readText(project.description) || readText(project.quote?.notes);
     const parts = [
-      `Auto-built from job ${readText(project.projectNumber) || project.name}.`,
+      `${AUTO_BUILT_NOTE_PREFIX} ${readText(project.projectNumber) || project.name}.`,
       address ? `Site: ${address}.` : '',
       sourceNote,
     ].filter(Boolean);
@@ -332,23 +373,7 @@ export class LiveInvoiceSyncService {
   }
 
   private async generateInvoiceNumber(tenantId: string): Promise<string> {
-    const year = new Date().getFullYear();
-    const prefix = `INV-${year}-`;
-
-    const latest = await prisma.invoice.findFirst({
-      where: {
-        tenantId,
-        invoiceNumber: { startsWith: prefix },
-      },
-      orderBy: { invoiceNumber: 'desc' },
-      select: { invoiceNumber: true },
-    });
-
-    const latestSeq = latest?.invoiceNumber
-      ? Number(latest.invoiceNumber.split('-').pop()) || 0
-      : 0;
-
-    return `${prefix}${String(latestSeq + 1).padStart(4, '0')}`;
+    return generateTenantInvoiceNumber(tenantId);
   }
 }
 

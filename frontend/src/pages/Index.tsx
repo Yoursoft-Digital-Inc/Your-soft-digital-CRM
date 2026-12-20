@@ -32,7 +32,7 @@ type Inspection = { id: string; client: string; address: string; time: string; d
 type Payment = { id: string; number: string; client: string; amount: number; dueDate: string; overdue: boolean };
 type Lead = { id: string; name: string; status: string; source: string; value: number; created: Date | null; updated: Date | null };
 type Paid = { amount: number; date: Date };
-type ViewData = { projectsCount: number; jobs: Job[]; clients: Client[]; estimates: Estimate[]; inspections: Inspection[]; payments: Payment[]; leads: Lead[]; paid: Paid[] };
+type ViewData = { projectsCount: number; jobs: Job[]; clients: Client[]; estimates: Estimate[]; inspections: Inspection[]; payments: Payment[]; leads: Lead[]; paid: Paid[]; pendingTotal?: number; pendingCount?: number };
 
 const number = (value: unknown) => (Number.isFinite(Number(value)) ? Number(value) : 0);
 const toDate = (value?: string | null) => {
@@ -63,7 +63,8 @@ const projectView = (project: DashboardJob): Job => ({
   name: project.name || "Untitled roofing job",
   client: project.client?.clientName?.trim() || project.clientName?.trim() || project.customerName?.trim() || entityName(project.client),
   address: [project.jobSiteAddress, project.jobSiteCity, project.jobSiteState].filter(Boolean).join(", ") || project.location || "Address pending",
-  value: number(project.budget),
+  // The job's value is its contract value; budget is only a fallback.
+  value: number(project.contractValue) || number(project.budget),
   crew: project.members?.map((m) => [m.employee?.firstName, m.employee?.lastName].filter(Boolean).join(" ")).filter(Boolean).join(", ") || "Assign crew",
   deadline: date(project.endDate),
   category: "Roofing project",
@@ -107,14 +108,22 @@ const toView = (payload: DashboardPayload, access: DashboardAccessOptions): View
   clients: access.canViewClients ? payload.clients.map(clientView) : [],
   estimates: access.canViewQuotes ? payload.quotes.map(estimateView) : [],
   inspections: access.canViewInspections ? payload.inspections.map(inspectionView) : [],
-  payments: access.canViewInvoices ? payload.invoices.filter((i) => !CLOSED.includes(String(i.status).toUpperCase())).map(paymentView) : [],
+  // Unsent drafts are not money the customer owes yet (QA #123).
+  // Open invoices come from the server across all invoices, not the newest 20.
+  payments: !access.canViewInvoices ? [] : payload.pendingPayments
+    ? payload.pendingPayments.invoices.map(paymentView)
+    : payload.invoices.filter((i) => !CLOSED.includes(String(i.status).toUpperCase()) && String(i.status).toUpperCase() !== "DRAFT").map(paymentView),
+  pendingTotal: access.canViewInvoices && payload.pendingPayments ? payload.pendingPayments.total : undefined,
+  pendingCount: access.canViewInvoices && payload.pendingPayments ? payload.pendingPayments.count : undefined,
   leads: access.canViewLeads ? (payload.leads ?? []).map(leadView) : [],
-  paid: access.canViewInvoices
-    ? payload.invoices.flatMap((i) => {
+  // Revenue (paid): payments received per day from the server's shared
+  // revenue helper (#119); the invoice list is only a fallback.
+  paid: !access.canViewInvoices ? [] : payload.paidRevenue
+    ? payload.paidRevenue.daily.map((point) => ({ amount: point.revenue, date: new Date(`${point.date}T12:00:00`) }))
+    : payload.invoices.flatMap((i) => {
         const when = String(i.status).toUpperCase() === "PAID" ? toDate(i.paidAt) : null;
         return when ? [{ amount: number(i.total), date: when }] : [];
-      })
-    : [],
+      }),
 });
 
 /* Demo dates are placed relative to today so the cards always have something current to show. */
@@ -324,7 +333,8 @@ export default function Index() {
   const today = startOfDay(now);
   const tomorrow = addDays(today, 1);
   const atRisk = data.jobs.filter((j) => j.status === "at-risk" || j.status === "delayed").length;
-  const pending = data.payments.reduce((sum, p) => sum + p.amount, 0);
+  const pending = data.pendingTotal ?? data.payments.reduce((sum, p) => sum + p.amount, 0);
+  const pendingCount = data.pendingCount ?? data.payments.length;
   const jobs = priority === "all" ? data.jobs : data.jobs.filter((job) => job.status === priority);
 
   const boards = [
@@ -346,9 +356,9 @@ export default function Index() {
   const kpiTiles = [
     canViewProjects && { id: "jobs", label: "Total Jobs", icon: "home", color: "var(--accent)", graph: "spark", value: data.projectsCount, fmt: (n: number) => Math.round(n).toLocaleString("en-CA"), delta: null, note: "Current workspace", spark: perWeek(data.jobs, 8, now, (j) => j.started), to: "/projects" },
     canViewProjects && { id: "risk", label: "Jobs At Risk", icon: "flag", color: "var(--red)", graph: "ring", value: data.jobs.length ? (atRisk / data.jobs.length) * 100 : 0, fmt: () => String(atRisk), delta: null, note: atRisk ? "Needs attention" : "All jobs on track", spark: [], to: "/projects" },
-    canViewQuotes && { id: "estimates", label: "Estimate Queue", icon: "file", color: "var(--amber)", graph: "bars", value: data.estimates.length, fmt: (n: number) => Math.round(n).toLocaleString("en-CA"), delta: null, note: "Drafts and sent", spark: perDay(data.estimates, 12, now, (e) => e.created).values, to: "/quotes" },
+    canViewQuotes && { id: "estimates", label: "Estimate Queue", icon: "file", color: "var(--amber)", graph: "bars", value: data.estimates.filter((e) => /draft|sent|viewed/i.test(e.status)).length, fmt: (n: number) => Math.round(n).toLocaleString("en-CA"), delta: null, note: "Drafts and sent", spark: perDay(data.estimates, 12, now, (e) => e.created).values, to: "/quotes" },
     canViewInspections && { id: "inspections", label: "Inspections", icon: "checkCircle", color: "var(--green)", graph: "spark", value: data.inspections.length, fmt: (n: number) => Math.round(n).toLocaleString("en-CA"), delta: null, note: "Property visits", spark: perWeek(data.inspections, 8, addDays(now, 21), (i) => i.at), to: "/inspections" },
-    canViewInvoices && { id: "payments", label: "Pending Payments", icon: "dollar", color: "var(--blue)", graph: "bars", value: pending, fmt: (n: number) => usd(n), delta: null, note: `${data.payments.length} open invoice${data.payments.length === 1 ? "" : "s"}`, spark: perWeek(data.paid, 8, now, (p) => p.date, (p) => p.amount), to: "/invoice" },
+    canViewInvoices && { id: "payments", label: "Pending Payments", icon: "dollar", color: "var(--blue)", graph: "bars", value: pending, fmt: (n: number) => usd(n), delta: null, note: `${pendingCount} open invoice${pendingCount === 1 ? "" : "s"}`, spark: perWeek(data.paid, 8, now, (p) => p.date, (p) => p.amount), to: "/invoice" },
   ].filter(Boolean);
 
   const unreadNotes = notes.filter((note) => note.unread).sort((a, b) => b.time - a.time);
@@ -397,7 +407,7 @@ export default function Index() {
 
   const goals = [
     canViewQuotes && (() => {
-      const approved = data.estimates.filter((e) => /approv|accept|won/i.test(e.status)).length;
+      const approved = data.estimates.filter((e) => /approv|accept|won|signed/i.test(e.status)).length;
       return { id: "estimates", tone: "amber", pct: data.estimates.length ? Math.round((approved / data.estimates.length) * 100) : 0, eyebrow: "Estimates", title: "Approved estimates", line1: data.estimates.length ? `${approved} of ${data.estimates.length} approved` : "No estimates yet", line2: `${data.estimates.length - approved} awaiting the client`, action: "Open", to: "/quotes" };
     })(),
     canViewProjects && (() => {

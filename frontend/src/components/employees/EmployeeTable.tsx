@@ -115,15 +115,21 @@ export const EmployeeTable: React.FC<EmployeeTableProps> = ({
                           <i className="fa-regular fa-eye" aria-hidden="true" style={{ marginRight: 8 }} />
                           View Profile
                         </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => onEdit?.(employee)}>
-                          <i className="fa-regular fa-pen-to-square" aria-hidden="true" style={{ marginRight: 8 }} />
-                          Edit
-                        </DropdownMenuItem>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem onClick={() => onDelete?.(employee)} className="text-red-600">
-                          <i className="fa-regular fa-trash-can" aria-hidden="true" style={{ marginRight: 8 }} />
-                          Delete
-                        </DropdownMenuItem>
+                        {onEdit ? (
+                          <DropdownMenuItem onClick={() => onEdit(employee)}>
+                            <i className="fa-regular fa-pen-to-square" aria-hidden="true" style={{ marginRight: 8 }} />
+                            Edit
+                          </DropdownMenuItem>
+                        ) : null}
+                        {onDelete ? (
+                          <>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem onClick={() => onDelete(employee)} className="text-red-600">
+                              <i className="fa-regular fa-trash-can" aria-hidden="true" style={{ marginRight: 8 }} />
+                              Delete
+                            </DropdownMenuItem>
+                          </>
+                        ) : null}
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </td>

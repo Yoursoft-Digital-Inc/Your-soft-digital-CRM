@@ -27,12 +27,12 @@ async function walletDelta(tx: Prisma.TransactionClient, checkout: StripeCheckou
   await tx.$queryRaw`SELECT "id" FROM "Wallet" WHERE "tenantId" = ${checkout.tenantId} FOR UPDATE`;
   const wallet = await tx.wallet.findUniqueOrThrow({ where: { tenantId: checkout.tenantId } });
   if (wallet.currency !== 'CAD' || checkout.currency !== 'cad') throw new BadRequestError('Wallet currency mismatch');
-  const balance = new Prisma.Decimal(wallet.balance).plus(new Prisma.Decimal(deltaCents).div(100)).toNumber();
+  const balance = new Prisma.Decimal(wallet.balance).plus(new Prisma.Decimal(deltaCents).div(100));
   await tx.wallet.update({ where: { id: wallet.id }, data: { balance } });
-  await tx.walletTransaction.create({ data: { walletId: wallet.id, type: deltaCents > 0 ? 'credit' : 'debit', amount: Math.abs(deltaCents) / 100,
+  await tx.walletTransaction.create({ data: { walletId: wallet.id, type: deltaCents > 0 ? 'credit' : 'debit', amount: new Prisma.Decimal(Math.abs(deltaCents)).div(100),
     balanceAfter: balance, referenceType: 'stripe', referenceId: checkout.id, createdBy: checkout.createdByUserId,
     description: `Verified Stripe ${deltaCents > 0 ? 'credit' : 'reversal'} (${event.id})` } });
-  if (balance < 0) await tx.stripeCheckout.update({ where: { id: checkout.id }, data: { reconciliationReason: 'Refund or dispute exceeds the unspent wallet balance; funding required' } });
+  if (balance.isNegative()) await tx.stripeCheckout.update({ where: { id: checkout.id }, data: { reconciliationReason: 'Refund or dispute exceeds the unspent wallet balance; funding required' } });
 }
 
 export async function applyChargeState(tx: Prisma.TransactionClient, original: StripeCheckout, charge: Stripe.Charge, event: Stripe.Event) {

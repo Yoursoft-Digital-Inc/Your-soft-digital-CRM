@@ -101,7 +101,8 @@ export const getInitials = (name: string) => {
 export const formatCurrency = (amount?: number, currency = "CAD") => {
     if (amount === undefined || amount === null) return "$0";
     return new Intl.NumberFormat("en-CA", {
-        style: "currency", currency, minimumFractionDigits: 0, maximumFractionDigits: 2,
+        // Whole amounts stay "$1,200"; anything with cents shows both digits ("$0.10", not "$0.1").
+        style: "currency", currency, minimumFractionDigits: Number.isInteger(amount) ? 0 : 2, maximumFractionDigits: 2,
     }).format(amount);
 };
 

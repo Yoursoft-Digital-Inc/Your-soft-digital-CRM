@@ -1,6 +1,9 @@
 import { Router } from 'express';
 import { leadSourcesController } from './lead-sources.controller';
 import { validate } from '../../common/middleware/validate.middleware';
+import { authenticate, loadEmployee } from '../../common/middleware/auth.middleware';
+import { requirePermission, requireAnyPermission } from '../../common/middleware/permission.middleware';
+import { PERMISSIONS } from '../../common/constants/permissions';
 import {
   createLeadSourceSchema,
   updateLeadSourceSchema,
@@ -11,6 +14,16 @@ import {
 
 const router = Router();
 
+// Every lead-source route needs a signed-in employee and a matching permission.
+// Reading the list is also open to anyone who can work with leads, so lead forms can show it.
+router.use(authenticate);
+router.use(loadEmployee);
+const canRead = requireAnyPermission([PERMISSIONS.LEAD_SOURCES_VIEW, PERMISSIONS.LEADS_VIEW]);
+const canViewDetails = requirePermission(PERMISSIONS.LEAD_SOURCES_VIEW);
+const canCreate = requirePermission(PERMISSIONS.LEAD_SOURCES_CREATE);
+const canUpdate = requirePermission(PERMISSIONS.LEAD_SOURCES_UPDATE);
+const canDelete = requirePermission(PERMISSIONS.LEAD_SOURCES_DELETE);
+
 // ── Static lists (must be before /:id routes) ──────────────────────
 /**
  * GET /lead-sources/types
@@ -18,6 +31,7 @@ const router = Router();
  */
 router.get(
   '/types',
+  canRead,
   leadSourcesController.getTypes.bind(leadSourcesController)
 );
 
@@ -27,6 +41,7 @@ router.get(
  */
 router.get(
   '/active',
+  canRead,
   leadSourcesController.getActive.bind(leadSourcesController)
 );
 
@@ -36,6 +51,7 @@ router.get(
  */
 router.get(
   '/statistics',
+  canViewDetails,
   leadSourcesController.getStatistics.bind(leadSourcesController)
 );
 
@@ -45,6 +61,7 @@ router.get(
  */
 router.get(
   '/stats/summary',
+  canViewDetails,
   leadSourcesController.getStatsSummary.bind(leadSourcesController)
 );
 
@@ -55,6 +72,7 @@ router.get(
  */
 router.get(
   '/',
+  canRead,
   validate(leadSourceQuerySchema),
   leadSourcesController.getMany.bind(leadSourcesController)
 );
@@ -65,6 +83,7 @@ router.get(
  */
 router.post(
   '/',
+  canCreate,
   validate(createLeadSourceSchema),
   leadSourcesController.create.bind(leadSourcesController)
 );
@@ -75,6 +94,7 @@ router.post(
  */
 router.get(
   '/:id',
+  canViewDetails,
   validate(leadSourceIdSchema),
   leadSourcesController.getById.bind(leadSourcesController)
 );
@@ -85,6 +105,7 @@ router.get(
  */
 router.put(
   '/:id',
+  canUpdate,
   validate(leadSourceIdSchema),
   validate(updateLeadSourceSchema),
   leadSourcesController.update.bind(leadSourcesController)
@@ -96,6 +117,7 @@ router.put(
  */
 router.delete(
   '/:id',
+  canDelete,
   validate(leadSourceIdSchema),
   leadSourcesController.delete.bind(leadSourcesController)
 );
@@ -107,6 +129,7 @@ router.delete(
  */
 router.post(
   '/:id/pause',
+  canUpdate,
   validate(leadSourceIdSchema),
   leadSourcesController.pause.bind(leadSourcesController)
 );
@@ -117,6 +140,7 @@ router.post(
  */
 router.post(
   '/:id/resume',
+  canUpdate,
   validate(leadSourceIdSchema),
   leadSourcesController.resume.bind(leadSourcesController)
 );
@@ -127,6 +151,7 @@ router.post(
  */
 router.post(
   '/:id/test',
+  canUpdate,
   validate(leadSourceIdSchema),
   leadSourcesController.testConnection.bind(leadSourcesController)
 );
@@ -138,6 +163,7 @@ router.post(
  */
 router.post(
   '/:id/webhook/regenerate',
+  canUpdate,
   validate(leadSourceIdSchema),
   leadSourcesController.regenerateWebhookSecret.bind(leadSourcesController)
 );
@@ -149,6 +175,7 @@ router.post(
  */
 router.get(
   '/:id/logs',
+  canViewDetails,
   validate(leadSourceIdSchema),
   validate(leadSourceLogQuerySchema),
   leadSourcesController.getLogs.bind(leadSourcesController)

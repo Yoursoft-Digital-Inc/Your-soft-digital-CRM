@@ -2,13 +2,37 @@ const API_BASE = import.meta.env.VITE_API_URL || 'https://api.zodo.ca/api/v1';
 
 function getToken(): string | null { return localStorage.getItem('crew_token'); }
 
-async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
+// Access tokens are short-lived: swap the refresh token for a new pair once, then retry.
+let refreshInFlight: Promise<boolean> | null = null;
+function refreshSession(): Promise<boolean> {
+    const refreshToken = localStorage.getItem('crew_refresh_token');
+    if (!refreshToken) return Promise.resolve(false);
+    if (!refreshInFlight) {
+        refreshInFlight = fetch(`${API_BASE}/auth/refresh`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ refreshToken }) })
+            .then(async (res) => {
+                if (!res.ok) return false;
+                const tokens = (await res.json())?.data;
+                if (!tokens?.accessToken) return false;
+                localStorage.setItem('crew_token', tokens.accessToken);
+                if (tokens.refreshToken) localStorage.setItem('crew_refresh_token', tokens.refreshToken);
+                return true;
+            })
+            .catch(() => false)
+            .finally(() => { refreshInFlight = null; });
+    }
+    return refreshInFlight;
+}
+
+function clearSession() { localStorage.removeItem('crew_token'); localStorage.removeItem('crew_refresh_token'); localStorage.removeItem('crew_user'); }
+
+async function apiFetch<T>(path: string, options: RequestInit = {}, retried = false): Promise<T> {
     const token = getToken();
     const res = await fetch(`${API_BASE}${path}`, {
         ...options,
         headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...options.headers },
     });
-    if (res.status === 401) { localStorage.removeItem('crew_token'); localStorage.removeItem('crew_user'); window.location.href = '/login'; throw new Error('Unauthorized'); }
+    if (res.status === 401 && !retried && await refreshSession()) return apiFetch<T>(path, options, true);
+    if (res.status === 401) { clearSession(); window.location.href = '/login'; throw new Error('Unauthorized'); }
     const json = await res.json();
     if (!res.ok) throw new Error(json.message || 'Request failed');
     return json.data !== undefined ? json.data : json;
@@ -21,6 +45,7 @@ export async function login(email: string, password: string) {
     if (!res.ok) throw new Error(json.message || 'Login failed');
     const data = json.data || json;
     localStorage.setItem('crew_token', data.tokens.accessToken);
+    if (data.tokens.refreshToken) localStorage.setItem('crew_refresh_token', data.tokens.refreshToken);
     localStorage.setItem('crew_user', JSON.stringify({
         id: data.user.id, name: `${data.user.firstName} ${data.user.lastName}`, email: data.user.email,
         avatar: data.user.avatar, employeeId: data.employee?.id, role: data.employee?.role?.name, tenantName: data.tenant?.name,
@@ -28,7 +53,7 @@ export async function login(email: string, password: string) {
     return data;
 }
 
-export function logout() { localStorage.removeItem('crew_token'); localStorage.removeItem('crew_user'); window.location.href = '/login'; }
+export function logout() { clearSession(); window.location.href = '/login'; }
 export function getCurrentUser() { const raw = localStorage.getItem('crew_user'); return raw ? JSON.parse(raw) : null; }
 export function isAuthenticated(): boolean { return !!getToken(); }
 

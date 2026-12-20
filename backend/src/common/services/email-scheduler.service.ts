@@ -1,3 +1,4 @@
+import { withAdvisoryLock } from '../utils/advisory-lock';
 import { emailsService } from '../../modules/emails/emails.service';
 
 class EmailSchedulerService {
@@ -25,7 +26,8 @@ class EmailSchedulerService {
         if (this.running) return;
         this.running = true;
         try {
-            await emailsService.sendDueScheduledDrafts();
+            // Only one API process sends due drafts at a time (Postgres advisory lock).
+            await withAdvisoryLock('email-scheduler', () => emailsService.sendDueScheduledDrafts(), { timeoutMs: 5 * 60 * 1000 });
         } finally {
             this.running = false;
         }

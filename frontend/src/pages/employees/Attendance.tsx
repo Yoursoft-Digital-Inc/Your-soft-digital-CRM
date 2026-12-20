@@ -818,7 +818,10 @@ const AttendancePage: React.FC = () => {
     [filteredRecords],
   );
   const liveTrackedCount = useMemo(
-    () => filteredRecords.filter((record) => !record.checkOut && Boolean(record.lastSeenAt)).length,
+    // "Live" means a location update in the last 15 minutes, not just any open record.
+    () => filteredRecords.filter((record) =>
+      !record.checkOut && record.lastSeenAt instanceof Date && Date.now() - record.lastSeenAt.getTime() <= 15 * 60 * 1000,
+    ).length,
     [filteredRecords],
   );
   const verifiedGpsTodayCount = useMemo(
@@ -981,10 +984,16 @@ const AttendancePage: React.FC = () => {
     if (demoMode) return showDemoBlockedToast('Demo attendance is read only');
     setIsActionLoading(true);
     try {
+      // Use the live fix the page already tracks when it is recent (the server accepts up to 60s);
+      // only ask the device again, briefly, when there is none. Check-out never waits 20s for GPS.
       const coordinates = await resolveAttendanceLocation(false, {
-        forceFresh: true,
-        maxAgeMs: 0,
+        maxAgeMs: 45_000,
+        timeoutMs: 6_000,
         desiredAccuracyMeters: ATTENDANCE_LOCATION_ACCURACY_LIMIT_METERS,
+      }).catch((error: unknown) => {
+        // Leaving the page cancels the action; any other location problem just means no fix is saved.
+        if (error instanceof DOMException && error.name === 'AbortError') throw error;
+        return null;
       });
       const nextStatus = await checkOutAttendance({
         lat: coordinates?.lat,
@@ -1290,7 +1299,7 @@ const AttendancePage: React.FC = () => {
               ringLabel: `${checkedInTodayCount}`,
               note: <>{checkedInTodayCount} of {todaySummary.totalEmployees} checked in</>,
             },
-            { id: 'present', label: 'Present', value: todaySummary.presentCount, icon: 'checkCircle', tone: 'green', note: `${todaySummary.halfDayCount} half day` },
+            { id: 'present', label: 'Present', value: todaySummary.presentCount + todaySummary.halfDayCount, icon: 'checkCircle', tone: 'green', note: `incl. ${todaySummary.halfDayCount} half day` },
             { id: 'absent', label: 'No Check-In', value: todaySummary.absentCount, icon: 'user', tone: 'red' },
             { id: 'late', label: 'Late', value: todaySummary.lateCount, icon: 'clock', tone: 'amber' },
             { id: 'leave', label: 'On Leave', value: todaySummary.onLeaveCount, icon: 'calendar', tone: 'blue' },
@@ -1390,8 +1399,8 @@ const AttendancePage: React.FC = () => {
               label: 'GPS Coverage',
               icon: 'shield',
               value: `${verifiedGpsTodayCount} verified today`,
-              note: todaySummary.totalEmployees > 0
-                ? `${Math.round((verifiedGpsTodayCount / Math.max(todaySummary.totalEmployees, 1)) * 100)}% of today's records are location verified.`
+              note: todaysRecords.length > 0
+                ? `${Math.round((verifiedGpsTodayCount / todaysRecords.length) * 100)}% of today's records are location verified.`
                 : 'No attendance records have been loaded yet.',
             },
           ])}

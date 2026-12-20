@@ -124,7 +124,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { title: "Lead Sources", icon: Megaphone, path: "/leads/sources", featureId: "leads", permissionModule: ["leads", "lead-sources"] },
       { title: "Clients", icon: Building2, path: "/client-list", featureId: "clients", permissionModule: "clients" },
       { title: "Contacts", icon: Contact, path: "/contacts", featureId: "clients", permissionModule: ["clients", "contacts"] },
-      { title: "Client Groups", icon: UsersRound, path: "/clients/groups", featureId: "clients", permissionModule: "clients" },
+      { title: "Client Groups", icon: UsersRound, path: "/clients/groups", featureId: "clients", permissionModule: "groups" },
     ],
   },
   {
@@ -146,6 +146,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { title: "Invoices", icon: Receipt, path: "/invoice", featureId: "finance", permissionModule: "invoices" },
       { title: "Estimates", icon: FileText, path: "/quotes", featureId: "finance", permissionModule: "quotes" },
+      { title: "Proposals", icon: FileText, path: "/proposals", featureId: "finance", permissionModule: "quotes" },
       { title: "Payments", icon: Wallet, path: "/payments", featureId: "finance", permissionModule: "invoices" },
     ],
   },
@@ -177,8 +178,8 @@ export const NAV_GROUPS: NavGroup[] = [
     title: "Team",
     icon: UserCog,
     items: [
-      { title: "Employees", icon: UserCog, path: "/employees", featureId: "team", permissionModule: "employees", adminOnly: true },
-      { title: "Departments", icon: Building2, path: "/employees/departments", featureId: "team", permissionModule: "employees", adminOnly: true, isNew: true },
+      { title: "Employees", icon: UserCog, path: "/employees", featureId: "team", permissionModule: "employees" },
+      { title: "Departments", icon: Building2, path: "/employees/departments", featureId: "team", permissionModule: "employees", isNew: true },
       { title: "Attendance", icon: Clock, path: "/employees/attendance", featureId: "team" },
       { title: "Leave Requests", icon: CalendarOff, path: "/employees/leave-requests", featureId: "team" },
       { title: "Users", icon: Users, path: "/users", featureId: "team", permissionModule: "users" },

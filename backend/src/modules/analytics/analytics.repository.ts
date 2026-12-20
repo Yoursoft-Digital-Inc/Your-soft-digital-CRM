@@ -1,4 +1,7 @@
 import { prisma } from '../../config/database';
+import { getTenantTimezone } from '../../common/utils/tenant-time';
+import { paidRevenueByClient, paidRevenueByLeadSource, startOfLocalMonth, sumPaidRevenue } from '../../common/utils/paid-revenue';
+import { getDealsWon } from '../../common/utils/deals-won';
 import { AnalyticsQueryDto } from './analytics.dto';
 import { Prisma } from '@prisma/client';
 
@@ -8,6 +11,25 @@ import { Prisma } from '@prisma/client';
 // EVERY query is filtered by tenantId to ensure strict per-tenant isolation.
 // No global aggregation is possible — tenantId is mandatory in all methods.
 // ============================================================================
+
+export type AnalyticsDateRange = { gte?: Date; lte?: Date };
+
+/**
+ * startDate / endDate query values (ISO timestamps from the Analytics date
+ * picker) as a Prisma date filter; undefined when neither is a valid date.
+ */
+export function toAnalyticsDateRange(query: { startDate?: unknown; endDate?: unknown } | undefined): AnalyticsDateRange | undefined {
+    const parse = (value: unknown) => {
+        if (typeof value !== 'string' || !value.trim()) return undefined;
+        const d = new Date(value);
+        return Number.isNaN(d.getTime()) ? undefined : d;
+    };
+    let gte = parse(query?.startDate);
+    let lte = parse(query?.endDate);
+    if (gte && lte && gte > lte) [gte, lte] = [lte, gte];
+    if (!gte && !lte) return undefined;
+    return { ...(gte && { gte }), ...(lte && { lte }) };
+}
 
 export class AnalyticsRepository {
 
@@ -47,12 +69,17 @@ export class AnalyticsRepository {
             _count: true,
             orderBy: { _count: { leadSourceId: 'desc' } },
         });
-        const convertedBySource = await prisma.lead.groupBy({
-            by: ['leadSourceId'],
-            where: { ...where, leadSourceId: { not: null }, status: 'WON' },
-            _count: true,
-        });
-        const convertedCounts = new Map(convertedBySource.map(source => [source.leadSourceId, source._count]));
+        // "Won" per source uses the one deals-won definition (#119); revenue
+        // is money received from that source's jobs/clients (#120).
+        const range = where.createdAt as { gte?: Date; lte?: Date } | undefined;
+        const [won, revenueBySource] = await Promise.all([
+            getDealsWon(tenantId, range),
+            paidRevenueByLeadSource(tenantId, range),
+        ]);
+        const convertedCounts = new Map<string | null, number>();
+        for (const deal of won.deals) {
+            if (deal.leadSourceId) convertedCounts.set(deal.leadSourceId, (convertedCounts.get(deal.leadSourceId) || 0) + 1);
+        }
 
         // Resolve source names
         const sourceIds = bySource.map((s) => s.leadSourceId).filter(Boolean) as string[];
@@ -70,18 +97,19 @@ export class AnalyticsRepository {
             sourceName: sourceMap.get(s.leadSourceId!) || 'Unknown',
             count: s._count,
             converted: convertedCounts.get(s.leadSourceId) || 0,
+            revenue: revenueBySource.get(s.leadSourceId!) || 0,
         }));
     }
 
     // ── Pipeline Health ───────────────────────────────────────────────────
 
-    async getPipelineHealth(tenantId: string) {
+    async getPipelineHealth(tenantId: string, range?: AnalyticsDateRange) {
         // All possible stages in order — every pipeline view must show all 7
         const ALL_STAGES = ['NEW', 'CONTACTED', 'QUALIFIED', 'PROPOSAL', 'NEGOTIATION', 'WON', 'LOST'] as const;
 
         const byStatus = await prisma.lead.groupBy({
             by: ['status'],
-            where: { tenantId },
+            where: { tenantId, ...(range && { createdAt: range }) },
             _count: true,
             _sum: { potentialValue: true },
         });
@@ -151,9 +179,10 @@ export class AnalyticsRepository {
 
     async getProjectStats(tenantId: string) {
         const [total, active, completed] = await Promise.all([
-            prisma.project.count({ where: { tenantId } }),
-            prisma.project.count({ where: { tenantId, status: 'ACTIVE' } }),
-            prisma.project.count({ where: { tenantId, status: 'COMPLETED' } }),
+            // Archived (deleted) and soft-deleted jobs are not counted.
+            prisma.project.count({ where: { tenantId, deletedAt: null, NOT: { status: 'ARCHIVED' } } }),
+            prisma.project.count({ where: { tenantId, deletedAt: null, status: 'ACTIVE' } }),
+            prisma.project.count({ where: { tenantId, deletedAt: null, status: 'COMPLETED' } }),
         ]);
 
         return { total, active, completed };
@@ -161,41 +190,32 @@ export class AnalyticsRepository {
 
     // ── Revenue Stats (Invoices) ──────────────────────────────────────────
 
+    // Revenue = payments received on invoices (common/utils/paid-revenue).
     async getRevenueStats(tenantId: string) {
         const now = new Date();
-        const thisMonthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-        const lastMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+        const timeZone = await getTenantTimezone(tenantId);
+        const thisMonthStart = startOfLocalMonth(now, timeZone);
+        const lastMonthStart = startOfLocalMonth(now, timeZone, 1);
 
-        const [total, thisMonth, lastMonth, outstanding] = await Promise.all([
+        const [total, thisMonthTotal, lastMonthTotal, outstanding] = await Promise.all([
+            sumPaidRevenue(tenantId),
+            sumPaidRevenue(tenantId, { gte: thisMonthStart }),
+            sumPaidRevenue(tenantId, { gte: lastMonthStart, lt: thisMonthStart }),
             prisma.invoice.aggregate({
-                where: { tenantId, status: 'PAID' },
-                _sum: { total: true },
-            }),
-            prisma.invoice.aggregate({
-                where: { tenantId, status: 'PAID', paidAt: { gte: thisMonthStart } },
-                _sum: { total: true },
-            }),
-            prisma.invoice.aggregate({
-                where: { tenantId, status: 'PAID', paidAt: { gte: lastMonthStart, lt: thisMonthStart } },
-                _sum: { total: true },
-            }),
-            prisma.invoice.aggregate({
-                where: { tenantId, status: { in: ['SENT', 'OVERDUE'] } },
-                _sum: { total: true },
+                where: { tenantId, status: { in: ['SENT', 'VIEWED', 'PARTIALLY_PAID', 'OVERDUE'] } },
+                _sum: { amountDue: true },
             }),
         ]);
 
-        const thisMonthTotal = Number(thisMonth._sum.total) || 0;
-        const lastMonthTotal = Number(lastMonth._sum.total) || 0;
         const growth = lastMonthTotal > 0
             ? Math.round(((thisMonthTotal - lastMonthTotal) / lastMonthTotal) * 100)
             : 0;
 
         return {
-            total: Number(total._sum.total) || 0,
+            total,
             thisMonth: thisMonthTotal,
             lastMonth: lastMonthTotal,
-            outstanding: Number(outstanding._sum.total) || 0,
+            outstanding: Math.round((Number(outstanding._sum.amountDue) || 0) * 100) / 100,
             growth,
         };
     }
@@ -203,31 +223,24 @@ export class AnalyticsRepository {
     // ── Monthly Revenue Trends (last 6 months) ────────────────────────────
 
     async getMonthlyRevenueTrend(tenantId: string) {
-        const now = new Date();
-        const months: { label: string; start: Date; end: Date }[] = [];
+        const months = await this.localMonths(tenantId, 6, { month: 'short', year: 'numeric' });
+        return Promise.all(
+            months.map(async (m) => ({ month: m.label, revenue: await sumPaidRevenue(tenantId, { gte: m.start, lt: m.end }) })),
+        );
+    }
 
-        for (let i = 5; i >= 0; i--) {
-            const start = new Date(now.getFullYear(), now.getMonth() - i, 1);
-            const end = new Date(now.getFullYear(), now.getMonth() - i + 1, 0, 23, 59, 59);
-            const label = start.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+    /** The last `count` months in the tenant's timezone, oldest first. */
+    private async localMonths(tenantId: string, count: number, labelFormat: Intl.DateTimeFormatOptions) {
+        const now = new Date();
+        const timeZone = await getTenantTimezone(tenantId);
+        const months: { label: string; start: Date; end: Date }[] = [];
+        for (let i = count - 1; i >= 0; i--) {
+            const start = startOfLocalMonth(now, timeZone, i);
+            const end = startOfLocalMonth(now, timeZone, i - 1);
+            const label = start.toLocaleDateString('en-US', { ...labelFormat, timeZone });
             months.push({ label, start, end });
         }
-
-        const results = await Promise.all(
-            months.map(async (m) => {
-                const agg = await prisma.invoice.aggregate({
-                    where: {
-                        tenantId,
-                        status: 'PAID',
-                        paidAt: { gte: m.start, lte: m.end },
-                    },
-                    _sum: { total: true },
-                });
-                return { month: m.label, revenue: Number(agg._sum.total) || 0 };
-            }),
-        );
-
-        return results;
+        return months;
     }
 
     // ── Expense Stats ─────────────────────────────────────────────────────
@@ -341,14 +354,7 @@ export class AnalyticsRepository {
      * Top clients by total paid invoice amount (CLV approximation).
      */
     async getTopClientsByRevenue(tenantId: string, limit = 10) {
-        const topClients = await prisma.invoice.groupBy({
-            by: ['clientId'],
-            where: { tenantId, status: 'PAID' },
-            _sum: { total: true },
-            _count: { _all: true },
-            orderBy: { _sum: { total: 'desc' } },
-            take: limit,
-        });
+        const topClients = await paidRevenueByClient(tenantId, limit);
 
         // Enrich with client names
         const clientIds = topClients.map(c => c.clientId);
@@ -358,9 +364,7 @@ export class AnalyticsRepository {
         });
         const nameMap = new Map(clients.map(c => [c.id, c.clientName]));
 
-        const totalRevenue = topClients.reduce(
-            (sum, c) => sum + Number(c._sum.total || 0), 0
-        );
+        const totalRevenue = topClients.reduce((sum, c) => sum + c.revenue, 0);
         const totalClients = topClients.length;
 
         return {
@@ -370,77 +374,118 @@ export class AnalyticsRepository {
             topClients: topClients.map(c => ({
                 clientId: c.clientId,
                 clientName: nameMap.get(c.clientId) || 'Unknown',
-                totalRevenue: Number(c._sum.total || 0),
-                invoiceCount: c._count._all,
+                totalRevenue: c.revenue,
+                invoiceCount: c.payments,
             })),
         };
     }
     // ── Overview KPIs (Project-based, Deal-equivalent) ──────────────────
 
-    async getOverviewKPIs(tenantId: string) {
+    async getOverviewKPIs(tenantId: string, range?: AnalyticsDateRange) {
         const now = new Date();
         const twelveMonthsAgo = new Date(now.getFullYear(), now.getMonth() - 12, 1);
 
         const projects = await prisma.project.findMany({
-            where: { tenantId, deletedAt: null, createdAt: { gte: twelveMonthsAgo } },
+            where: { tenantId, deletedAt: null, NOT: { status: 'ARCHIVED' }, createdAt: range ?? { gte: twelveMonthsAgo } },
             select: { status: true, contractValue: true, createdAt: true, completedAt: true },
         });
 
-        let totalRevenue = 0;
-        let dealsWon = 0;
-        let dealsLost = 0;
+        // Revenue is money received in the range; "deals won" is a separate
+        // figure (completed jobs and their contract value), so they no longer
+        // contradict each other.
+        const period = range ?? { gte: twelveMonthsAgo };
+        const totalRevenue = await sumPaidRevenue(tenantId, period);
+        // Deals won/lost: the shared definition (lead WON or quote/proposal
+        // signed/accepted in the period), same as Reports and Sales Analytics.
+        const { dealsWon, dealsWonValue } = await getDealsWon(tenantId, period);
+        const dealsLost = await prisma.lead.count({
+            where: {
+                tenantId,
+                status: 'LOST',
+                OR: [{ closedAt: period }, { closedAt: null, updatedAt: period }],
+            },
+        });
         let totalCycleDays = 0;
         let cycleCount = 0;
 
         for (const p of projects) {
-            const val = Number(p.contractValue) || 0;
-            if (p.status === 'COMPLETED') {
-                dealsWon++;
-                totalRevenue += val;
-                if (p.completedAt) {
-                    totalCycleDays += (p.completedAt.getTime() - p.createdAt.getTime()) / (1000 * 60 * 60 * 24);
-                    cycleCount++;
-                }
-            } else if (p.status === 'CANCELLED') {
-                dealsLost++;
+            if (p.status === 'COMPLETED' && p.completedAt) {
+                totalCycleDays += (p.completedAt.getTime() - p.createdAt.getTime()) / (1000 * 60 * 60 * 24);
+                cycleCount++;
             }
         }
 
         const decided = dealsWon + dealsLost;
         return {
-            totalRevenue: Math.round(totalRevenue * 100) / 100,
+            totalRevenue,
             dealsWon,
+            dealsWonValue,
             dealsLost,
             totalProjects: projects.length,
             conversionRate: decided > 0 ? Math.round((dealsWon / decided) * 1000) / 10 : 0,
-            avgDealSize: dealsWon > 0 ? Math.round(totalRevenue / dealsWon) : 0,
+            avgDealSize: dealsWon > 0 ? Math.round(dealsWonValue / dealsWon) : 0,
             avgDealCycle: cycleCount > 0 ? Math.round((totalCycleDays / cycleCount) * 10) / 10 : 0,
         };
+    }
+
+    // ── Top open deals (largest open jobs by contract value) ─────────────
+
+    async getTopOpenDeals(tenantId: string, limit = 10) {
+        const rows = await prisma.project.findMany({
+            where: {
+                tenantId,
+                deletedAt: null,
+                status: { in: ['DRAFT', 'PENDING', 'APPROVED', 'SCHEDULED', 'IN_PROGRESS', 'PLANNING', 'ACTIVE', 'ON_HOLD'] },
+                contractValue: { gt: 0 },
+                NOT: { customFields: { path: ['jobTemplate'], equals: true } },
+            },
+            orderBy: { contractValue: 'desc' },
+            take: limit,
+            select: {
+                id: true, name: true, status: true, contractValue: true, progress: true,
+                estimatedEndDate: true, endDate: true, salesRepId: true, projectManagerId: true,
+                client: { select: { clientName: true, companyName: true } },
+                stage: { select: { name: true } },
+                quote: { select: { status: true, currency: true } },
+            },
+        });
+        const ownerIds = [...new Set(rows.map((r) => r.salesRepId || r.projectManagerId).filter(Boolean) as string[])];
+        const owners = ownerIds.length
+            ? await prisma.employee.findMany({
+                where: { tenantId, id: { in: ownerIds } },
+                select: { id: true, user: { select: { firstName: true, lastName: true } } },
+            })
+            : [];
+        const ownerName = new Map(owners.map((o) => [o.id, `${o.user?.firstName || ''} ${o.user?.lastName || ''}`.trim()]));
+        return rows.map((r) => {
+            const won = r.quote?.status === 'SIGNED' || r.quote?.status === 'ACCEPTED';
+            return {
+                id: r.id,
+                name: r.name,
+                company: r.client?.companyName || r.client?.clientName || '',
+                value: Number(r.contractValue) || 0,
+                currency: r.quote?.currency || null,
+                stage: r.stage?.name || r.status,
+                // Under contract = won; otherwise how far the job has got.
+                probability: won ? 100 : Math.max(10, Math.min(90, Number(r.progress) || 50)),
+                owner: ownerName.get((r.salesRepId || r.projectManagerId) as string) || '',
+                closeDate: (r.estimatedEndDate || r.endDate)?.toISOString() || null,
+            };
+        });
     }
 
     // ── Revenue vs Target (monthly, last 12 months) ──────────────────────
 
     async getRevenueVsTarget(tenantId: string) {
-        const now = new Date();
-        const months: { label: string; start: Date; end: Date }[] = [];
+        const months = await this.localMonths(tenantId, 12, { month: 'short' });
 
-        for (let i = 11; i >= 0; i--) {
-            const start = new Date(now.getFullYear(), now.getMonth() - i, 1);
-            const end = new Date(now.getFullYear(), now.getMonth() - i + 1, 0, 23, 59, 59);
-            const label = start.toLocaleDateString('en-US', { month: 'short' });
-            months.push({ label, start, end });
-        }
-
-        // Revenue from paid invoices
-        const revenueResults = await Promise.all(
-            months.map(async (m) => {
-                const agg = await prisma.invoice.aggregate({
-                    where: { tenantId, status: 'PAID', paidAt: { gte: m.start, lte: m.end } },
-                    _sum: { total: true },
-                });
-                return Number(agg._sum.total) || 0;
-            }),
-        );
+        // Revenue = payments received in the month; deals = jobs completed in it.
+        const [revenueResults, dealResults] = await Promise.all([
+            Promise.all(months.map((m) => sumPaidRevenue(tenantId, { gte: m.start, lt: m.end }))),
+            Promise.all(months.map((m) => prisma.project.count({
+                where: { tenantId, deletedAt: null, status: 'COMPLETED', completedAt: { gte: m.start, lt: m.end } },
+            }))),
+        ]);
 
         // Target: average contractValue of completed projects / month as estimate
         const completedProjects = await prisma.project.findMany({
@@ -455,7 +500,7 @@ export class AnalyticsRepository {
             month: m.label,
             revenue: Math.round(revenueResults[i] * 100) / 100,
             target: Math.round(avgMonthlyTarget * 100) / 100,
-            deals: 0, // placeholder
+            deals: dealResults[i] ?? 0,
         }));
     }
 
@@ -478,27 +523,38 @@ export class AnalyticsRepository {
             return { today, thisWeek: week, thisMonth: month };
         };
 
-        const [emails, tasks, proposals, meetings] = await Promise.all([
+        // Follow-ups: tasks and calendar events whose title says follow-up
+        // (the automations name them "Follow up: …" / "Follow-up: …" /
+        // "Payment follow-up"), counted by creation date (#120).
+        const followUpTitle = { OR: ['follow up', 'follow-up', 'followup'].map((word) => ({ title: { contains: word, mode: 'insensitive' } })) };
+        const [emails, tasks, proposals, meetings, followUpTasks, followUpEvents] = await Promise.all([
             countByPeriod('email'),
             countByPeriod('task'),
             countByPeriod('quote'),
             countByPeriod('calendarEvent'),
+            countByPeriod('task', followUpTitle),
+            countByPeriod('calendarEvent', followUpTitle),
         ]);
+        const followUps = {
+            today: followUpTasks.today + followUpEvents.today,
+            thisWeek: followUpTasks.thisWeek + followUpEvents.thisWeek,
+            thisMonth: followUpTasks.thisMonth + followUpEvents.thisMonth,
+        };
 
         return [
             { label: 'Emails', icon: 'Mail', ...emails },
             { label: 'Tasks', icon: 'CheckSquare', ...tasks },
             { label: 'Proposals', icon: 'FileText', ...proposals },
             { label: 'Meetings', icon: 'Calendar', ...meetings },
-            { label: 'Follow-ups', icon: 'PhoneCall', today: 0, thisWeek: 0, thisMonth: 0 },
+            { label: 'Follow-ups', icon: 'PhoneCall', ...followUps },
         ];
     }
 
     // ── Team Performance (from Projects by salesRepId) ────────────────────
 
-    async getTeamPerformance(tenantId: string) {
+    async getTeamPerformance(tenantId: string, range?: AnalyticsDateRange) {
         const projects = await prisma.project.findMany({
-            where: { tenantId, deletedAt: null, salesRepId: { not: null } },
+            where: { tenantId, deletedAt: null, NOT: { status: 'ARCHIVED' }, salesRepId: { not: null }, ...(range && { createdAt: range }) },
             select: { status: true, contractValue: true, salesRepId: true },
         });
 

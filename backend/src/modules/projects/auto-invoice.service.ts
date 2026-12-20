@@ -2,146 +2,186 @@ import { prisma } from '../../config/database';
 import { logger } from '../../common/utils/logger';
 import { invoicesService } from '../invoices/invoices.service';
 import { activityLogger } from '../../common/services/activity-logger.service';
+import { generateTenantInvoiceNumber, getTenantInvoiceDefaults, normalizeCurrency } from '../invoices/invoice-defaults';
+import { isAutoBuiltDraft } from './live-invoice-sync.service';
 
 // ============================================================================
 // AUTO-INVOICE ENGINE — Stage 6
 //
-// Creates invoices automatically based on project Kanban stage transitions.
-// Invoice split: 33% deposit + 33% progress + 34% final = 100%
+// Creates invoices automatically based on project Kanban stage transitions:
+// deposit (tenant's Default Deposit %) + progress (33%) + final (whatever is
+// still unbilled). Every call is idempotent per project and never bills more
+// than the contract: the auto-built 100% job draft is replaced by the first
+// milestone invoice, and the final invoice only covers the remaining balance.
 // ============================================================================
+
+type MilestoneKind = 'DEPOSIT' | 'PROGRESS' | 'FINAL';
+
+const MILESTONE_LABEL: Record<MilestoneKind, string> = {
+    DEPOSIT: 'Deposit',
+    PROGRESS: 'Progress Payment',
+    FINAL: 'Final Payment',
+};
+
+export interface MilestoneOptions {
+    tenantId: string;
+    projectId: string;
+    projectName: string;
+    clientId: string;
+    contractValue: number;
+}
+
+function roundMoney(value: number): number {
+    return Math.round((Number.isFinite(value) ? value : 0) * 100) / 100;
+}
 
 export class AutoInvoiceService {
 
-    // ── Invoice #1: Deposit (33%) on CONTRACT_SIGNED ────────────────────
+    // ── Invoice #1: Deposit on CONTRACT_SIGNED / proposal acceptance ────
 
-    async createDepositInvoice(opts: {
-        tenantId: string;
-        projectId: string;
-        projectName: string;
-        clientId: string;
-        contractValue: number;
-    }): Promise<void> {
-        const depositPercent = 0.33;
-        const depositAmount = Math.round(opts.contractValue * depositPercent * 100) / 100;
-
-        const invoiceNumber = await this.generateInvoiceNumber(opts.tenantId);
-
-        const dueDate = new Date();
-        dueDate.setDate(dueDate.getDate() + 7);
-
-        try {
-            await invoicesService.create(opts.tenantId, {
-                invoiceNumber,
-                clientId: opts.clientId,
-                dueDate: dueDate.toISOString() as any,
-                notes: `Deposit invoice (33%) for project: ${opts.projectName}. Total contract: $${opts.contractValue.toLocaleString()}.`,
-                terms: 'Due upon receipt. Work will commence upon payment.',
-                items: [{
-                    description: `Deposit (33%) – ${opts.projectName}`,
-                    quantity: 1,
-                    unitPrice: depositAmount,
-                    amount: depositAmount,
-                }],
-            });
-
-            // Link invoice to project
-            await this.linkLatestInvoiceToProject(opts.tenantId, opts.clientId, opts.projectId);
-
-            logger.info('[AutoInvoice] Deposit invoice created', {
-                invoiceNumber,
-                amount: depositAmount,
-                projectId: opts.projectId,
-            });
-        } catch (err: any) {
-            logger.error('[AutoInvoice] Deposit invoice failed', { err: err.message, projectId: opts.projectId });
-        }
+    async createDepositInvoice(opts: MilestoneOptions): Promise<void> {
+        await this.createMilestoneInvoice('DEPOSIT', opts);
     }
 
     // ── Invoice #2: Progress (33%) on MATERIALS_DELIVERED ───────────────
 
-    async createProgressInvoice(opts: {
-        tenantId: string;
-        projectId: string;
-        projectName: string;
-        clientId: string;
-        contractValue: number;
-    }): Promise<void> {
-        const progressPercent = 0.33;
-        const progressAmount = Math.round(opts.contractValue * progressPercent * 100) / 100;
-
-        const invoiceNumber = await this.generateInvoiceNumber(opts.tenantId);
-
-        const dueDate = new Date();
-        dueDate.setDate(dueDate.getDate() + 14);
-
-        try {
-            await invoicesService.create(opts.tenantId, {
-                invoiceNumber,
-                clientId: opts.clientId,
-                dueDate: dueDate.toISOString() as any,
-                notes: `Progress invoice (33%) for project: ${opts.projectName}. Materials delivered, work to begin.`,
-                terms: 'Due within 14 days.',
-                items: [{
-                    description: `Progress Payment (33%) – ${opts.projectName}`,
-                    quantity: 1,
-                    unitPrice: progressAmount,
-                    amount: progressAmount,
-                }],
-            });
-
-            await this.linkLatestInvoiceToProject(opts.tenantId, opts.clientId, opts.projectId);
-
-            logger.info('[AutoInvoice] Progress invoice created', {
-                invoiceNumber,
-                amount: progressAmount,
-                projectId: opts.projectId,
-            });
-        } catch (err: any) {
-            logger.error('[AutoInvoice] Progress invoice failed', { err: err.message, projectId: opts.projectId });
-        }
+    async createProgressInvoice(opts: MilestoneOptions): Promise<void> {
+        await this.createMilestoneInvoice('PROGRESS', opts);
     }
 
-    // ── Invoice #3: Final (34%) on COMPLETED ────────────────────────────
+    // ── Invoice #3: Final (remaining balance) on COMPLETED ──────────────
 
-    async createFinalInvoice(opts: {
-        tenantId: string;
-        projectId: string;
-        projectName: string;
-        clientId: string;
-        contractValue: number;
-    }): Promise<void> {
-        const finalPercent = 0.34;
-        const finalAmount = Math.round(opts.contractValue * finalPercent * 100) / 100;
+    async createFinalInvoice(opts: MilestoneOptions): Promise<void> {
+        await this.createMilestoneInvoice('FINAL', opts);
+    }
 
-        const invoiceNumber = await this.generateInvoiceNumber(opts.tenantId);
+    /**
+     * Works out the pre-tax contract base and the tax rate for a job:
+     * a linked quote's (subtotal - discount) and its rate, otherwise the
+     * contract value with the tenant's configured sales tax.
+     */
+    private async getBillingContext(tenantId: string, projectId: string, fallbackContractValue: number) {
+        const defaults = await getTenantInvoiceDefaults(tenantId);
+        const project = await prisma.project.findFirst({
+            where: { id: projectId, tenantId },
+            select: {
+                contractValue: true,
+                quoteId: true,
+                quote: { select: { subtotal: true, discountAmount: true, taxRate: true, taxAmount: true, currency: true } },
+                invoices: {
+                    select: {
+                        id: true, status: true, notes: true, total: true, amountPaid: true,
+                        items: { select: { description: true } },
+                    },
+                },
+            },
+        });
 
-        const dueDate = new Date();
-        dueDate.setDate(dueDate.getDate() + 30);
+        const quote = project?.quote;
+        let base: number;
+        let taxRate: number;
+        if (quote && Number(quote.subtotal) > 0) {
+            base = Number(quote.subtotal) - Number(quote.discountAmount || 0);
+            taxRate = quote.taxRate ? Number(quote.taxRate) : base > 0 ? (Number(quote.taxAmount || 0) / base) * 100 : 0;
+        } else {
+            base = Number(project?.contractValue || 0) > 0 ? Number(project?.contractValue) : fallbackContractValue;
+            taxRate = defaults.taxRate;
+        }
+        base = roundMoney(Math.max(base, 0));
+        const grandTotal = roundMoney(base * (1 + taxRate / 100));
 
+        return {
+            defaults,
+            quoteId: project?.quoteId || null,
+            currency: normalizeCurrency(quote?.currency || defaults.currency, defaults.currency),
+            base,
+            taxRate,
+            grandTotal,
+            invoices: project?.invoices || [],
+        };
+    }
+
+    private async createMilestoneInvoice(kind: MilestoneKind, opts: MilestoneOptions): Promise<void> {
+        const label = MILESTONE_LABEL[kind];
         try {
+            const ctx = await this.getBillingContext(opts.tenantId, opts.projectId, opts.contractValue);
+            if (ctx.base <= 0) return;
+
+            const isLive = (invoice: { status: unknown }) => !['CANCELLED', 'VOID'].includes(String(invoice.status));
+
+            // Idempotent: one invoice of each kind per job, however many
+            // times the job enters the stage or the trigger fires.
+            const alreadyBilled = ctx.invoices.some((invoice) =>
+                isLive(invoice) && invoice.items.some((item) => item.description.startsWith(`${label} (`)));
+            if (alreadyBilled) {
+                logger.info(`[AutoInvoice] ${label} invoice already exists, skipping`, { projectId: opts.projectId });
+                return;
+            }
+
+            // The auto-built 100% draft is a running estimate of the whole job.
+            const autoDrafts = ctx.invoices.filter((invoice) => isAutoBuiltDraft(invoice));
+            const issued = ctx.invoices.filter((invoice) => isLive(invoice) && !autoDrafts.includes(invoice));
+            const billedTotal = roundMoney(issued.reduce((sum, invoice) => sum + Number(invoice.total || 0), 0));
+
+            if (kind === 'FINAL' && issued.length === 0 && autoDrafts.length > 0) {
+                // No milestone invoice was ever issued: the full job draft
+                // already covers the job, so a final invoice would double-bill.
+                logger.info('[AutoInvoice] Job is already covered by its auto-built invoice draft', { projectId: opts.projectId });
+                return;
+            }
+
+            const remainingTotal = roundMoney(ctx.grandTotal - billedTotal);
+            let percent: number;
+            if (kind === 'DEPOSIT') percent = ctx.defaults.depositPercent;
+            else if (kind === 'PROGRESS') percent = 33;
+            else percent = ctx.grandTotal > 0 ? (remainingTotal / ctx.grandTotal) * 100 : 0;
+
+            // Never bill past the contract value.
+            const totalWithTax = Math.min(roundMoney((ctx.grandTotal * percent) / 100), remainingTotal);
+            const amount = roundMoney(totalWithTax / (1 + ctx.taxRate / 100));
+            if (amount <= 0) {
+                logger.info(`[AutoInvoice] Nothing left to bill for ${label}`, { projectId: opts.projectId, remainingTotal });
+                return;
+            }
+
+            // Milestone billing takes over from the full job draft.
+            for (const draft of autoDrafts) {
+                await prisma.invoice.deleteMany({ where: { id: draft.id, tenantId: opts.tenantId, status: 'DRAFT', amountPaid: 0 } });
+            }
+
+            const percentLabel = `${Math.round(percent * 100) / 100}%`;
+            const dueDays = kind === 'DEPOSIT' ? 7 : kind === 'PROGRESS' ? 14 : (ctx.defaults.paymentTermsDays || 30);
+            const dueDate = new Date();
+            dueDate.setDate(dueDate.getDate() + dueDays);
+
+            const invoiceNumber = await generateTenantInvoiceNumber(opts.tenantId, ctx.defaults.invoicePrefix);
             await invoicesService.create(opts.tenantId, {
                 invoiceNumber,
                 clientId: opts.clientId,
-                dueDate: dueDate.toISOString() as any,
-                notes: `Final invoice (34%) for project: ${opts.projectName}. Project completed.`,
-                terms: 'Due within 30 days of project completion.',
+                projectId: opts.projectId,
+                quoteId: ctx.quoteId || undefined,
+                dueDate: dueDate.toISOString(),
+                currency: ctx.currency,
+                taxRate: ctx.taxRate > 0 ? roundMoney(ctx.taxRate) : null,
+                notes: `${label} invoice (${percentLabel}) for project: ${opts.projectName}. Total contract: $${ctx.grandTotal.toLocaleString()}.`,
+                terms: kind === 'DEPOSIT'
+                    ? 'Due upon receipt. Work will commence upon payment.'
+                    : kind === 'PROGRESS' ? 'Due within 14 days.' : (ctx.defaults.terms || `Due within ${dueDays} days of project completion.`),
                 items: [{
-                    description: `Final Payment (34%) – ${opts.projectName}`,
+                    description: `${label} (${percentLabel}) – ${opts.projectName}`,
                     quantity: 1,
-                    unitPrice: finalAmount,
-                    amount: finalAmount,
+                    unitPrice: amount,
+                    amount,
                 }],
-            });
+            } as any);
 
-            await this.linkLatestInvoiceToProject(opts.tenantId, opts.clientId, opts.projectId);
-
-            logger.info('[AutoInvoice] Final invoice created', {
+            logger.info(`[AutoInvoice] ${label} invoice created`, {
                 invoiceNumber,
-                amount: finalAmount,
+                amount,
                 projectId: opts.projectId,
             });
         } catch (err: any) {
-            logger.error('[AutoInvoice] Final invoice failed', { err: err.message, projectId: opts.projectId });
+            logger.error(`[AutoInvoice] ${label} invoice failed`, { err: err.message, projectId: opts.projectId });
         }
     }
 
@@ -187,34 +227,6 @@ export class AutoInvoiceService {
         }
     }
 
-    // ── Helpers ──────────────────────────────────────────────────────────
-
-    private async generateInvoiceNumber(tenantId: string): Promise<string> {
-        const year = new Date().getFullYear();
-        const count = await prisma.invoice.count({ where: { tenantId } });
-        return `INV-${year}-${String(count + 1).padStart(4, '0')}`;
-    }
-
-    private async linkLatestInvoiceToProject(
-        tenantId: string,
-        clientId: string,
-        projectId: string,
-    ): Promise<void> {
-        try {
-            const latestInvoice = await prisma.invoice.findFirst({
-                where: { tenantId, clientId },
-                orderBy: { createdAt: 'desc' },
-            });
-            if (latestInvoice && !latestInvoice.projectId) {
-                await prisma.invoice.update({
-                    where: { id: latestInvoice.id },
-                    data: { projectId },
-                });
-            }
-        } catch (err: any) {
-            logger.warn('[AutoInvoice] linkInvoiceToProject failed', { err: err.message });
-        }
-    }
 }
 
 export const autoInvoiceService = new AutoInvoiceService();

@@ -200,6 +200,8 @@ export default function PublicQuoteView() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [responding, setResponding] = useState(false);
+  // Rejecting is final, so it takes a second, explicit click.
+  const [confirmReject, setConfirmReject] = useState(false);
   const [signatureMode, setSignatureMode] = useState<"draw" | "type">("draw");
   const [fullName, setFullName] = useState("");
   const [typedSignature, setTypedSignature] = useState("");
@@ -387,7 +389,11 @@ export default function PublicQuoteView() {
         signedBy: result.status === "SIGNED" ? name : current.signedBy,
         signatureType: result.status === "SIGNED" ? normalizedSignatureType : current.signatureType,
         isContract: result.status === "SIGNED" ? true : current.isContract,
+        // Answered: the form is closed now, not only after a reload.
+        canSign: false,
+        canReject: false,
       } : current);
+      setConfirmReject(false);
     } catch (err: any) {
       setError(err.message || "Unable to complete this action.");
     } finally {
@@ -674,16 +680,17 @@ export default function PublicQuoteView() {
                     <span className="text-ink-2">Subtotal</span>
                     <span className="font-medium text-foreground">{formatCurrency(quote.subtotal, quote.currency)}</span>
                   </div>
-                  {quote.taxAmount > 0 && (
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="text-ink-2">Tax ({quote.taxRate}%)</span>
-                      <span className="font-medium text-foreground">{formatCurrency(quote.taxAmount, quote.currency)}</span>
-                    </div>
-                  )}
+                  {/* Tax is charged on the discounted amount, so the discount comes first. */}
                   {quote.discountAmount > 0 && (
                     <div className="flex items-center justify-between text-sm">
                       <span className="text-ink-2">Discount</span>
                       <span className="font-medium text-green-600">-{formatCurrency(quote.discountAmount, quote.currency)}</span>
+                    </div>
+                  )}
+                  {quote.taxAmount > 0 && (
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-ink-2">Tax ({quote.taxRate}%)</span>
+                      <span className="font-medium text-foreground">{formatCurrency(quote.taxAmount, quote.currency)}</span>
                     </div>
                   )}
                   <div className="flex items-center justify-between text-base font-bold pt-2 border-t border-[rgba(15,23,42,0.06)]">
@@ -836,15 +843,35 @@ export default function PublicQuoteView() {
                       {responding ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <CheckCircle2 className="h-4 w-4 mr-2" />}
                       Sign Contract
                     </Button>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      className="rounded-md text-red-600 border-red-200 hover:bg-red-50 hover:text-red-600"
-                      disabled={responding || !quote.canReject}
-                      onClick={() => handleRespond("reject")}
-                    >
-                      Reject Estimate
-                    </Button>
+                    {confirmReject ? (
+                      <div className="rounded-md border border-red-200 bg-red-50 p-3 space-y-3" role="alertdialog" aria-label="Confirm rejection">
+                        <p className="text-sm text-red-700">Reject this estimate? You won't be able to sign it afterwards.</p>
+                        <div className="flex gap-2">
+                          <Button
+                            type="button"
+                            className="rounded-md bg-red-600 hover:bg-red-700 text-white"
+                            disabled={responding || !quote.canReject}
+                            onClick={() => handleRespond("reject")}
+                          >
+                            {responding ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+                            Yes, reject
+                          </Button>
+                          <Button type="button" variant="outline" className="rounded-md" disabled={responding} onClick={() => setConfirmReject(false)}>
+                            Keep estimate
+                          </Button>
+                        </div>
+                      </div>
+                    ) : (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="rounded-md text-red-600 border-red-200 hover:bg-red-50 hover:text-red-600"
+                        disabled={responding || !quote.canReject}
+                        onClick={() => setConfirmReject(true)}
+                      >
+                        Reject Estimate
+                      </Button>
+                    )}
                   </div>
                 </div>
               )}

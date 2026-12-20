@@ -1,6 +1,7 @@
+import { getTenantNotificationPreferences } from '../tenants/tenant-preferences';
 import { calendarRepository } from './calendar.repository';
 import { CreateCalendarEventDto, UpdateCalendarEventDto, CalendarEventQueryDto, toCalendarEventResponseDto } from './calendar.dto';
-import { NotFoundError } from '../../common/errors/HttpErrors';
+import { ForbiddenError, NotFoundError } from '../../common/errors/HttpErrors';
 import { ErrorCodes } from '../../common/errors/errorCodes';
 import { activityLogger } from '../../common/services/activity-logger.service';
 import { eventBus } from '../../common/events/event-bus';
@@ -170,6 +171,33 @@ function formatEventDateTime(
     };
 }
 
+/** Who is asking: their employee id and whether they may manage everyone's events. */
+export interface CalendarViewer {
+    employeeId?: string | null;
+    canManage?: boolean;
+}
+
+/**
+ * Who may change an event (#7), private or not:
+ *  - update / status change: the creator, an attendee, or a calendar manager;
+ *  - delete: the creator or a calendar manager.
+ */
+export function assertCanChangeEvent(
+    event: { isPrivate?: boolean | null; createdById?: string | null; attendees?: Array<{ employeeId?: string | null }> | null },
+    viewer?: CalendarViewer,
+    action: 'update' | 'delete' = 'update',
+): void {
+    if (!viewer || viewer.canManage) return;
+    const me = viewer.employeeId;
+    if (me && event.createdById && event.createdById === me) return;
+    if (action === 'update' && me && (event.attendees || []).some((attendee) => attendee.employeeId === me)) return;
+    throw new ForbiddenError(
+        action === 'delete'
+            ? 'Only the event creator or a calendar manager can delete this event'
+            : 'Only the event creator, an attendee or a calendar manager can change this event',
+    );
+}
+
 export class CalendarService {
     async create(tenantId: string, data: CreateCalendarEventDto, createdById?: string) {
         const event = await calendarRepository.create(tenantId, data, createdById);
@@ -265,7 +293,9 @@ export class CalendarService {
         // Preserve the old lead-owner notification when no explicit attendees were assigned.
         const hasExplicitAttendees = Array.isArray(event.attendees) && event.attendees.length > 0;
         const emp = lead.assignedTo?.user;
-        if (!hasExplicitAttendees && emp?.email) {
+        // Staff emails follow Settings -> Notifications -> Email notifications.
+        const staffEmails = (await getTenantNotificationPreferences(tenantId)).emailNotifications;
+        if (staffEmails && !hasExplicitAttendees && emp?.email) {
             emails.push(
                 tenantMailerService.sendTenantEmail({
                     tenantId,
@@ -295,6 +325,9 @@ export class CalendarService {
         );
 
         if (!attendees.length) return;
+        // Staff emails follow Settings -> Notifications -> Email notifications;
+        // the in-app notification is always created.
+        const staffEmails = (await getTenantNotificationPreferences(tenantId)).emailNotifications;
 
         const creatorName = getPersonName(event.createdBy?.user, 'Your team');
         const { dateStr, timeStr, endTimeStr } = formatEventDateTime(event.startTime, event.endTime, event.timezone);
@@ -325,7 +358,7 @@ export class CalendarService {
                         eventTitle: event.title,
                     },
                 }),
-                tenantMailerService.sendTenantEmail({
+                staffEmails ? tenantMailerService.sendTenantEmail({
                     tenantId,
                     preferredUserId: event.createdBy?.userId,
                     to: recipientEmail,
@@ -343,21 +376,21 @@ export class CalendarService {
                         notes: event.notes || undefined,
                         subjectLabel,
                     }),
-                }).then((result) => result.sent),
+                }).then((result) => result.sent) : Promise.resolve(false),
             ];
         });
 
         await Promise.allSettled(tasks);
     }
 
-    async getById(id: string, tenantId: string) {
-        const event = await calendarRepository.findById(id, tenantId);
+    async getById(id: string, tenantId: string, viewer?: CalendarViewer) {
+        const event = await calendarRepository.findById(id, tenantId, viewer ? viewer.employeeId ?? null : undefined);
         if (!event) throw new NotFoundError('Calendar event not found', ErrorCodes.RESOURCE_NOT_FOUND);
         return toCalendarEventResponseDto(event);
     }
 
-    async getMany(tenantId: string, query: CalendarEventQueryDto) {
-        const { data, total } = await calendarRepository.findMany(tenantId, query);
+    async getMany(tenantId: string, query: CalendarEventQueryDto, viewer?: CalendarViewer) {
+        const { data, total } = await calendarRepository.findMany(tenantId, query, viewer ? viewer.employeeId ?? null : undefined);
         const page = query.page || 1, limit = query.limit || 50;
         return {
             data: data.map(toCalendarEventResponseDto),
@@ -365,9 +398,10 @@ export class CalendarService {
         };
     }
 
-    async update(id: string, tenantId: string, data: UpdateCalendarEventDto) {
-        const existing = await calendarRepository.findById(id, tenantId);
+    async update(id: string, tenantId: string, data: UpdateCalendarEventDto, viewer?: CalendarViewer) {
+        const existing = await calendarRepository.findById(id, tenantId, viewer ? viewer.employeeId ?? null : undefined);
         if (!existing) throw new NotFoundError('Calendar event not found', ErrorCodes.RESOURCE_NOT_FOUND);
+        assertCanChangeEvent(existing as any, viewer);
         const previousAttendeeIds = new Set((existing as any).attendees?.map((attendee: any) => attendee.employeeId) || []);
         const event = await calendarRepository.update(id, tenantId, data);
         const dto = toCalendarEventResponseDto(event);
@@ -394,9 +428,10 @@ export class CalendarService {
         return dto;
     }
 
-    async delete(id: string, tenantId: string) {
-        const existing = await calendarRepository.findById(id, tenantId);
+    async delete(id: string, tenantId: string, viewer?: CalendarViewer) {
+        const existing = await calendarRepository.findById(id, tenantId, viewer ? viewer.employeeId ?? null : undefined);
         if (!existing) throw new NotFoundError('Calendar event not found', ErrorCodes.RESOURCE_NOT_FOUND);
+        assertCanChangeEvent(existing as any, viewer, 'delete');
 
         activityLogger.log({
             tenantId, entityType: 'CalendarEvent', entityId: id,
@@ -407,9 +442,10 @@ export class CalendarService {
         await calendarRepository.delete(id, tenantId);
     }
 
-    async updateStatus(id: string, tenantId: string, status: 'SCHEDULED' | 'COMPLETED' | 'CANCELLED') {
-        const existing = await calendarRepository.findById(id, tenantId);
+    async updateStatus(id: string, tenantId: string, status: 'SCHEDULED' | 'COMPLETED' | 'CANCELLED', viewer?: CalendarViewer) {
+        const existing = await calendarRepository.findById(id, tenantId, viewer ? viewer.employeeId ?? null : undefined);
         if (!existing) throw new NotFoundError('Calendar event not found', ErrorCodes.RESOURCE_NOT_FOUND);
+        assertCanChangeEvent(existing as any, viewer);
 
         const event = await calendarRepository.updateStatus(id, tenantId, status);
         const dto = toCalendarEventResponseDto(event);
@@ -421,8 +457,9 @@ export class CalendarService {
             metadata: { status },
         });
 
-        // Emit calendar.completed for automation engine
-        if (status === 'COMPLETED') {
+        // Emit calendar.completed for automation engine — only when the event
+        // actually becomes completed, not when it is re-marked completed.
+        if (status === 'COMPLETED' && (existing as any).status !== 'COMPLETED') {
             eventBus.emit('calendar.completed', {
                 tenantId,
                 eventId: dto.id,

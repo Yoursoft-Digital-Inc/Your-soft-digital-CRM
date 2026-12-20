@@ -5,6 +5,7 @@ import { prisma } from '../../config/database';
 import { BadRequestError } from '../../common/errors/HttpErrors';
 import { DataAccessContext, mergeWhereWithAccess } from '../../common/access/data-access';
 import { quoteAccessWhere } from '../invoices/finance-access';
+import { nextDocumentNumber } from '../../common/utils/document-number';
 const quoteRelations = {
     client: { select: { id: true, clientName: true, primaryEmail: true, contacts: {
         where: { isPrimaryContact: true }, take: 1, orderBy: { createdAt: 'asc' as const },
@@ -19,17 +20,42 @@ const quoteRelations = {
     },
 };
 
-function calculateTotals(items: { quantity: number; unitPrice: number; total: number }[], taxRate?: number | null, discountAmount = 0) {
-    const subtotal = items.reduce((sum, item) => sum + Number(item.total), 0);
-    const taxAmount = taxRate ? (subtotal * Number(taxRate)) / 100 : 0;
-    const total = subtotal + taxAmount - Number(discountAmount);
+function roundMoney(value: number): number {
+    return Math.round((Number.isFinite(value) ? value : 0) * 100) / 100;
+}
+
+// Line totals are always quantity x unit price, computed on the server; a
+// total sent by the browser is ignored.
+export function calculateLineTotal(item: { quantity: number | string; unitPrice: number | string }): number {
+    return roundMoney(Number(item.quantity) * Number(item.unitPrice));
+}
+
+// Same order as invoices: the document discount reduces the subtotal, then
+// tax is charged on what is left.
+export function calculateQuoteTotals(
+    items: { quantity: number | string; unitPrice: number | string }[],
+    taxRate?: number | string | null,
+    discountAmount: number | string | null = 0,
+) {
+    const subtotal = roundMoney(items.reduce((sum, item) => sum + calculateLineTotal(item), 0));
+    const discount = roundMoney(Number(discountAmount || 0));
+    if (discount < 0 || discount > subtotal) {
+        throw new BadRequestError('Discount amount must be non-negative and cannot exceed the quote subtotal');
+    }
+    const taxable = roundMoney(subtotal - discount);
+    const taxAmount = taxRate ? roundMoney((taxable * Number(taxRate)) / 100) : 0;
+    const total = roundMoney(taxable + taxAmount);
     return { subtotal, taxAmount, total };
 }
 
-async function generateQuoteNumber(tenantId: string): Promise<string> {
-    const count = await prisma.quote.count({ where: { tenantId } });
-    const num = (count + 1).toString().padStart(5, '0');
-    return `QT-${num}`;
+const calculateTotals = calculateQuoteTotals;
+
+export async function generateQuoteNumber(tenantId: string): Promise<string> {
+    const existing = await prisma.quote.findMany({
+        where: { tenantId, quoteNumber: { startsWith: 'QT-' } },
+        select: { quoteNumber: true },
+    });
+    return nextDocumentNumber('QT-', existing.map((row) => row.quoteNumber), 5);
 }
 
 export class QuotesRepository {
@@ -82,7 +108,7 @@ export class QuotesRepository {
                         description: item.description,
                         quantity: item.quantity,
                         unitPrice: item.unitPrice,
-                        total: item.total ?? (item.quantity * item.unitPrice),
+                        total: calculateLineTotal(item),
                         sortOrder: item.sortOrder ?? index,
                     })),
                 },
@@ -186,7 +212,7 @@ export class QuotesRepository {
                             description: item.description,
                             quantity: item.quantity,
                             unitPrice: item.unitPrice,
-                            total: item.total ?? (item.quantity * item.unitPrice),
+                            total: calculateLineTotal(item),
                             sortOrder: item.sortOrder ?? index,
                         })),
                     },

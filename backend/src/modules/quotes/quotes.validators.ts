@@ -6,7 +6,8 @@ const quoteItemSchema = z.object({
     description: z.string().min(1, 'Description is required'),
     quantity: z.number().positive('Quantity must be positive'),
     unitPrice: z.number().min(0, 'Unit price must be non-negative'),
-    total: z.number().min(0, 'Total must be non-negative'),
+    // Ignored: the server recomputes the line total from quantity x unit price.
+    total: z.number().optional(),
     sortOrder: z.number().int().optional(),
 });
 

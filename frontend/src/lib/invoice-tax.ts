@@ -41,3 +41,23 @@ export function getRecordedInvoiceTaxRate(invoice: { taxRate?: unknown; taxAmoun
   const rate = Number(invoice.taxRate);
   return Number.isFinite(rate) && rate >= 0 && rate <= 100 ? rate : null;
 }
+
+const HST_RATES = new Set([13, 15]);
+
+/**
+ * Form tax fields for an invoice's recorded single tax rate: the HST rates
+ * (13% Ontario, 15% Atlantic) show as HST, anything else as GST, so editing
+ * an invoice shows the tax it actually charges.
+ */
+export function recordedInvoiceTaxFields(rate: number | null) {
+  const value = Number(rate) || 0;
+  const isHst = HST_RATES.has(value);
+  return {
+    gstEnabled: !isHst && value > 0,
+    gstRate: isHst ? 0 : value,
+    pstEnabled: false,
+    pstRate: 0,
+    hstEnabled: isHst,
+    hstRate: isHst ? value : 0,
+  };
+}

@@ -44,7 +44,9 @@ export const CanonicalInvoiceItemSchema = z.object({
 });
 
 export const CreateInvoiceSchema = z.object({
-  invoiceNumber: z.string().min(1).max(50),
+  // Optional: the server assigns the next number from the tenant's prefix
+  // when it is left out, so every invoice comes from one generator.
+  invoiceNumber: z.string().trim().min(1).max(50).optional(),
   invoiceDate: dateTimeString.optional(),
   issueDate: dateTimeString.optional(),
   paymentTerms: z.string().max(50).optional().nullable(),

@@ -15,12 +15,16 @@ export class LeadSourceWebhooksController {
         throw new BadRequestError('Invalid lead source ID', ErrorCodes.INVALID_INPUT);
       }
 
-      const querySecret = typeof req.query.secret === 'string' ? req.query.secret : undefined;
+      if (req.query.secret !== undefined) {
+        throw new BadRequestError(
+          'Send the webhook secret in the X-Webhook-Secret header, not in the URL',
+          ErrorCodes.INVALID_INPUT
+        );
+      }
       const result = await leadSourceSyncService.ingestWebhook(
         sourceId,
         req.body,
-        req.headers as Record<string, string | string[] | undefined>,
-        querySecret
+        req.headers as Record<string, string | string[] | undefined>
       );
 
       res.status(202).json({

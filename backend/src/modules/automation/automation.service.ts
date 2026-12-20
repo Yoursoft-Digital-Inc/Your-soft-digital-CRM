@@ -1,3 +1,5 @@
+import { getTenantWorkflowSettings } from '../tenants/tenant-preferences';
+import { businessDayAt, getTenantTimezone, leadFollowUpStart } from '../../common/utils/tenant-time';
 import {
     eventBus,
     CRMEventName,
@@ -48,9 +50,10 @@ import { calendarService } from '../calendar/calendar.service';
 import { activityLogger } from '../../common/services/activity-logger.service';
 import { clientLifecycleService } from '../../common/services/client-lifecycle.service';
 import { prisma } from '../../config/database';
+import { getTenantInvoiceDefaults } from '../invoices/invoice-defaults';
 import { quotesService } from '../quotes/quotes.service';
 import { projectsService } from '../projects/projects.service';
-import { invoicesService } from '../invoices/invoices.service';
+import { claimCompletionAutomation, closePaymentFollowUps, ensurePaymentFollowUp } from '../projects/completion-automation';
 import { leadsService } from '../leads/leads.service';
 import { analyticsService } from '../analytics/analytics.service';
 import { analyticsRepository } from '../analytics/analytics.repository';
@@ -70,6 +73,13 @@ import { quoteSignatureReminderService } from '../quotes/quote-signature-reminde
 import { stage5ConversionWorkflowService } from '../proposals/stage5-conversion-workflow.service';
 import { stage6ProjectWorkflowService } from '../projects/stage6-project-workflow.service';
 import { seedProjectStages } from '../projects/seed-project-stages';
+import { liveInvoiceSyncService } from '../projects/live-invoice-sync.service';
+import { autoInvoiceService } from '../projects/auto-invoice.service';
+
+/** A quote is won when it is accepted (manually) or signed (e-signature). */
+export function isDealWonQuoteStatus(status: string | null | undefined): boolean {
+    return status === 'ACCEPTED' || status === 'SIGNED';
+}
 
 // ── Extensible Hook Types ────────────────────────────────────────────────
 
@@ -106,6 +116,17 @@ export interface AutomationHook<E extends CRMEventName = CRMEventName> {
  * 3. Multiple hooks per event are supported and run independently
  * 4. No complex rule engine — structural readiness only
  */
+
+/** "$11.30" for CAD, "US$11.30" for USD, never "$11.3". */
+export function formatMoney(amount: number, currency: string = 'CAD'): string {
+    const value = Number.isFinite(amount) ? amount : 0;
+    try {
+        return new Intl.NumberFormat('en-CA', { style: 'currency', currency: currency || 'CAD' }).format(value);
+    } catch {
+        return `$${value.toFixed(2)}`;
+    }
+}
+
 export class AutomationService {
     private hooks: AutomationHook[] = [];
 
@@ -220,6 +241,7 @@ export class AutomationService {
                     priority: isStormDamage ? 'HIGH' : 'MEDIUM',
                     dueDate,
                     assignedToId: event.ownerId || null,
+                    leadId: event.leadId,
                 });
                 logger.info('[Automation] lead.created → follow-up task created', {
                     ...ctx, priority: isStormDamage ? 'HIGH' : 'MEDIUM',
@@ -233,16 +255,10 @@ export class AutomationService {
             // 2️⃣  AUTOMATION — Create calendar follow-up event
             // ─────────────────────────────────────────────────────────────
             try {
-                const startTime = new Date();
-                // If after 4 PM, schedule for tomorrow 9 AM
-                if (startTime.getHours() >= 16) {
-                    startTime.setDate(startTime.getDate() + 1);
-                    startTime.setHours(9, 0, 0, 0);
-                } else {
-                    // Schedule 2 hours from now
-                    startTime.setHours(startTime.getHours() + 2);
-                    startTime.setMinutes(0, 0, 0);
-                }
+                // Keep it inside business hours in the workspace's timezone:
+                // after 4 PM → tomorrow 9 AM, before 8 AM → today 9 AM,
+                // otherwise 2 hours from now on the hour.
+                const startTime = leadFollowUpStart(new Date(), await getTenantTimezone(event.tenantId));
                 const endTime = new Date(startTime);
                 endTime.setMinutes(endTime.getMinutes() + 30);
 
@@ -262,6 +278,7 @@ export class AutomationService {
                     reminderMinutes: 15,
                     category: 'lead-follow-up',
                     color: '#22D3EE',
+                    leadId: event.leadId,
                 });
                 logger.info('[Automation] lead.created → calendar follow-up created', ctx);
             } catch (err) {
@@ -385,11 +402,16 @@ export class AutomationService {
                 try {
                     const firstName = event.leadName.split(' ')[0] || 'there';
                     const message = `Hi ${firstName}! Thanks for reaching out to ${tenantName}. A team member will call you soon.`;
-                    await smsService.sendSms({
+                    const smsResult = await smsService.sendSmsDetailed({
                         to: event.phone,
                         message,
                         tenantId: event.tenantId,
                     });
+                    // Only log the SMS as sent when it was actually delivered
+                    // to the provider (no SMS service = nothing was sent).
+                    if (!smsResult.sent) {
+                        throw new Error(smsResult.error || 'SMS was not sent');
+                    }
 
                     await communicationLogService.createSafe({
                         tenantId: event.tenantId,
@@ -491,136 +513,9 @@ export class AutomationService {
                 clientId: event.clientId,
             });
 
-            // ── Auto-create project from lead data ──────────────────────────
-            // Always create a project when a lead converts, regardless of
-            // whether a quote exists. If `client.created` already bootstrapped
-            // a project from an accepted quote, this will skip (idempotent).
-            try {
-                // Check if a project already exists for this client+lead
-                const existingProject = await prisma.project.findFirst({
-                    where: {
-                        tenantId: event.tenantId,
-                        clientId: event.clientId,
-                        leadId: event.leadId,
-                    },
-                    select: { id: true },
-                });
-
-                if (existingProject) {
-                    logger.debug('[Automation] lead.converted → project already exists, skipping', {
-                        leadId: event.leadId,
-                        clientId: event.clientId,
-                        projectId: existingProject.id,
-                    });
-                } else {
-                    // Fetch lead data for project creation
-                    const lead = await prisma.lead.findUnique({
-                        where: { id: event.leadId },
-                        select: {
-                            firstName: true,
-                            lastName: true,
-                            serviceType: true,
-                            propertyAddress: true,
-                            city: true,
-                            state: true,
-                            zipCode: true,
-                            potentialValue: true,
-                            assignedToId: true,
-                            isInsuranceClaim: true,
-                            insuranceCompanyName: true,
-                            claimNumber: true,
-                            notes: true,
-                        },
-                    });
-
-                    if (lead) {
-                        const projectCount = await prisma.project.count({ where: { tenantId: event.tenantId } });
-                        const projectNumber = `PRJ-${new Date().getFullYear()}-${String(projectCount + 1).padStart(4, '0')}`;
-                        const clientName = event.leadName;
-
-                        const project = await prisma.project.create({
-                            data: {
-                                tenantId: event.tenantId,
-                                name: `${lead.serviceType || 'Roofing'} — ${clientName}`,
-                                description: [
-                                    `Project auto-created from lead conversion.`,
-                                    `Client: ${clientName}`,
-                                    lead.propertyAddress ? `Property: ${lead.propertyAddress}` : '',
-                                    lead.serviceType ? `Service: ${lead.serviceType}` : '',
-                                    lead.potentialValue ? `Estimated value: $${Number(lead.potentialValue).toLocaleString()}` : '',
-                                ].filter(Boolean).join('\n'),
-                                clientId: event.clientId,
-                                leadId: event.leadId,
-                                status: 'PLANNING',
-                                priority: 'NORMAL',
-                                projectNumber,
-                                contractValue: lead.potentialValue ? Number(lead.potentialValue) : undefined,
-                                salesRepId: lead.assignedToId,
-                                jobSiteAddress: lead.propertyAddress || undefined,
-                                jobSiteCity: lead.city || undefined,
-                                jobSiteState: lead.state || undefined,
-                                jobSiteZip: lead.zipCode || undefined,
-                                isInsuranceJob: lead.isInsuranceClaim === 'Yes',
-                                insuranceCompany: lead.insuranceCompanyName || undefined,
-                                claimNumber: lead.claimNumber || undefined,
-                            },
-                        });
-
-                        logger.info('[Automation] lead.converted → project auto-created', {
-                            leadId: event.leadId,
-                            clientId: event.clientId,
-                            projectId: project.id,
-                            projectNumber,
-                        });
-
-                        // Emit project.created to trigger downstream automation
-                        // (milestone tasks, project folder, notifications, etc.)
-                        eventBus.emit('project.created', {
-                            tenantId: event.tenantId,
-                            projectId: project.id,
-                            projectName: project.name,
-                            clientId: event.clientId,
-                            assignedToUserId: event.ownerUserId,
-                        });
-
-                        // Notify the assigned rep
-                        if (event.ownerUserId) {
-                            await notificationsService.create({
-                                title: '📁 Project Auto-Created',
-                                message: `A new project "${project.name}" has been created for client "${clientName}".`,
-                                type: 'INFO',
-                                userId: event.ownerUserId,
-                                tenantId: event.tenantId,
-                                actionUrl: `/projects/${project.id}`,
-                                actionLabel: 'View Project',
-                            });
-                        }
-
-                        // Audit trail
-                        activityLogger.log({
-                            tenantId: event.tenantId,
-                            entityType: 'Project',
-                            entityId: project.id,
-                            action: 'CREATE',
-                            module: 'automation',
-                            description: `Project "${project.name}" auto-created from lead conversion of "${clientName}"`,
-                            metadata: {
-                                leadId: event.leadId,
-                                clientId: event.clientId,
-                                projectNumber,
-                                trigger: 'lead.converted',
-                            },
-                        });
-                    }
-                }
-            } catch (err) {
-                logger.error('[Automation] lead.converted → project auto-creation failed', {
-                    leadId: event.leadId,
-                    clientId: event.clientId,
-                    tenantId: event.tenantId,
-                    err,
-                });
-            }
+            // The job for a converted lead is created by the project pipeline
+            // (leadsService.convertToClient → projectsService.ensureProjectForConvertedLead).
+            // Creating another one here produced two jobs per conversion.
         });
 
         // ── Lead Status Changed (QUALIFIED / WON / LOST) ──
@@ -629,6 +524,18 @@ export class AutomationService {
             const label = event.companyName
                 ? `${event.leadName} (${event.companyName})`
                 : event.leadName;
+
+            // ── LOST → archive the lead's jobs that were never won (QA-1 #7) ──
+            if (event.newStatus === 'LOST') {
+                try {
+                    const archived = await projectsService.archiveJobsForLostLead(event.tenantId, event.leadId);
+                    if (archived > 0) {
+                        logger.info('[Automation] lead.statusChanged (LOST) → open jobs archived', { ...ctx, archived });
+                    }
+                } catch (err) {
+                    logger.error('[Automation] lead.statusChanged (LOST) → archiving jobs failed', { ...ctx, err });
+                }
+            }
 
             // ── QUALIFIED → Calendar meeting + proposal task + notification ──
             if (event.newStatus === 'QUALIFIED') {
@@ -652,8 +559,8 @@ export class AutomationService {
 
                 // 2️⃣  Auto-create Qualification Meeting calendar event (next biz day, 45 min @ 2 PM)
                 try {
-                    const meetingDate = this.getNextBusinessDay();
-                    meetingDate.setHours(14, 0, 0, 0); // 2:00 PM
+                    // Next business day, 2:00 PM in the workspace's timezone
+                    const meetingDate = businessDayAt(new Date(), await getTenantTimezone(event.tenantId), 1, 14, 0);
                     const endTime = new Date(meetingDate);
                     endTime.setMinutes(endTime.getMinutes() + 45);
 
@@ -676,6 +583,7 @@ export class AutomationService {
                         priority: 'HIGH',
                         category: 'lead-qualification',
                         color: '#A855F7', // purple for qualification stage
+                        leadId: event.leadId,
                     });
                     logger.info('[Automation] lead.statusChanged (QUALIFIED) → qualification meeting created', ctx);
                 } catch (err) {
@@ -703,6 +611,7 @@ export class AutomationService {
                         priority: 'HIGH',
                         dueDate,
                         assignedToId: event.ownerId || null,
+                        leadId: event.leadId,
                     });
                     logger.info('[Automation] lead.statusChanged (QUALIFIED) → proposal task created', ctx);
                 } catch (err) {
@@ -779,6 +688,15 @@ export class AutomationService {
             // Auto-bootstrap project + milestones from latest accepted quote context
             // when a client was auto-created from a lead conversion.
             try {
+                // Onboarding toggle "Create a job when a client is created".
+                const workflow = await getTenantWorkflowSettings(event.tenantId);
+                if (!workflow.autoCreateProjectFromClient) {
+                    logger.debug('[Automation] client.created → autoCreateProjectFromClient is off; project bootstrap skipped', {
+                        tenantId: event.tenantId,
+                        clientId: event.clientId,
+                    });
+                    return;
+                }
                 const quoteContext = await this.findLatestAcceptedQuoteForClient(event.tenantId, event.clientId);
                 if (!quoteContext) {
                     logger.debug('[Automation] client.created → no accepted quote context found; project bootstrap skipped', {
@@ -807,6 +725,7 @@ export class AutomationService {
                     items: quoteContext.items,
                     ownerEmployeeId,
                     trigger: 'client.created',
+                    leadId: quoteContext.leadId,
                 });
 
                 if (ensured.projectId) {
@@ -880,7 +799,18 @@ export class AutomationService {
                 },
             ];
 
-            for (const phase of phaseDefinitions) {
+            // Jobs created through the projects service already get their
+            // production tasks (standard or template); don't add a second set.
+            let hasTasks = false;
+            try {
+                const [projectTasks, crmTasks] = await Promise.all([
+                    prisma.projectTask.count({ where: { tenantId: event.tenantId, projectId: event.projectId } }),
+                    prisma.task.count({ where: { tenantId: event.tenantId, projectId: event.projectId } }),
+                ]);
+                hasTasks = projectTasks + crmTasks > 0;
+            } catch (_) { /* fall through and create phase tasks */ }
+
+            for (const phase of hasTasks ? [] : phaseDefinitions) {
                 try {
                     const dueDate = new Date();
                     dueDate.setDate(dueDate.getDate() + phase.offsetDays);
@@ -1020,8 +950,8 @@ export class AutomationService {
                         dueDate: new Date().toISOString(),
                     });
 
-                    // Schedule reminder
-                    const reminderDate = this.getNextBusinessDay();
+                    // Next business day, 9 AM in the workspace's timezone
+                    const reminderDate = businessDayAt(new Date(), await getTenantTimezone(event.tenantId), 1, 9, 0);
                     const endDate = new Date(reminderDate);
                     endDate.setMinutes(endDate.getMinutes() + 15);
                     await calendarService.create(event.tenantId, {
@@ -1032,7 +962,8 @@ export class AutomationService {
                         endTime: endDate.toISOString(),
                         priority: 'HIGH',
                         category: 'PAYMENT',
-                    }, event.ownerUserId ? undefined : undefined);
+                        ...(event.clientId && { clientId: event.clientId }),
+                    });
 
                     logger.info('[Automation] invoice.statusChanged (OVERDUE) → task + reminder created', ctx);
                 } catch (err) {
@@ -1048,6 +979,7 @@ export class AutomationService {
 
             // Step 1: Fetch full invoice context
             let invoiceTotal = 0;
+            let invoiceCurrency = 'CAD';
             let clientName = '';
             let clientId = event.clientId || '';
             let projectId: string | undefined;
@@ -1056,13 +988,19 @@ export class AutomationService {
                 const invoice = await prisma.invoice.findUnique({
                     where: { id: event.invoiceId },
                     select: {
-                        total: true, amountPaid: true, currency: true,
+                        total: true, amountPaid: true, currency: true, projectId: true,
                         client: { select: { clientName: true, id: true } },
                         notes: true,
                     },
                 });
+                if (invoice?.projectId) {
+                    // The job's payment follow-up closes once nothing is owed.
+                    await closePaymentFollowUps(event.tenantId, invoice.projectId)
+                        .catch((err) => logger.error('[Automation] Closing payment follow-ups failed', { ...ctx, err }));
+                }
                 if (invoice) {
                     invoiceTotal = Number(invoice.total);
+                    invoiceCurrency = invoice.currency || invoiceCurrency;
                     clientName = invoice.client?.clientName || '';
                     clientId = invoice.client?.id || clientId;
                     // Try to extract projectId from notes (set by billing engine)
@@ -1129,7 +1067,7 @@ export class AutomationService {
 
                 await tasksService.create(event.tenantId, {
                     title: `🙏 Send thank-you — ${clientName || `Invoice #${event.invoiceNumber}`}`,
-                    description: `Payment of $${invoiceTotal.toLocaleString()} received for invoice #${event.invoiceNumber}.\n\nFollow-up actions:\n• Send payment confirmation/receipt\n• Thank client for prompt payment\n• Ask about upcoming project needs\n• Update client relationship notes`,
+                    description: `Payment of ${formatMoney(invoiceTotal, invoiceCurrency)} received for invoice #${event.invoiceNumber}.\n\nFollow-up actions:\n• Send payment confirmation/receipt\n• Thank client for prompt payment\n• Ask about upcoming project needs\n• Update client relationship notes`,
                     priority: 'LOW',
                     clientId: clientId || undefined,
                     dueDate: followUpDate.toISOString(),
@@ -1139,45 +1077,10 @@ export class AutomationService {
                 logger.error('[Automation] Step 5 ✗ Thank-you task failed', { ...ctx, err });
             }
 
-            // Step 6: Notifications — owner + admin team
-            try {
-                if (event.ownerUserId) {
-                    await notificationsService.create({
-                        title: '💰 Payment Received!',
-                        message: `Invoice #${event.invoiceNumber} for ${clientName || 'client'} ($${invoiceTotal.toLocaleString()}) has been paid!\n\nAuto-actions completed:\n• Revenue logged in analytics\n• Client timeline updated\n• Thank-you follow-up task created`,
-                        type: 'SUCCESS',
-                        userId: event.ownerUserId,
-                        tenantId: event.tenantId,
-                        actionUrl: `/invoices/${event.invoiceId}`,
-                        actionLabel: 'View Invoice',
-                    });
-                }
-
-                // Admin team notification
-                const admins = await prisma.employee.findMany({
-                    where: {
-                        tenantId: event.tenantId, isActive: true,
-                        role: { name: { in: ['Admin', 'Owner'] }, isSystemRole: true },
-                    },
-                    select: { userId: true },
-                });
-
-                for (const admin of admins) {
-                    if (admin.userId === event.ownerUserId) continue;
-                    await notificationsService.create({
-                        title: '💵 New Payment Received',
-                        message: `$${invoiceTotal.toLocaleString()} received from ${clientName || 'client'} (Invoice #${event.invoiceNumber}).`,
-                        type: 'INFO',
-                        userId: admin.userId,
-                        tenantId: event.tenantId,
-                        actionUrl: `/invoices/${event.invoiceId}`,
-                        actionLabel: 'View Invoice',
-                    });
-                }
-                logger.info('[Automation] Step 6 ✓ Notifications sent', ctx);
-            } catch (err) {
-                logger.error('[Automation] Step 6 ✗ Notifications failed', { ...ctx, err });
-            }
+            // Step 6: Notifications are sent once, by the payment.received
+            // handler (every PAID invoice comes from a recorded payment).
+            // Sending them here as well gave each admin two notifications
+            // for one full payment (QA-1 #12).
 
             // ── Step 8: BI — Revenue Dashboard Snapshot ──
             let revenueSnapshot: any = null;
@@ -1386,7 +1289,14 @@ export class AutomationService {
         // Each step is error-isolated.
         // ══════════════════════════════════════════════════════════════════
         eventBus.on('payment.received', async (event: PaymentReceivedEvent) => {
-            const paymentAmount = event.amount ? `$${event.amount}` : 'amount pending';
+            let paymentAmount = event.amount ? formatMoney(Number(event.amount), 'CAD') : 'amount pending';
+            try {
+                const paidInvoice = await prisma.invoice.findFirst({
+                    where: { id: event.invoiceId, tenantId: event.tenantId },
+                    select: { currency: true },
+                });
+                if (event.amount && paidInvoice?.currency) paymentAmount = formatMoney(Number(event.amount), paidInvoice.currency);
+            } catch (_) { /* keep the CAD format */ }
             const ctx = { invoiceId: event.invoiceId, invoiceNumber: event.invoiceNumber, tenantId: event.tenantId, amount: paymentAmount };
             logger.info('[Automation] payment.received received (webhook-driven)', ctx);
 
@@ -1420,11 +1330,8 @@ export class AutomationService {
 
             // Step 3: Calendar — payment confirmation event
             try {
-                const confirmDate = new Date();
-                confirmDate.setDate(confirmDate.getDate() + 1);
-                while (confirmDate.getDay() === 0 || confirmDate.getDay() === 6) {
-                    confirmDate.setDate(confirmDate.getDate() + 1);
-                }
+                // Next business day, 9:00 AM in the workspace's timezone
+                const confirmDate = businessDayAt(new Date(), await getTenantTimezone(event.tenantId), 1, 9, 0);
                 const endDate = new Date(confirmDate);
                 endDate.setMinutes(endDate.getMinutes() + 15);
 
@@ -1437,7 +1344,7 @@ export class AutomationService {
                     priority: 'LOW',
                     category: 'PAYMENT',
                     notes: `Client: ${clientName} | Invoice: ${event.invoiceNumber}`,
-                }, event.paidByUserId);
+                }, await this.employeeIdForUser(event.tenantId, event.paidByUserId));
                 logger.info('[Automation] Step 3 ✓ Payment confirmation event created', ctx);
             } catch (err) {
                 logger.error('[Automation] Step 3 ✗ Calendar event failed', { ...ctx, err });
@@ -1468,7 +1375,7 @@ export class AutomationService {
                 for (const admin of admins) {
                     if (admin.userId === event.paidByUserId) continue;
                     await notificationsService.create({
-                        title: '💵 Webhook Payment Received',
+                        title: '💵 Payment Received',
                         message: `${paymentAmount} received from ${clientName || 'client'} for invoice #${event.invoiceNumber}.`,
                         type: 'INFO',
                         userId: admin.userId,
@@ -1823,29 +1730,36 @@ export class AutomationService {
             // ── Step 2: Finance — Generate completion invoice ──
             let invoiceId: string | undefined;
             let invoiceNumber: string | undefined;
+            let finalInvoiceCreated = false;
+            let finalInvoiceAmount = '';
             if (projectBudget > 0 && clientId) {
                 try {
-                    const dueDate = new Date();
-                    dueDate.setDate(dueDate.getDate() + 30); // Net 30
-
-                    const invNum = `INV-${Date.now().toString(36).toUpperCase()}`;
-                    const invoice = await invoicesService.create(event.tenantId, {
-                        invoiceNumber: invNum,
-                        clientId: clientId,
-                        dueDate: dueDate.toISOString(),
-                        currency: 'CAD',
-                        notes: `Milestone completion invoice for project "${event.projectName}". ${completedTaskCount} tasks completed.`,
-                        items: [{
-                            description: `Project completion: ${event.projectName}`,
-                            quantity: 1,
-                            unitPrice: projectBudget,
-                            amount: projectBudget,
-                            sortOrder: 0,
-                        }],
+                    const before = await prisma.invoice.findFirst({
+                        where: { tenantId: event.tenantId, projectId: event.projectId },
+                        orderBy: { createdAt: 'desc' },
+                        select: { id: true },
                     });
-                    invoiceId = invoice.id;
-                    invoiceNumber = (invoice as any).invoiceNumber || invNum;
-                    logger.info('[Automation] Step 2 ✓ Completion invoice created', { ...ctx, invoiceId, invoiceNumber, amount: projectBudget });
+                    // Only the unbilled balance is invoiced (idempotent per job):
+                    // a full-budget invoice here billed the job a second time.
+                    await autoInvoiceService.createFinalInvoice({
+                        tenantId: event.tenantId,
+                        projectId: event.projectId,
+                        projectName: event.projectName,
+                        clientId,
+                        contractValue: projectBudget,
+                    });
+                    const latest = await prisma.invoice.findFirst({
+                        where: { tenantId: event.tenantId, projectId: event.projectId },
+                        orderBy: { createdAt: 'desc' },
+                        select: { id: true, invoiceNumber: true, total: true, currency: true },
+                    });
+                    invoiceId = latest?.id;
+                    invoiceNumber = latest?.invoiceNumber;
+                    finalInvoiceCreated = Boolean(latest && latest.id !== before?.id);
+                    // The amount on the final invoice (the balance after the
+                    // deposit), not the job's contract value.
+                    if (latest && finalInvoiceCreated) finalInvoiceAmount = formatMoney(Number(latest.total) || 0, latest.currency || undefined);
+                    logger.info('[Automation] Step 2 ✓ Completion billing ensured', { ...ctx, invoiceId, invoiceNumber });
                 } catch (err) {
                     logger.error('[Automation] Step 2 ✗ Invoice creation failed', { ...ctx, err });
                 }
@@ -1853,31 +1767,27 @@ export class AutomationService {
                 logger.info('[Automation] Step 2 ⊘ Skipped — no budget or client', ctx);
             }
 
-            // ── Step 3: Calendar — Payment follow-up reminder ──
-            if (invoiceId && clientId) {
+            // ── Step 3: Payment follow-up (open until the job is paid) ──
+            if (clientId) {
                 try {
-                    const reminderDate = new Date();
-                    reminderDate.setDate(reminderDate.getDate() + 14); // 2 weeks out
-                    while (reminderDate.getDay() === 0 || reminderDate.getDay() === 6) {
-                        reminderDate.setDate(reminderDate.getDate() + 1);
-                    }
-                    const endDate = new Date(reminderDate);
-                    endDate.setMinutes(endDate.getMinutes() + 30);
-
-                    await calendarService.create(event.tenantId, {
-                        title: `💳 Payment follow-up: ${event.projectName}`,
-                        description: `Follow up on invoice ${invoiceNumber || ''} for completed project "${event.projectName}".\nAmount: $${projectBudget.toLocaleString()} (Net 30).\n\nChecklist:\n1. Confirm invoice received\n2. Address any questions\n3. Confirm payment timeline`,
-                        eventType: 'REMINDER',
-                        startTime: reminderDate.toISOString(),
-                        endTime: endDate.toISOString(),
-                        priority: 'HIGH',
-                        category: 'PAYMENT',
-                        notes: `Invoice: ${invoiceNumber}, Client: ${clientName}`,
-                    }, projectCreatorId);
-                    logger.info('[Automation] Step 3 ✓ Payment reminder scheduled', { ...ctx, date: reminderDate.toISOString() });
+                    await ensurePaymentFollowUp({
+                        tenantId: event.tenantId,
+                        projectId: event.projectId,
+                        projectName: event.projectName,
+                        clientId,
+                        assignedToId: projectCreatorId,
+                    });
+                    logger.info('[Automation] Step 3 ✓ Payment follow-up ensured', ctx);
                 } catch (err) {
-                    logger.error('[Automation] Step 3 ✗ Calendar reminder failed', { ...ctx, err });
+                    logger.error('[Automation] Step 3 ✗ Payment follow-up failed', { ...ctx, err });
                 }
+            }
+
+            // The rest runs once per job, whichever path (stage or status)
+            // completed it first; re-entering Completed adds nothing.
+            if (!(await claimCompletionAutomation(event.tenantId, event.projectId).catch(() => false))) {
+                logger.info('[Automation] Completion automation already ran for this job', ctx);
+                return;
             }
 
             // ── Step 4: Tasks — Post-project review task ──
@@ -1915,8 +1825,8 @@ export class AutomationService {
 
                 for (const admin of adminEmployees) {
                     await notificationsService.create({
-                        title: '🎉 Project Completed — Invoice Generated',
-                        message: `Project "${event.projectName}"${clientName ? ` for ${clientName}` : ''} is complete!\n\n• ${completedTaskCount} tasks finished\n${projectBudget > 0 ? `• Invoice ${invoiceNumber || ''} created ($${projectBudget.toLocaleString()})\n• Payment reminder scheduled (14 days)` : '• No billing (project has no budget)'}\n• Post-project review task created`,
+                        title: finalInvoiceCreated ? '🎉 Project Completed — Final Invoice Drafted' : '🎉 Project Completed',
+                        message: `Project "${event.projectName}"${clientName ? ` for ${clientName}` : ''} is complete!\n\n• ${completedTaskCount} tasks finished\n${finalInvoiceCreated ? `• Final invoice ${invoiceNumber || ''}${finalInvoiceAmount ? ` for ${finalInvoiceAmount}` : ''} drafted (not sent yet)\n` : projectBudget > 0 ? '• No new invoice needed: the job is already billed\n' : '• No billing (project has no budget)\n'}• Post-project review task created`,
                         type: 'SUCCESS',
                         userId: admin.userId,
                         tenantId: event.tenantId,
@@ -1934,7 +1844,7 @@ export class AutomationService {
                     if (creator?.userId && !adminEmployees.some(a => a.userId === creator.userId)) {
                         await notificationsService.create({
                             title: '✅ Your Project is Complete',
-                            message: `Project "${event.projectName}" has been marked as completed.\n${projectBudget > 0 ? `Invoice ${invoiceNumber} has been auto-generated for $${projectBudget.toLocaleString()}.` : ''}`,
+                            message: `Project "${event.projectName}" has been marked as completed.${finalInvoiceCreated ? `\nFinal invoice ${invoiceNumber}${finalInvoiceAmount ? ` for ${finalInvoiceAmount}` : ''} was drafted (not sent yet).` : ''}`,
                             type: 'SUCCESS',
                             userId: creator.userId,
                             tenantId: event.tenantId,
@@ -1957,7 +1867,7 @@ export class AutomationService {
                     entityId: event.projectId,
                     action: 'CREATE',
                     module: 'automation',
-                    description: `BILLING ENGINE: Project "${event.projectName}" completed → invoice${invoiceNumber ? ` ${invoiceNumber}` : ''} ($${projectBudget.toLocaleString()}), payment reminder, and post-project review task`,
+                    description: `BILLING ENGINE: Project "${event.projectName}" completed → ${finalInvoiceCreated ? `final invoice ${invoiceNumber} (${finalInvoiceAmount})` : 'no new invoice'}, payment follow-up, and post-project review task`,
                     metadata: {
                         trigger: 'project.statusChanged',
                         projectId: event.projectId,
@@ -2034,16 +1944,45 @@ export class AutomationService {
             const ctx = { eventId: event.eventId, tenantId: event.tenantId, title: event.title };
             logger.info('[Automation] calendar.completed received', ctx);
 
+            // Only a customer meeting (linked to a lead or client) leads to a
+            // quote; crew huddles, calls, reminders etc. do not.
+            const eventType = String(event.eventType || '').toUpperCase();
+            if ((eventType && eventType !== 'MEETING') || (!event.leadId && !event.clientId)) {
+                logger.debug('[Automation] calendar.completed → not a customer meeting, no quote draft', ctx);
+                return;
+            }
+
             // 1️⃣  Auto-create a draft quote
             try {
+                // One draft per meeting, and none when the customer already has
+                // an open quote.
+                const existingQuote = await prisma.quote.findFirst({
+                    where: {
+                        tenantId: event.tenantId,
+                        OR: [
+                            { sourceEventId: event.eventId },
+                            {
+                                ...(event.leadId ? { leadId: event.leadId } : { clientId: event.clientId }),
+                                status: { in: ['DRAFT', 'SENT', 'VIEWED'] as Array<'DRAFT' | 'SENT' | 'VIEWED'> },
+                            },
+                        ],
+                    },
+                    select: { id: true },
+                });
+                if (existingQuote) {
+                    logger.info('[Automation] calendar.completed → quote already exists, skipping draft', { ...ctx, quoteId: existingQuote.id });
+                    return;
+                }
+
                 const validUntil = new Date();
                 validUntil.setDate(validUntil.getDate() + 30); // 30-day validity
+                const { currency } = await getTenantInvoiceDefaults(event.tenantId);
 
                 const quote = await quotesService.create(event.tenantId, {
                     clientId: event.clientId || null,
                     leadId: event.leadId || null,
                     validUntil: validUntil.toISOString(),
-                    currency: 'CAD',
+                    currency,
                     notes: `Auto-generated after completing meeting: "${event.title}"`,
                     sourceEventId: event.eventId,
                     items: [
@@ -2245,14 +2184,22 @@ export class AutomationService {
                 }
             }
 
-            // Only fire the master automation for ACCEPTED quotes
-            if (event.newStatus !== 'ACCEPTED') return;
+            // ── Quote REJECTED → follow-up task + notify the quote owner ──
+            if (event.newStatus === 'REJECTED' && event.oldStatus !== 'REJECTED') {
+                await this.handleQuoteRejected(event);
+                return;
+            }
+
+            // Fire the master automation once, when the quote is first won:
+            // ACCEPTED (manual approval) or SIGNED (customer e-signature).
+            if (!isDealWonQuoteStatus(event.newStatus) || isDealWonQuoteStatus(event.oldStatus)) return;
 
             logger.info('[Automation] ▸ MASTER TRIGGER: Quote Approved — starting 7-module cascade', ctx);
 
             let clientId = event.clientId;
             let clientName = '';
             let projectId: string | undefined;
+            let projectName = '';
             let invoiceNumber: string | undefined;
 
             // ── Step 1: CRM — ACCEPTED quote sync (lead WON + client ensured) ──
@@ -2284,64 +2231,78 @@ export class AutomationService {
                 } catch (_) { /* non-critical */ }
             }
 
-            // ── Step 2: Projects — Create project from quote ──
+            // ── Step 1b: link the won quote to the client it now belongs to ──
+            if (clientId) {
+                try {
+                    await prisma.quote.updateMany({
+                        where: { id: event.quoteId, tenantId: event.tenantId, clientId: null },
+                        data: { clientId },
+                    });
+                } catch (err) {
+                    logger.error('[Automation] Step 1b ✗ Quote → client link failed', { ...ctx, clientId, err });
+                }
+            }
+
+            // ── Step 2: Projects — the one job for this deal ──
+            // The project pipeline already keeps one job per quote/lead/client
+            // (created when the estimate was made); reuse it rather than
+            // creating a second one.
             try {
-                const ensured = await this.ensureProjectFromQuoteData({
-                    tenantId: event.tenantId,
-                    quoteId: event.quoteId,
-                    quoteNumber: event.quoteNumber,
-                    clientId,
-                    clientName,
-                    total: event.total,
-                    items: event.items,
-                    ownerEmployeeId: event.createdById,
-                    trigger: 'quote.statusChanged(ACCEPTED)',
-                });
-                projectId = ensured.projectId;
-                logger.info('[Automation] Step 2 ✓ Project + milestones ensured', {
-                    ...ctx,
-                    projectId,
-                    projectCreated: ensured.created,
-                    milestoneTasksCreated: ensured.milestoneTasksCreated,
-                });
+                if (clientId) {
+                    const project = await projectsService.ensureProjectForAcceptedQuote(event.tenantId, {
+                        quoteId: event.quoteId,
+                        clientId,
+                        leadId: event.leadId,
+                        total: event.total,
+                    }, event.createdById);
+                    projectId = (project as any)?.id;
+                    projectName = (project as any)?.name || '';
+                    if (projectId) {
+                        await this.ensureQuoteMilestoneTasks({
+                            tenantId: event.tenantId,
+                            projectId,
+                            clientId,
+                            quoteNumber: event.quoteNumber,
+                            items: await this.resolveQuoteItemsForAutomation(event.tenantId, event.quoteId, event.items),
+                            ownerEmployeeId: event.createdById,
+                        });
+                    }
+                }
+                logger.info('[Automation] Step 2 ✓ Project ensured', { ...ctx, projectId });
             } catch (err) {
                 logger.error('[Automation] Step 2 ✗ Project creation failed', { ...ctx, err });
             }
 
-            // ── Step 3: Finance — Generate invoice from quote items ──
+            // ── Step 3: Finance — deposit invoice, same as an accepted proposal ──
+            // The tenant's deposit % of the quote (idempotent per job; it
+            // replaces the job's running 100% draft). Final billing follows
+            // at completion for the remaining balance (QA Final-C).
             try {
-                const dueDate = new Date();
-                dueDate.setDate(dueDate.getDate() + 30); // Net 30
-
-                const invoiceNum = `INV-${Date.now().toString(36).toUpperCase()}`;
-                const invoice = await invoicesService.create(event.tenantId, {
-                    invoiceNumber: invoiceNum,
-                    clientId: clientId || '',
-                    dueDate: dueDate.toISOString(),
-                    currency: 'CAD',
-                    notes: `Generated from approved quote ${event.quoteNumber}`,
-                    items: event.items.map((item, idx) => ({
-                        description: item.description,
-                        quantity: item.quantity,
-                        unitPrice: item.unitPrice,
-                        amount: item.total,
-                        sortOrder: idx,
-                    })),
-                });
-                invoiceNumber = (invoice as any).invoiceNumber || invoiceNum;
-                logger.info('[Automation] Step 3 ✓ Invoice created', { ...ctx, invoiceId: invoice.id, invoiceNumber });
+                if (projectId && clientId) {
+                    await autoInvoiceService.createDepositInvoice({
+                        tenantId: event.tenantId,
+                        projectId,
+                        projectName: projectName || event.quoteNumber,
+                        clientId,
+                        contractValue: Number(event.total) || 0,
+                    });
+                    const deposit = await prisma.invoice.findFirst({
+                        where: { tenantId: event.tenantId, projectId, items: { some: { description: { startsWith: 'Deposit (' } } } },
+                        orderBy: { createdAt: 'desc' },
+                        select: { invoiceNumber: true },
+                    });
+                    invoiceNumber = deposit?.invoiceNumber;
+                }
+                logger.info('[Automation] Step 3 ✓ Deposit invoice ensured', { ...ctx, invoiceNumber });
             } catch (err) {
                 logger.error('[Automation] Step 3 ✗ Invoice creation failed', { ...ctx, err });
             }
 
             // ── Step 4: Calendar — Schedule kickoff meeting ──
             try {
-                const kickoffDate = this.getNextBusinessDay();
-                kickoffDate.setDate(kickoffDate.getDate() + 2); // 3 business days out
-                // Skip weekends again
-                while (kickoffDate.getDay() === 0 || kickoffDate.getDay() === 6) {
-                    kickoffDate.setDate(kickoffDate.getDate() + 1);
-                }
+                // 3 business days out, 10:00 AM in the workspace's timezone
+                // (it used to land at whatever the server clock said).
+                const kickoffDate = businessDayAt(new Date(), await getTenantTimezone(event.tenantId), 3, 10, 0);
                 const endDate = new Date(kickoffDate);
                 endDate.setHours(endDate.getHours() + 1); // 1-hour meeting
 
@@ -2354,6 +2315,8 @@ export class AutomationService {
                     priority: 'HIGH',
                     category: 'CLIENT_MEETING',
                     notes: clientId ? `Linked to client: ${clientName} (${clientId})` : undefined,
+                    ...(clientId && { clientId }),
+                    ...(event.leadId && { leadId: event.leadId }),
                 }, event.createdById);
                 logger.info('[Automation] Step 4 ✓ Kickoff meeting scheduled', { ...ctx, date: kickoffDate.toISOString() });
             } catch (err) {
@@ -2497,6 +2460,66 @@ export class AutomationService {
      * Since Task currently has no leadId column, we score recent open proposal tasks
      * by lead name/company/email presence in title/description.
      */
+    /** Calendar events are owned by an employee; events carry the login (user) id. */
+    private async employeeIdForUser(tenantId: string, userId?: string | null): Promise<string | undefined> {
+        if (!userId) return undefined;
+        const employee = await prisma.employee.findFirst({
+            where: { tenantId, userId },
+            select: { id: true },
+        });
+        return employee?.id;
+    }
+
+    /** A customer turned an estimate down: give the owner a follow-up. */
+    private async handleQuoteRejected(event: QuoteStatusChangedEvent): Promise<void> {
+        const ctx = { quoteId: event.quoteId, quoteNumber: event.quoteNumber, tenantId: event.tenantId };
+        const ownerEmployeeId = event.createdById || null;
+        try {
+            const title = `Follow up on rejected estimate ${event.quoteNumber}`;
+            const existing = await prisma.task.findFirst({
+                where: { tenantId: event.tenantId, title },
+                select: { id: true },
+            });
+            if (!existing) {
+                const dueDate = new Date();
+                dueDate.setDate(dueDate.getDate() + 2);
+                await tasksService.create(event.tenantId, {
+                    title,
+                    description: `The customer rejected estimate ${event.quoteNumber}. Find out why and whether a revised estimate would help.`,
+                    priority: 'HIGH',
+                    dueDate: dueDate.toISOString(),
+                    ...(ownerEmployeeId && { assignedToId: ownerEmployeeId }),
+                    ...(event.clientId && { clientId: event.clientId }),
+                    ...(event.leadId && { leadId: event.leadId }),
+                });
+            }
+        } catch (err) {
+            logger.error('[Automation] quote.statusChanged (REJECTED) → follow-up task failed', { ...ctx, err });
+        }
+
+        try {
+            if (ownerEmployeeId) {
+                const owner = await prisma.employee.findFirst({
+                    where: { id: ownerEmployeeId, tenantId: event.tenantId },
+                    select: { userId: true },
+                });
+                if (owner?.userId) {
+                    await notificationsService.create({
+                        title: 'Estimate rejected',
+                        message: `Estimate ${event.quoteNumber} was rejected by the customer. A follow-up task has been created.`,
+                        type: 'WARNING',
+                        userId: owner.userId,
+                        tenantId: event.tenantId,
+                        actionUrl: `/quotes/${event.quoteId}`,
+                        actionLabel: 'View Estimate',
+                    });
+                }
+            }
+        } catch (err) {
+            logger.error('[Automation] quote.statusChanged (REJECTED) → notification failed', { ...ctx, err });
+        }
+    }
+
     private async findProposalTaskForLead(
         tenantId: string,
         leadId: string,
@@ -2679,11 +2702,12 @@ export class AutomationService {
     ): Promise<{
         quoteId: string;
         quoteNumber: string;
+        leadId?: string;
         total: number;
         items: { description: string; quantity: number; unitPrice: number; total: number }[];
     } | null> {
         const byClient = await prisma.quote.findFirst({
-            where: { tenantId, status: 'ACCEPTED', clientId },
+            where: { tenantId, status: { in: ['ACCEPTED', 'SIGNED'] }, clientId },
             orderBy: [{ acceptedAt: 'desc' }, { updatedAt: 'desc' }],
             include: { items: { orderBy: { sortOrder: 'asc' } } },
         });
@@ -2691,6 +2715,7 @@ export class AutomationService {
             return {
                 quoteId: byClient.id,
                 quoteNumber: byClient.quoteNumber,
+                leadId: byClient.leadId || undefined,
                 total: Number(byClient.total),
                 items: (byClient.items || []).map((i) => ({
                     description: i.description,
@@ -2708,7 +2733,7 @@ export class AutomationService {
         if (!convertedLead) return null;
 
         const byLead = await prisma.quote.findFirst({
-            where: { tenantId, status: 'ACCEPTED', leadId: convertedLead.id },
+            where: { tenantId, status: { in: ['ACCEPTED', 'SIGNED'] }, leadId: convertedLead.id },
             orderBy: [{ acceptedAt: 'desc' }, { updatedAt: 'desc' }],
             include: { items: { orderBy: { sortOrder: 'asc' } } },
         });
@@ -2717,6 +2742,7 @@ export class AutomationService {
         return {
             quoteId: byLead.id,
             quoteNumber: byLead.quoteNumber,
+            leadId: byLead.leadId || undefined,
             total: Number(byLead.total),
             items: (byLead.items || []).map((i) => ({
                 description: i.description,
@@ -2725,14 +2751,6 @@ export class AutomationService {
                 total: Number(i.total),
             })),
         };
-    }
-
-    private buildQuoteProjectCode(quoteNumber: string): string {
-        const clean = (quoteNumber || '')
-            .toUpperCase()
-            .replace(/[^A-Z0-9]/g, '')
-            .slice(0, 30);
-        return `Q-${clean || 'QUOTE'}`;
     }
 
     private async resolveQuoteItemsForAutomation(
@@ -2766,13 +2784,13 @@ export class AutomationService {
         items: { description: string; quantity: number; unitPrice: number; total: number }[];
         ownerEmployeeId?: string;
         trigger: string;
+        leadId?: string;
     }): Promise<{ projectId?: string; created: boolean; milestoneTasksCreated: number }> {
         const {
             tenantId,
             quoteId,
             quoteNumber,
             clientId,
-            clientName,
             total,
             items,
             ownerEmployeeId,
@@ -2781,46 +2799,22 @@ export class AutomationService {
 
         if (!clientId) return { created: false, milestoneTasksCreated: 0 };
 
-        const projectCode = this.buildQuoteProjectCode(quoteNumber);
         const resolvedItems = await this.resolveQuoteItemsForAutomation(tenantId, quoteId, items);
-        const projectTitle = `${quoteNumber} — ${clientName || 'New Project'}`;
-        const lineItemText = resolvedItems.length > 0
-            ? resolvedItems.map((i) => `• ${i.description} (${i.quantity} × $${i.unitPrice})`).join('\n')
-            : '• Quote items not available in event payload';
-
-        let projectId: string | undefined;
-        let created = false;
-
-        const existing = await prisma.project.findFirst({
-            where: { tenantId, code: projectCode },
-            select: { id: true },
+        const existingCount = await prisma.project.count({
+            where: {
+                tenantId,
+                deletedAt: null,
+                OR: [{ quoteId }, { clientId }, ...(params.leadId ? [{ leadId: params.leadId }] : [])],
+            },
         });
-
-        if (existing) {
-            projectId = existing.id;
-        } else {
-            try {
-                const project = await projectsService.create(tenantId, {
-                    projectTitle,
-                    code: projectCode,
-                    description: `Auto-created from approved quote ${quoteNumber}. Total: $${total.toLocaleString()}.\n\nLine items:\n${lineItemText}`,
-                    clientId,
-                    status: 'PLANNING',
-                    startDate: new Date().toISOString(),
-                    budget: total,
-                }, ownerEmployeeId);
-                projectId = project.id;
-                created = true;
-            } catch (err) {
-                // Handle race where another handler created the same quote project first.
-                const raced = await prisma.project.findFirst({
-                    where: { tenantId, code: projectCode },
-                    select: { id: true },
-                });
-                if (!raced) throw err;
-                projectId = raced.id;
-            }
-        }
+        const project = await projectsService.ensureProjectForAcceptedQuote(tenantId, {
+            quoteId,
+            clientId,
+            leadId: params.leadId,
+            total,
+        }, ownerEmployeeId);
+        const projectId: string | undefined = (project as any)?.id;
+        const created = existingCount === 0 && Boolean(projectId);
 
         let milestoneTasksCreated = 0;
         if (projectId) {
@@ -2847,7 +2841,6 @@ export class AutomationService {
                 quoteNumber,
                 clientId,
                 projectId,
-                projectCode,
                 projectCreated: created,
                 milestoneTasksCreated,
             },

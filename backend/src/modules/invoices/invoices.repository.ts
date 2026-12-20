@@ -7,6 +7,7 @@ import { lockInvoice } from './invoice-lock';
 import { assertInvoiceCheckoutResolved } from '../stripe/stripe.invoice-guard';
 import { DataAccessContext, mergeWhereWithAccess } from '../../common/access/data-access';
 import { invoiceAccessWhere } from './finance-access';
+import { generateTenantInvoiceNumber, getTenantInvoiceDefaults } from './invoice-defaults';
 const invoiceInclude = {
     client: {
         select: {
@@ -20,6 +21,7 @@ const invoiceInclude = {
             province: true,
             postalCode: true,
             country: true,
+            gstHstNumber: true,
         },
     },
     items: true,
@@ -30,13 +32,17 @@ const invoiceInclude = {
 
 type InvoiceLineAmount = { quantity?: number; unitPrice?: number; rate?: number; amount?: number; lineTotal?: number };
 
-function calculateItemAmount(item: InvoiceLineAmount): Prisma.Decimal {
-    return new Prisma.Decimal(
-        item.amount ?? item.lineTotal ?? new Prisma.Decimal(item.quantity ?? 0).times(item.unitPrice ?? item.rate ?? 0),
-    ).toDecimalPlaces(2);
+// The line amount is always quantity x unit price, computed here. A total sent
+// by the browser is only used for legacy lines that carry no unit price.
+export function calculateItemAmount(item: InvoiceLineAmount): Prisma.Decimal {
+    const unitPrice = item.unitPrice ?? item.rate;
+    if (unitPrice !== undefined && unitPrice !== null) {
+        return new Prisma.Decimal(item.quantity ?? 0).times(unitPrice).toDecimalPlaces(2);
+    }
+    return new Prisma.Decimal(item.amount ?? item.lineTotal ?? 0).toDecimalPlaces(2);
 }
 
-function calculateTotals(
+export function calculateTotals(
     items: InvoiceLineAmount[],
     taxRate?: number | null,
     discountAmount?: number | null,
@@ -54,6 +60,35 @@ function calculateTotals(
     return { subtotal: subtotal.toNumber(), taxAmount: taxAmount.toNumber(), total, amountDue: total };
 }
 
+// The billing address typed on the invoice form (clientAddress) is kept on
+// the invoice itself, so the PDF shows the address this invoice was billed to
+// even if the client's profile address changes later.
+export function toBillingAddress(value: unknown): Prisma.InputJsonValue | null | undefined {
+    if (value === undefined) return undefined;
+    if (!value || typeof value !== 'object') return null;
+    const raw = value as Record<string, unknown>;
+    const clean = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : null);
+    const address = {
+        address: clean(raw.address),
+        city: clean(raw.city),
+        province: clean(raw.province),
+        postalCode: clean(raw.postalCode),
+    };
+    return Object.values(address).some(Boolean) ? address : null;
+}
+
+// The invoice has no payment-terms column; keep the selected terms (e.g.
+// "Net 30") on the invoice's terms text so they reach the PDF and email.
+function withPaymentTerms(terms: string | null | undefined, paymentTerms: unknown): string | null | undefined {
+    const label = typeof paymentTerms === 'string' ? paymentTerms.trim() : '';
+    if (!label) return terms;
+    const line = `Payment terms: ${label}`;
+    const text = (terms || '').trim();
+    if (text.toLowerCase().includes(line.toLowerCase())) return text;
+    const withoutOld = text.replace(/^Payment terms: .*(\r?\n)?/i, '').trim();
+    return withoutOld ? `${line}\n${withoutOld}` : line;
+}
+
 export class InvoicesRepository {
     private async validateClient(tenantId: string, clientId: string | null | undefined) {
         if (!clientId || !(await prisma.client.findFirst({ where: { id: clientId, tenantId }, select: { id: true } }))) {
@@ -63,6 +98,7 @@ export class InvoicesRepository {
 
     async create(tenantId: string, data: CreateInvoiceDto) {
         await this.validateClient(tenantId, data.clientId);
+        const currency = data.currency || (await getTenantInvoiceDefaults(tenantId)).currency;
         const { subtotal, taxAmount, total, amountDue } = calculateTotals(
             data.items as any,
             data.taxRate as any,
@@ -72,21 +108,26 @@ export class InvoicesRepository {
         return prisma.invoice.create({
             data: {
                 tenantId,
-                invoiceNumber: data.invoiceNumber,
+                invoiceNumber: data.invoiceNumber || await generateTenantInvoiceNumber(tenantId),
                 clientId: data.clientId || undefined,
                 issueDate: data.issueDate ? new Date(data.issueDate) : data.invoiceDate ? new Date(data.invoiceDate as any) : new Date(),
                 dueDate: new Date(data.dueDate),
-                currency: data.currency || 'USD',
+                currency,
                 status: 'DRAFT',
                 taxRate: data.taxRate,
                 notes: data.notes,
-                terms: data.terms,
+                terms: withPaymentTerms(data.terms, (data as any).paymentTerms),
+                billingAddress: toBillingAddress((data as any).clientAddress) ?? Prisma.JsonNull,
                 subtotal,
                 taxAmount,
                 discountAmount: data.discountAmount ?? 0,
                 total,
                 amountPaid: 0,
                 amountDue,
+                // Internal callers (automation) link the invoice to its job/quote.
+                // The public create schema strips these keys.
+                ...((data as any).projectId ? { projectId: (data as any).projectId } : {}),
+                ...((data as any).quoteId ? { quoteId: (data as any).quoteId } : {}),
                 items: {
                     create: data.items.map((item: any, index: number) => ({
                         tenantId,
@@ -198,7 +239,12 @@ export class InvoicesRepository {
                     ...(data.taxRate !== undefined && { taxRate: data.taxRate }),
                     ...(data.clientId !== undefined && { clientId: data.clientId }),
                     ...(data.notes !== undefined && { notes: data.notes }),
-                    ...(data.terms !== undefined && { terms: data.terms }),
+                    ...((data.terms !== undefined || (data as any).paymentTerms) && {
+                        terms: withPaymentTerms(data.terms !== undefined ? data.terms : existing.terms, (data as any).paymentTerms),
+                    }),
+                    ...((data as any).clientAddress !== undefined && {
+                        billingAddress: toBillingAddress((data as any).clientAddress) ?? Prisma.JsonNull,
+                    }),
                     ...(data.discountAmount !== undefined && { discountAmount: data.discountAmount }),
                     ...totals,
                     ...(data.items && {
@@ -290,6 +336,13 @@ export class InvoicesRepository {
             await assertInvoiceCheckoutResolved(tx, id, tenantId);
             if (await tx.stripeCheckout.findFirst({ where: { invoiceId: id, tenantId }, select: { id: true } })) {
                 throw new BadRequestError('Invoices with Stripe payment history must be retained for reconciliation');
+            }
+            // Paid money must stay on the books: deleting the invoice would
+            // cascade-delete its payment records.
+            const invoice = await tx.invoice.findFirst({ where: { id, tenantId }, select: { status: true, amountPaid: true } });
+            const paymentCount = await tx.invoicePayment.count({ where: { invoiceId: id, tenantId } });
+            if (invoice && (paymentCount > 0 || new Prisma.Decimal(invoice.amountPaid ?? 0).gt(0) || ['PAID', 'PARTIALLY_PAID'].includes(String(invoice.status)))) {
+                throw new BadRequestError('Invoices with recorded payments cannot be deleted. Cancel the invoice instead.', ErrorCodes.INVALID_INPUT);
             }
             return tx.invoice.delete({ where: { id_tenantId: { id, tenantId } } });
         });

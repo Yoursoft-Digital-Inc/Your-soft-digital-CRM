@@ -71,6 +71,7 @@ export const CRM_PAGE_META: CrmPageMeta[] = [
   { path: "/time-tracking", section: "Jobs", title: "Time Tracking", description: "Record crew and office hours against live jobs.", icon: Timer },
 
   { path: "/invoice", section: "Finance", title: "Finance Invoices", accent: "Invoices", description: "Bill clients, track payment status and follow up on what is due.", icon: Receipt },
+  { path: "/proposals", section: "Finance", title: "Proposals", accent: "Proposals", description: "Send proposals to customers and track signatures.", icon: FileText },
   { path: "/quotes", section: "Finance", title: "Roofing Estimates", accent: "Estimates", description: "Create, send and track estimates through to signature.", icon: FileText },
   { path: "/payments", section: "Finance", title: "Finance Payments", accent: "Payments", description: "Received payments, methods and outstanding balances.", icon: Wallet },
   { path: "/expenses", section: "Finance", title: "Job Expenses", accent: "Expenses", description: "Materials, labour and overhead costs by job.", icon: Wallet },

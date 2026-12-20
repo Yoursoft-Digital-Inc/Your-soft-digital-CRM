@@ -294,7 +294,7 @@ export default function SignupMinimal() {
                   value={w.form.password}
                   onChange={(v) => w.setField("password", v)}
                   onBlur={() => w.markTouched(["password"])}
-                  placeholder="Minimum 6 characters"
+                  placeholder="Minimum 8 characters"
                   icon={Lock}
                   error={w.fieldError("password")}
                   type={w.showPassword ? "text" : "password"}

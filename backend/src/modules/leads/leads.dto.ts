@@ -455,7 +455,8 @@ export interface LeadListResponseDto {
 }
 
 export interface LeadPipelineDto {
-  status: LeadStatus;
+  /** A lead status, or INACTIVE for the closed-without-a-sale statuses together. */
+  status: LeadStatus | 'INACTIVE';
   count: number;
   totalValue: number;
   leads: LeadResponseDto[];

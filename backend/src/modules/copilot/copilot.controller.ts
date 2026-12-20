@@ -24,6 +24,7 @@ import { copilotPermissionGuard } from './copilot-permission.guard';
 import { copilotSessionService } from './copilot-session.service';
 import { logger } from '../../common/utils/logger';
 import { copilotCRMActionService } from './copilot-crm-action.service';
+import { DataAccessContext } from '../../common/access/data-access';
 
 // ── Request validation schema ───────────────────────────────────────────
 
@@ -72,11 +73,17 @@ class CopilotController {
             );
 
             // 2. Resolve entity context (hydrate lightweight context → full data)
+            const permissions = req.permissions || [];
+            // Without a loaded scope the assistant sees nothing rather than everything.
+            const dataAccess: DataAccessContext = req.dataAccess
+                ?? { hasFullAccess: false, allowedClientIds: [], allowedProjectIds: [] };
             const resolvedContext = await contextResolverService.resolve(
                 tenantId,
                 context?.module,
                 context?.entityId,
                 message,
+                permissions,
+                dataAccess,
             );
 
             // 2.5 Load session history for conversational continuity
@@ -87,7 +94,11 @@ class CopilotController {
             }));
 
             // 3. Conversational CRM actions (read/update) take priority when they match
-            const actionResponse = await copilotCRMActionService.tryHandle(tenantId, employeeId, message);
+            // Questions about figures the user's role cannot see get a plain refusal.
+            const deniedAnswer = copilotPermissionGuard.deniedTopicAnswer(message, permissions);
+            const actionResponse = deniedAnswer
+                ? { answer: deniedAnswer, suggestedActions: [], suggestedFollowUps: [] }
+                : await copilotCRMActionService.tryHandle(tenantId, employeeId, message, permissions, dataAccess);
 
             // 3.5 Otherwise route to intelligence strategy + generate response
             const response = actionResponse || await copilotIntelligenceService.generateResponse(

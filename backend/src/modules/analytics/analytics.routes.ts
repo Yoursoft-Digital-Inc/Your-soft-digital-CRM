@@ -77,6 +77,12 @@ router.get('/overview-kpis',
     analyticsController.getOverviewKPIs.bind(analyticsController),
 );
 
+// ── Top open deals — largest open jobs by contract value ────────────────
+router.get('/top-deals',
+    requirePermission(PERMISSIONS.ANALYTICS_VIEW),
+    analyticsController.getTopOpenDeals.bind(analyticsController),
+);
+
 // ── Revenue vs Target — Monthly comparison ──────────────────────────────
 router.get('/revenue-vs-target',
     requirePermission(PERMISSIONS.ANALYTICS_VIEW),

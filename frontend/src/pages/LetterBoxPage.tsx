@@ -696,11 +696,14 @@ const ComposeEmailDialog = ({
   replyTo,
   forwardEmail,
   preset,
+  draftId,
 }: {
   isOpen: boolean;
   onClose: () => void;
   replyTo?: Email;
   forwardEmail?: Email;
+  /** Editing an existing draft: it is replaced on save and removed once sent. */
+  draftId?: string;
   preset?: {
     to?: string;
     cc?: string;
@@ -786,6 +789,9 @@ const ComposeEmailDialog = ({
         bodyText,
         attachments,
       });
+      if (draftId) {
+        await apiPermanentlyDeleteEmail(draftId).catch(() => undefined);
+      }
 
       toast({
         title: "Email Sent ✅",
@@ -823,6 +829,10 @@ const ComposeEmailDialog = ({
           bodyText,
           attachments,
         });
+        if (draftId) {
+          // The edited copy replaces the old draft.
+          await apiPermanentlyDeleteEmail(draftId).catch(() => undefined);
+        }
 
         toast({
           title: "Draft Saved",
@@ -946,7 +956,7 @@ const ComposeEmailDialog = ({
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-[700px] p-0 rounded-md overflow-hidden max-h-[90vh]">
         <DialogHeader className="sr-only">
-          <DialogTitle>{replyTo ? "Reply" : forwardEmail ? "Forward" : "New Message"}</DialogTitle>
+          <DialogTitle>{replyTo ? "Reply" : forwardEmail ? "Forward" : draftId ? "Edit Draft" : "New Message"}</DialogTitle>
           <DialogDescription>Compose and send an email</DialogDescription>
         </DialogHeader>
         {/* Header */}
@@ -1468,6 +1478,7 @@ const MailReader = ({
   onReply,
   onReplyAll,
   onForward,
+  onEditDraft,
   onStar,
   onArchive,
   onDelete,
@@ -1489,6 +1500,7 @@ const MailReader = ({
   onReply: () => void;
   onReplyAll: () => void;
   onForward: () => void;
+  onEditDraft: () => void;
   onStar: () => void;
   onArchive: () => void;
   onDelete: () => void;
@@ -1675,15 +1687,23 @@ const MailReader = ({
       </div>
 
       <footer className="ib-compose lbx-reply-bar">
-        <button type="button" className="btn accent" onClick={onReply}>
-          <Icon name="reply" size={16} /> Reply
-        </button>
-        <button type="button" className="btn outline" onClick={onReplyAll}>
-          <Icon name="users" size={16} /> Reply All
-        </button>
-        <button type="button" className="btn outline" onClick={onForward}>
-          <Icon name="arrowUpRight" size={16} /> Forward
-        </button>
+        {email.folder === "drafts" ? (
+          <button type="button" className="btn accent" onClick={onEditDraft} disabled={demoMode}>
+            <Icon name="edit" size={16} /> Edit and send
+          </button>
+        ) : (
+          <>
+            <button type="button" className="btn accent" onClick={onReply}>
+              <Icon name="reply" size={16} /> Reply
+            </button>
+            <button type="button" className="btn outline" onClick={onReplyAll}>
+              <Icon name="users" size={16} /> Reply All
+            </button>
+            <button type="button" className="btn outline" onClick={onForward}>
+              <Icon name="arrowUpRight" size={16} /> Forward
+            </button>
+          </>
+        )}
       </footer>
     </div>
   );
@@ -1941,6 +1961,7 @@ const LetterBoxPage = () => {
   }, []);
   const [replyToEmail, setReplyToEmail] = useState<Email | undefined>(undefined);
   const [forwardEmail, setForwardEmail] = useState<Email | undefined>(undefined);
+  const [editingDraftId, setEditingDraftId] = useState<string | undefined>(undefined);
   const [composePreset, setComposePreset] = useState<{ to?: string; cc?: string; bcc?: string; subject?: string; bodyHtml?: string } | undefined>(undefined);
   const [emailsLoading, setEmailsLoading] = useState(true);
   const [emailConfigured, setEmailConfigured] = useState<{ smtp: boolean; imap: boolean; mailboxAddress: string | null } | null>(null);
@@ -1951,6 +1972,8 @@ const LetterBoxPage = () => {
   const [mailboxSaving, setMailboxSaving] = useState(false);
   const [deleteConfirmation, setDeleteConfirmation] = useState<DeleteConfirmationState>(null);
   const autoSyncAttemptedRef = useRef(false);
+  // Last IMAP check result: "configured" is not "reachable".
+  const [mailboxError, setMailboxError] = useState<string | null>(null);
   const mailboxRefreshInFlightRef = useRef(false);
 
   const refreshMailboxState = useCallback(async () => {
@@ -2098,9 +2121,9 @@ const LetterBoxPage = () => {
     };
   }, [loadEmails]);
 
-  // If IMAP is configured but we have no imported emails yet, try one silent sync.
+  // When IMAP is configured, sync once silently on open; this also tells us whether the mailbox is reachable.
   useEffect(() => {
-    if (!emailConfigured?.imap || emailsLoading || emails.length > 0 || autoSyncAttemptedRef.current) {
+    if (demoMode || !emailConfigured?.imap || emailsLoading || autoSyncAttemptedRef.current) {
       return;
     }
 
@@ -2112,6 +2135,7 @@ const LetterBoxPage = () => {
       try {
         const result = await fetchEmailsNow();
         if (cancelled) return;
+        setMailboxError(result.error || null);
 
         await loadEmails(true);
         if (cancelled || result.fetched <= 0) return;
@@ -2121,7 +2145,7 @@ const LetterBoxPage = () => {
           description: `${result.fetched} email(s) imported into Zodo Mail.`,
         });
       } catch (err) {
-        console.error("Initial mailbox sync failed:", err);
+        if (!cancelled) setMailboxError(getRequestErrorMessage(err, "Could not reach the mailbox."));
       } finally {
         if (!cancelled) {
           setIsRefreshing(false);
@@ -2134,7 +2158,7 @@ const LetterBoxPage = () => {
     return () => {
       cancelled = true;
     };
-  }, [emailConfigured, emailsLoading, emails.length, loadEmails, toast]);
+  }, [demoMode, emailConfigured, emailsLoading, loadEmails, toast]);
 
   // Filtered emails
   const filteredEmails = useMemo(() => {
@@ -2603,6 +2627,22 @@ const LetterBoxPage = () => {
     setShowCompose(true);
   };
 
+  const handleEditDraft = () => {
+    if (!activeEmail) return;
+    const join = (list?: { email: string }[]) => (list || []).map((recipient) => recipient.email).filter(Boolean).join(", ");
+    setReplyToEmail(undefined);
+    setForwardEmail(undefined);
+    setEditingDraftId(activeEmail.id);
+    setComposePreset({
+      to: join(activeEmail.to),
+      cc: join(activeEmail.cc),
+      bcc: join(activeEmail.bcc),
+      subject: activeEmail.subject === "(Draft)" ? "" : activeEmail.subject,
+      bodyHtml: activeEmail.body,
+    });
+    setShowCompose(true);
+  };
+
   const handleForward = () => {
     if (activeEmail) {
       setComposePreset(undefined);
@@ -2775,14 +2815,19 @@ const LetterBoxPage = () => {
     toast({ title: "Refreshing", description: "Fetching new emails from server..." });
     try {
       const result = await fetchEmailsNow();
+      setMailboxError(result.error || null);
       await loadEmails(true);
-      if (result.fetched > 0) {
+      if (result.error) {
+        toast({ title: "Mailbox unreachable", description: result.error, variant: "destructive" });
+      } else if (result.fetched > 0) {
         toast({ title: "New Emails", description: `${result.fetched} new email(s) received.` });
       } else {
         toast({ title: "Up to Date", description: "No new emails found." });
       }
-    } catch {
-      toast({ title: "Refresh Failed", description: "Could not fetch emails.", variant: "destructive" });
+    } catch (error: unknown) {
+      const message = getRequestErrorMessage(error, "Could not fetch emails.");
+      setMailboxError(message);
+      toast({ title: "Refresh Failed", description: message, variant: "destructive" });
     } finally {
       setIsRefreshing(false);
     }
@@ -2898,13 +2943,17 @@ const LetterBoxPage = () => {
       });
       autoSyncAttemptedRef.current = false;
       setShowMailboxSettings(false);
+      let reachError: string | null = null;
       if (settings.imap.configured) {
-        await fetchEmailsNow();
+        reachError = await fetchEmailsNow()
+          .then((result) => result.error || null)
+          .catch((error: unknown) => getRequestErrorMessage(error, "Could not reach the mailbox."));
+        autoSyncAttemptedRef.current = true;
       }
-      toast({
-        title: "Mailbox Connected",
-        description: "Your personal Zodo Mail settings were saved successfully.",
-      });
+      setMailboxError(reachError);
+      toast(reachError
+        ? { title: "Settings saved, mailbox not reachable", description: reachError, variant: "destructive" }
+        : { title: "Mailbox Connected", description: "Your personal Zodo Mail settings were saved successfully." });
       await loadEmails(true);
     } catch (error: unknown) {
       toast({
@@ -2933,6 +2982,8 @@ const LetterBoxPage = () => {
   const canReceiveMail = Boolean(emailConfigured?.imap);
   const connectionLabel = !emailConfigured
     ? "Checking mailbox…"
+    : canReceiveMail && mailboxError
+      ? "Connection problem"
     : canSendMail && canReceiveMail
       ? "Connected"
       : canSendMail
@@ -2940,7 +2991,7 @@ const LetterBoxPage = () => {
         : canReceiveMail
           ? "Receiving only"
           : "Not connected";
-  const connectionTone = !emailConfigured ? "muted" : canSendMail && canReceiveMail ? "green" : "amber";
+  const connectionTone = !emailConfigured ? "muted" : canSendMail && canReceiveMail && !mailboxError ? "green" : "amber";
 
   // Config guard: show setup prompt if email not configured
   if (emailConfigured && !emailConfigured.smtp && !emailConfigured.imap) {
@@ -3011,7 +3062,7 @@ const LetterBoxPage = () => {
       <div className="ib-page">
         <PageHead eyebrow="Communication" title="Zodo Mail" sub={sub}>
           <div className="lbx-head" data-testid="zodo-mail-header">
-            <span className="lbx-conn-pill" title={mailboxAddress || connectionLabel}>
+            <span className="lbx-conn-pill" title={mailboxError || mailboxAddress || connectionLabel}>
               <Chip tone={connectionTone} className="sm" dot>
                 {connectionLabel}
               </Chip>
@@ -3252,6 +3303,7 @@ const LetterBoxPage = () => {
                   onReply={handleReply}
                   onReplyAll={handleReplyAll}
                   onForward={handleForward}
+                  onEditDraft={handleEditDraft}
                   onStar={() => void handleStarEmail(activeEmail.id)}
                   onArchive={() => void handleArchiveEmail(activeEmail.id)}
                   onDelete={() => void handleDeleteEmail(activeEmail.id)}
@@ -3326,11 +3378,13 @@ const LetterBoxPage = () => {
           setReplyToEmail(undefined);
           setForwardEmail(undefined);
           setComposePreset(undefined);
+          setEditingDraftId(undefined);
           void loadEmails();
         }}
         replyTo={replyToEmail}
         forwardEmail={forwardEmail}
         preset={composePreset}
+        draftId={editingDraftId}
       />
 
       <AlertDialog open={Boolean(deleteConfirmation)} onOpenChange={(open) => !open && setDeleteConfirmation(null)}>

@@ -1,7 +1,7 @@
 import { quotesRepository } from './quotes.repository';
 import { DataAccessContext } from '../../common/access/data-access';
 import { CreateQuoteDto, UpdateQuoteDto, QuoteQueryDto, toQuoteResponseDto } from './quotes.dto';
-import { NotFoundError, BadRequestError } from '../../common/errors/HttpErrors';
+import { NotFoundError, BadRequestError, ConflictError } from '../../common/errors/HttpErrors';
 import { ErrorCodes } from '../../common/errors/errorCodes';
 import { activityLogger } from '../../common/services/activity-logger.service';
 import { eventBus } from '../../common/events/event-bus';
@@ -13,6 +13,7 @@ import { filesRepository } from '../files/files.repository';
 import { notificationsService } from '../notifications/notifications.service';
 import { projectsService } from '../projects/projects.service';
 import { generateQuoteContractPdfBuffer } from './quote-contract-pdf';
+import { decimalsToNumbers } from '../../common/utils/decimal';
 import { quoteSignatureReminderService } from './quote-signature-reminder.service';
 import { buildQuoteSelect, stripUnsupportedQuoteSignatureFields } from './quote-schema-compat';
 import { logger } from '../../common/utils/logger';
@@ -586,6 +587,11 @@ export class QuotesService {
         if (['SIGNED', 'ACCEPTED'].includes(existingStatus)) {
             throw new BadRequestError('Signed contracts cannot be edited');
         }
+        // Signed / accepted come only from the signature flow and the
+        // accept action, never from a generic edit.
+        if (data.status && ['SIGNED', 'ACCEPTED'].includes(String(data.status))) {
+            throw new BadRequestError('A quote cannot be marked signed or accepted by editing it');
+        }
         const quote = await quotesRepository.update(id, tenantId, data);
         const dto = toQuoteResponseDto(quote);
 
@@ -626,6 +632,7 @@ export class QuotesService {
         });
 
         await quotesRepository.delete(id, tenantId);
+        await quoteSignatureReminderService.cancelReminder(tenantId, id);
     }
     async updateStatus(id: string, tenantId: string, status: string, actorEmployeeId?: string) {
         const existing = await quotesRepository.findById(id, tenantId);
@@ -635,6 +642,10 @@ export class QuotesService {
         const oldStatus = (existing as any).status;
         if (['SIGNED', 'ACCEPTED'].includes(String(oldStatus)) && status !== oldStatus) {
             throw new BadRequestError('Signed contracts cannot change status');
+        }
+        // SIGNED is set only by the customer's e-signature.
+        if (status === 'SIGNED') {
+            throw new BadRequestError('A quote is signed only through the e-signature flow');
         }
 
         // Build update data with semantic timestamps
@@ -649,6 +660,9 @@ export class QuotesService {
 
         const quote = await quotesRepository.update(id, tenantId, updateData);
         const dto = toQuoteResponseDto(quote);
+        if (['ACCEPTED', 'REJECTED', 'EXPIRED'].includes(status)) {
+            await quoteSignatureReminderService.cancelReminder(tenantId, id);
+        }
 
         activityLogger.log({
             tenantId, entityType: 'Quote', entityId: dto.id,
@@ -722,9 +736,6 @@ export class QuotesService {
             rejectedAt: null,
             acceptedAt: null,
         };
-        const updated = await quotesRepository.update(id, tenantId, updateData);
-        const dto = toQuoteResponseDto(updated);
-
         const publicLink = this.buildPublicLink(publicToken);
         const validDate = new Date(q.validUntil).toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric' });
 
@@ -749,10 +760,10 @@ export class QuotesService {
         // ── Generate roof estimate PDF attachment (if linked) ────────────
         if (!providedAttachment && !options.skipEstimateReportAttachment && q.roofEstimateId) {
             try {
-                const estimate = await prisma.roofEstimate.findFirst({
+                const estimate = decimalsToNumbers(await prisma.roofEstimate.findFirst({
                     where: { id: q.roofEstimateId, tenantId },
                     include: { client: { select: { clientName: true, companyName: true } } },
-                });
+                }));
 
                 if (estimate) {
                     // Get tenant company name from settings
@@ -883,8 +894,12 @@ export class QuotesService {
             );
         }
 
-        quoteSignatureReminderService.cancelReminder(dto.id);
-        quoteSignatureReminderService.scheduleReminder({
+        // Only mark the quote Sent (and activate its public link) once the
+        // customer has actually been emailed.
+        const updated = await quotesRepository.update(id, tenantId, updateData);
+        const dto = toQuoteResponseDto(updated);
+
+        await quoteSignatureReminderService.scheduleReminder({
             tenantId,
             quoteId: dto.id,
             senderUserId: actorUserId,
@@ -998,7 +1013,12 @@ export class QuotesService {
 
         const awaitingLegacySignature = this.isLegacyAcceptedAwaitingSignature(quote);
         if (!['SENT', 'VIEWED'].includes(String(quote.status)) && !awaitingLegacySignature) {
-            throw new BadRequestError(`This quote has already been ${quote.status.toLowerCase()}`);
+            // A repeat response (already signed/accepted/rejected) is a
+            // conflict with the quote's current state, not a bad request.
+            if (['SIGNED', 'ACCEPTED', 'REJECTED'].includes(String(quote.status))) {
+                throw new ConflictError(`This quote has already been ${quote.status.toLowerCase()}`, 'QUOTE_ALREADY_RESPONDED');
+            }
+            throw new BadRequestError(`This quote can't be signed while it is ${quote.status.toLowerCase()}`);
         }
 
         if (action === 'reject') {
@@ -1036,6 +1056,8 @@ export class QuotesService {
                 clientId: quote.clientId || undefined,
                 leadId: quote.leadId || undefined,
                 total: Number(quote.total),
+                // The follow-up task and notification go to the estimate's owner (#36).
+                createdById: (quote as any).createdById || undefined,
                 items: (quote.items || []).map((item: any) => ({
                     description: item.description,
                     quantity: Number(item.quantity),
@@ -1044,7 +1066,7 @@ export class QuotesService {
                 })),
             });
 
-            quoteSignatureReminderService.cancelReminder(quote.id);
+            await quoteSignatureReminderService.cancelReminder(quote.tenantId, quote.id);
 
             return { success: true, status: 'REJECTED', quoteNumber: quote.quoteNumber };
         }
@@ -1151,6 +1173,7 @@ export class QuotesService {
             clientId: quote.clientId || undefined,
             leadId: quote.leadId || undefined,
             total: Number(quote.total),
+            createdById: (quote as any).createdById || undefined,
             items: (quote.items || []).map((item: any) => ({
                 description: item.description,
                 quantity: Number(item.quantity),
@@ -1159,7 +1182,7 @@ export class QuotesService {
             })),
         });
 
-        quoteSignatureReminderService.cancelReminder(quote.id);
+        await quoteSignatureReminderService.cancelReminder(quote.tenantId, quote.id);
         await this.notifyQuoteSigner(quote, signedByName);
 
         return { success: true, status: 'SIGNED', quoteNumber: quote.quoteNumber, signedPdfFileId };
@@ -1189,9 +1212,9 @@ export async function createQuoteFromEstimate(
     createdById?: string,
 ) {
     // 1. Load the AI estimate
-    const estimate = await prisma.roofEstimate.findFirst({
+    const estimate = decimalsToNumbers(await prisma.roofEstimate.findFirst({
         where: { id: estimateId, tenantId },
-    });
+    }));
 
     if (!estimate) {
         throw new BadRequestError('AI estimate not found. Cannot create quote without a completed estimate.');
@@ -1202,11 +1225,11 @@ export async function createQuoteFromEstimate(
     }
 
     // 2. Load material takeoffs (if available)
-    const takeoffs = await prisma.roofTakeoff.findMany({
+    const takeoffs = decimalsToNumbers(await prisma.roofTakeoff.findMany({
         where: { estimateId, tenantId },
         orderBy: { createdAt: 'desc' },
         take: 1,
-    });
+    }));
 
     const takeoffData = takeoffs.length > 0 ? (takeoffs[0] as any) : null;
 

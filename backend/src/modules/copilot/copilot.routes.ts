@@ -11,6 +11,7 @@
 
 import { Router } from 'express';
 import { loadEmployee } from '../../common/middleware/auth.middleware';
+import { loadDataAccess } from '../../common/middleware/data-access.middleware';
 import { copilotController } from './copilot.controller';
 import { requirePaidCopilotUsage } from './paid-provider-access';
 
@@ -18,6 +19,8 @@ const router = Router();
 
 // ── Load employee for permission checks ─────────────────────────────────
 router.use(loadEmployee);
+// ── Same record visibility as the REST API (own/assigned/shared records) ─
+router.use(loadDataAccess);
 
 // ── Main copilot endpoint ───────────────────────────────────────────────
 router.post('/ask',

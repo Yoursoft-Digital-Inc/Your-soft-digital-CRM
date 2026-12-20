@@ -1,3 +1,4 @@
+import path from 'path';
 import { File } from '@prisma/client';
 
 // ============================================================================
@@ -109,7 +110,8 @@ export function toFileResponseDto(f: FileWithRelations): FileResponseDto {
         originalName: f.originalName,
         mimeType: f.mimeType,
         size: Number(f.size),
-        path: f.path,
+        // Never expose the server's disk layout; downloads go through /files/:id.
+        path: path.basename(f.path || ''),
         extension: f.extension,
         folderId: f.folderId,
         folder: (f as any).folder || null,

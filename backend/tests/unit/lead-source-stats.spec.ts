@@ -1,5 +1,8 @@
 jest.mock('../../src/config/database', () => ({ prisma: {
-  lead: { groupBy: jest.fn() },
+  lead: { groupBy: jest.fn(), findMany: jest.fn() },
+  quote: { findMany: jest.fn() },
+  proposal: { findMany: jest.fn() },
+  invoicePayment: { findMany: jest.fn() },
   leadSource: { findMany: jest.fn(), findFirst: jest.fn(), count: jest.fn() },
 } }));
 
@@ -31,10 +34,18 @@ it('uses the same live counts for source detail and does not expose missing sour
   expect(db.lead.groupBy).toHaveBeenCalledTimes(1);
 });
 
-it('reports actual per-source conversions with the same tenant and date bounds as lead counts', async () => {
-  db.lead.groupBy.mockResolvedValueOnce([{ leadSourceId: 'website', _count: 4 }]).mockResolvedValueOnce([{ leadSourceId: 'website', _count: 1 }]);
+it('reports per-source won deals (shared definition) and paid revenue for the same range', async () => {
+  db.lead.groupBy.mockResolvedValueOnce([{ leadSourceId: 'website', _count: 4 }]);
   db.leadSource.findMany.mockResolvedValue([{ id: 'website', name: 'Website' }]);
+  db.quote.findMany.mockResolvedValue([{ id: 'q-1', leadId: 'lead-1', total: 5000, lead: { leadSourceId: 'website' } }]);
+  db.proposal.findMany.mockResolvedValue([]);
+  db.lead.findMany.mockResolvedValueOnce([{ id: 'lead-1', potentialValue: 100, leadSourceId: 'website' }]).mockResolvedValue([]);
+  db.invoicePayment.findMany.mockResolvedValue([
+    { amount: 678, invoice: { clientId: 'c-1', project: { lead: { leadSourceId: 'website' } } } },
+    { amount: 22, invoice: { clientId: 'c-2', project: null } },
+  ]);
   const result = await new AnalyticsRepository().getLeadSourceStats('tenant-1', { startDate: '2026-01-01', endDate: '2026-12-31' });
-  expect(result).toEqual([{ sourceId: 'website', sourceName: 'Website', count: 4, converted: 1 }]);
-  expect(db.lead.groupBy.mock.calls[1][0].where).toEqual({ tenantId: 'tenant-1', leadSourceId: { not: null }, status: 'WON', createdAt: { gte: new Date('2026-01-01'), lte: new Date('2026-12-31') } });
+  expect(result).toEqual([{ sourceId: 'website', sourceName: 'Website', count: 4, converted: 1, revenue: 678 }]);
+  expect(db.lead.groupBy.mock.calls[0][0].where).toEqual({ tenantId: 'tenant-1', leadSourceId: { not: null }, createdAt: { gte: new Date('2026-01-01'), lte: new Date('2026-12-31') } });
+  expect(db.invoicePayment.findMany.mock.calls[0][0].where.paymentDate).toEqual({ gte: new Date('2026-01-01'), lte: new Date('2026-12-31') });
 });

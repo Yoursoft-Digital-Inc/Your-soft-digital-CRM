@@ -1,3 +1,4 @@
+import { withAdvisoryLock } from '../../common/utils/advisory-lock';
 import { DemoRequest, Prisma } from '@prisma/client';
 import { config } from '../../config';
 import { prisma } from '../../config/database';
@@ -266,7 +267,8 @@ class DemoSmsScheduler {
     if (this.processing) return;
     this.processing = true;
     try {
-      await demoSmsService.processDueNotifications();
+      // One process sends each reminder even when several API processes run.
+      await withAdvisoryLock('demo-sms-reminders', () => demoSmsService.processDueNotifications(), { timeoutMs: 5 * 60 * 1000 });
     } catch (error) {
       logger.error('[DemoSMS] Reminder scheduler failed', {
         error: error instanceof Error ? error.message : String(error),

@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import dotenv from 'dotenv';
 import { z } from 'zod';
 
@@ -5,7 +6,8 @@ dotenv.config();
 
 const envSchema = z.object({
   // Application
-  NODE_ENV: z.enum(['development', 'staging', 'production']).default('development'),
+  // Fail safe: an unset NODE_ENV runs hardened (no stack traces, Swagger or SQL logs). `npm run dev` sets development.
+  NODE_ENV: z.enum(['development', 'staging', 'production']).default('production'),
   PORT: z.string().transform(Number).default('3000'),
   API_VERSION: z.string().default('v1'),
   APP_NAME: z.string().default('SaaS CRM'),
@@ -24,7 +26,8 @@ const envSchema = z.object({
   // JWT
   JWT_ACCESS_SECRET: z.string().min(32),
   JWT_REFRESH_SECRET: z.string().min(32),
-  JWT_ACCESS_EXPIRY: z.string().default('7d'),
+  // Short-lived; the CRM and crew portal renew it with the 7-day refresh token.
+  JWT_ACCESS_EXPIRY: z.string().default('1h'),
   JWT_REFRESH_EXPIRY: z.string().default('7d'),
 
   // Bcrypt
@@ -275,7 +278,9 @@ export const config = {
     },
   },
   admin: {
-    jwtSecret: parsed.data.ADMIN_JWT_SECRET || parsed.data.JWT_ACCESS_SECRET,
+    // Never the CRM secret itself: a customer token must not verify as a super-admin token.
+    jwtSecret: parsed.data.ADMIN_JWT_SECRET
+      || crypto.createHmac('sha256', parsed.data.JWT_ACCESS_SECRET).update('zodo-super-admin-jwt').digest('hex'),
     jwtExpiry: parsed.data.ADMIN_JWT_EXPIRY,
     sales: {
       apiUrl: parsed.data.SALES_ADMIN_API_URL,

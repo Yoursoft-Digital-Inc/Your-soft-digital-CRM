@@ -186,30 +186,35 @@ jobs:
             cd "$BUILD_DIR/backend"
             echo "🔐 Syncing backend Twilio environment..."
             touch .env
-            grep -v -E '^(TWILIO_ACCOUNT_SID|TWILIO_AUTH_TOKEN|TWILIO_PHONE_NUMBER|TWILIO_MESSAGING_SERVICE_SID|TWILIO_VERIFY_SERVICE_SID|TWILIO_VERIFY_CHANNEL|TWILIO_VERIFY_WHATSAPP_ENABLED|TWILIO_STATUS_CALLBACK_URL|TWILIO_WHATSAPP_MESSAGING_SERVICE_SID|TWILIO_WHATSAPP_STATUS_CALLBACK_URL|TWILIO_WHATSAPP_DEMO_CONFIRMATION_CONTENT_SID|TWILIO_WHATSAPP_DEMO_REMINDER_24H_CONTENT_SID|TWILIO_WHATSAPP_DEMO_REMINDER_1H_CONTENT_SID|DEMO_SMS_ENABLED|DEMO_SMS_REMINDERS_ENABLED|DEMO_WHATSAPP_ENABLED|DEMO_WHATSAPP_REMINDERS_ENABLED|DEMO_CRM_SYNC_ENABLED|DEMO_CRM_API_URL|DEMO_CRM_SIGNING_PRIVATE_KEY_BASE64)=' .env > .env.tmp || true
-            mv .env.tmp .env
-            {
-              echo "TWILIO_ACCOUNT_SID=${{ secrets.TWILIO_ACCOUNT_SID }}"
-              echo "TWILIO_AUTH_TOKEN=${{ secrets.TWILIO_AUTH_TOKEN }}"
-              echo "TWILIO_PHONE_NUMBER=${{ secrets.TWILIO_PHONE_NUMBER }}"
-              echo "TWILIO_MESSAGING_SERVICE_SID=${{ secrets.TWILIO_MESSAGING_SERVICE_SID }}"
-              echo "TWILIO_VERIFY_SERVICE_SID=${{ secrets.TWILIO_VERIFY_SERVICE_SID }}"
-              echo "TWILIO_VERIFY_CHANNEL=sms"
-              echo "TWILIO_VERIFY_WHATSAPP_ENABLED=${{ secrets.VITE_SIGNUP_WHATSAPP_ENABLED }}"
-              echo "TWILIO_STATUS_CALLBACK_URL=https://api.zodo.ca/api/v1/public/twilio/messages/status"
-              echo "TWILIO_WHATSAPP_STATUS_CALLBACK_URL=https://api.zodo.ca/api/v1/public/twilio/whatsapp/status"
-              if [ -n "${{ secrets.TWILIO_WHATSAPP_MESSAGING_SERVICE_SID }}" ]; then echo "TWILIO_WHATSAPP_MESSAGING_SERVICE_SID=${{ secrets.TWILIO_WHATSAPP_MESSAGING_SERVICE_SID }}"; fi
-              if [ -n "${{ secrets.TWILIO_WHATSAPP_DEMO_CONFIRMATION_CONTENT_SID }}" ]; then echo "TWILIO_WHATSAPP_DEMO_CONFIRMATION_CONTENT_SID=${{ secrets.TWILIO_WHATSAPP_DEMO_CONFIRMATION_CONTENT_SID }}"; fi
-              if [ -n "${{ secrets.TWILIO_WHATSAPP_DEMO_REMINDER_24H_CONTENT_SID }}" ]; then echo "TWILIO_WHATSAPP_DEMO_REMINDER_24H_CONTENT_SID=${{ secrets.TWILIO_WHATSAPP_DEMO_REMINDER_24H_CONTENT_SID }}"; fi
-              if [ -n "${{ secrets.TWILIO_WHATSAPP_DEMO_REMINDER_1H_CONTENT_SID }}" ]; then echo "TWILIO_WHATSAPP_DEMO_REMINDER_1H_CONTENT_SID=${{ secrets.TWILIO_WHATSAPP_DEMO_REMINDER_1H_CONTENT_SID }}"; fi
-              echo "DEMO_SMS_ENABLED=true"
-              echo "DEMO_SMS_REMINDERS_ENABLED=true"
-              echo "DEMO_WHATSAPP_ENABLED=${{ secrets.DEMO_WHATSAPP_ENABLED }}"
-              echo "DEMO_WHATSAPP_REMINDERS_ENABLED=true"
-              echo "DEMO_CRM_SYNC_ENABLED=true"
-              echo "DEMO_CRM_API_URL=https://salesapi.zodo.ca/api/v1/integrations/demo-leads"
-              echo "DEMO_CRM_SIGNING_PRIVATE_KEY_BASE64=${{ secrets.DEMO_CRM_SIGNING_PRIVATE_KEY_BASE64 }}"
-            } >> .env
+            # Replace a key only when a value is provided; a missing GitHub secret
+            # keeps the working value already in the server's .env instead of blanking it.
+            set_env() {
+              if [ -n "$2" ]; then
+                grep -v -E "^$1=" .env > .env.tmp || true
+                mv .env.tmp .env
+                printf '%s=%s\n' "$1" "$2" >> .env
+              fi
+            }
+            set_env TWILIO_ACCOUNT_SID "${{ secrets.TWILIO_ACCOUNT_SID }}"
+            set_env TWILIO_AUTH_TOKEN "${{ secrets.TWILIO_AUTH_TOKEN }}"
+            set_env TWILIO_PHONE_NUMBER "${{ secrets.TWILIO_PHONE_NUMBER }}"
+            set_env TWILIO_MESSAGING_SERVICE_SID "${{ secrets.TWILIO_MESSAGING_SERVICE_SID }}"
+            set_env TWILIO_VERIFY_SERVICE_SID "${{ secrets.TWILIO_VERIFY_SERVICE_SID }}"
+            set_env TWILIO_VERIFY_CHANNEL "sms"
+            set_env TWILIO_VERIFY_WHATSAPP_ENABLED "${{ secrets.VITE_SIGNUP_WHATSAPP_ENABLED }}"
+            set_env TWILIO_STATUS_CALLBACK_URL "https://api.zodo.ca/api/v1/public/twilio/messages/status"
+            set_env TWILIO_WHATSAPP_STATUS_CALLBACK_URL "https://api.zodo.ca/api/v1/public/twilio/whatsapp/status"
+            set_env TWILIO_WHATSAPP_MESSAGING_SERVICE_SID "${{ secrets.TWILIO_WHATSAPP_MESSAGING_SERVICE_SID }}"
+            set_env TWILIO_WHATSAPP_DEMO_CONFIRMATION_CONTENT_SID "${{ secrets.TWILIO_WHATSAPP_DEMO_CONFIRMATION_CONTENT_SID }}"
+            set_env TWILIO_WHATSAPP_DEMO_REMINDER_24H_CONTENT_SID "${{ secrets.TWILIO_WHATSAPP_DEMO_REMINDER_24H_CONTENT_SID }}"
+            set_env TWILIO_WHATSAPP_DEMO_REMINDER_1H_CONTENT_SID "${{ secrets.TWILIO_WHATSAPP_DEMO_REMINDER_1H_CONTENT_SID }}"
+            set_env DEMO_SMS_ENABLED "true"
+            set_env DEMO_SMS_REMINDERS_ENABLED "true"
+            set_env DEMO_WHATSAPP_ENABLED "${{ secrets.DEMO_WHATSAPP_ENABLED }}"
+            set_env DEMO_WHATSAPP_REMINDERS_ENABLED "true"
+            set_env DEMO_CRM_SYNC_ENABLED "true"
+            set_env DEMO_CRM_API_URL "https://salesapi.zodo.ca/api/v1/integrations/demo-leads"
+            set_env DEMO_CRM_SIGNING_PRIVATE_KEY_BASE64 "${{ secrets.DEMO_CRM_SIGNING_PRIVATE_KEY_BASE64 }}"
             chmod 600 .env
             umask 022
             npm ci --include=dev
@@ -268,10 +273,11 @@ jobs:
             if [ "$SCOPED_RELEASE" = "true" ]; then
               node --test deployment/backup-database.test.mjs deployment/publish-frontend.test.mjs deployment/activation.test.mjs deployment/mail-readiness.test.mjs
             else
-              node --test deployment/prepare-release.test.mjs deployment/backup-database.test.mjs deployment/publish-frontend.test.mjs deployment/activation.test.mjs deployment/mail-readiness.test.mjs
+              node --test deployment/prepare-release.test.mjs deployment/check-migration-baseline.test.mjs deployment/backup-database.test.mjs deployment/publish-frontend.test.mjs deployment/activation.test.mjs deployment/mail-readiness.test.mjs
             fi
             node deployment/backup-database.cjs "$RELEASE_SHA"
             cd "$BUILD_DIR/backend"
+            node "$BUILD_DIR/deployment/check-migration-baseline.cjs"
             npx prisma migrate deploy
             npx prisma migrate status
 

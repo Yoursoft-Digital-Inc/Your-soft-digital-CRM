@@ -250,11 +250,6 @@ const getLeadRecordAddress = (lead: Record<string, unknown>): string =>
 const createEstimateDocumentNumber = (estimateId: string): string =>
   `EST-${estimateId.replace(/[^a-zA-Z0-9]/g, "").slice(0, 8).toUpperCase() || "DRAFT"}`;
 
-const parseCustomQuoteNumber = (quoteNumber?: string | null): number => {
-  const match = String(quoteNumber || "").match(/^Quote-(\d+)$/i);
-  return match ? Number(match[1]) : 0;
-};
-
 /* ─── WizardData type ────────────────────────────────────── */
 
 interface WizardData {
@@ -542,6 +537,8 @@ export default function RoofEstimatorWizard() {
 
   const [data, setData] = useState<WizardData>(DEFAULT_DATA);
   const [saving, setSaving] = useState(false);
+  // The linked quote is emailed only when the user ticks this (QA-1 #8).
+  const [emailQuoteToClient, setEmailQuoteToClient] = useState(false);
   const completionInFlight = useRef(false);
   const savedEstimateId = useRef<string | null>(id || null);
   const [completionError, setCompletionError] = useState("");
@@ -810,12 +807,17 @@ export default function RoofEstimatorWizard() {
   const preTotal = subtotal + overheadAmount + profitAmount;
   const taxAmount = preTotal * (data.taxPercent / 100);
   const finalPrice = preTotal + taxAmount;
+  // The "profit" percent is a markup on costs (subtotal × %), not a margin of
+  // the price; show the real share of the pre-tax price next to it (#78).
+  const profitShareOfPrice = preTotal > 0 ? Math.round((profitAmount / preTotal) * 1000) / 10 : 0;
   const roofSquares = data.roofAreaSqft / 100;
   const pricePerSquare = roofSquares > 0 ? finalPrice / roofSquares : 0;
+  // Roof area and pitch may come from EagleView or be typed in by hand
+  // (manual entry is offered on the address step).
   const hasValidEagleViewMeasurement =
-    data.measurementSource === "eagleview"
-    && data.roofAreaSqft > 0
+    data.roofAreaSqft > 0
     && Boolean(data.pitch.trim());
+  const isPaidMeasurement = data.measurementSource === "eagleview";
   const canGenerateEstimate = hasValidEagleViewMeasurement && !saving && !eagleViewLoading;
 
   const getSectionValidation = useCallback((sectionId: SectionId): { valid: boolean; message: string } => {
@@ -841,7 +843,7 @@ export default function RoofEstimatorWizard() {
         if (!hasValidEagleViewMeasurement) {
           return {
             valid: false,
-            message: eagleViewError || "Load valid EagleView roof area and pitch before continuing.",
+            message: "Enter the roof area and pitch (or load them from EagleView) before continuing.",
           };
         }
         return { valid: true, message: "" };
@@ -878,7 +880,7 @@ export default function RoofEstimatorWizard() {
         if (!hasValidEagleViewMeasurement) {
           return {
             valid: false,
-            message: eagleViewError || "Load valid EagleView roof area and pitch before generating the estimate.",
+            message: "Enter the roof area and pitch (or load them from EagleView) before generating the estimate.",
           };
         }
         return { valid: true, message: "" };
@@ -1062,7 +1064,7 @@ export default function RoofEstimatorWizard() {
 
   const buildPayload = useCallback((): SaveEstimatePayload => {
     if (!hasValidEagleViewMeasurement) {
-      throw new Error("Valid EagleView roof area and pitch are required before saving this estimate.");
+      throw new Error("Roof area and pitch are required before saving this estimate.");
     }
 
     return {
@@ -1075,7 +1077,7 @@ export default function RoofEstimatorWizard() {
       clientId: data.sourceType === "client" ? (data.clientId || null) : null,
       leadId: data.sourceType === "lead" ? (data.leadId || null) : null,
       pitch: data.pitch, roofType: data.roofType, stories: data.stories, layers: data.layers,
-      measurementSource: data.measurementSource || undefined, tearOffRequired: data.tearOffRequired,
+      measurementSource: data.measurementSource || "manual", tearOffRequired: data.tearOffRequired,
       photoUrls: data.photoUrls.length > 0 ? data.photoUrls : undefined,
       wastePercent: data.wastePercent,
       shingleType: data.shingleType, shinglePricePerSq: data.shinglePricePerSq,
@@ -1097,8 +1099,8 @@ export default function RoofEstimatorWizard() {
     if (completionInFlight.current) return;
     if (!hasValidEagleViewMeasurement) {
       toast({
-        title: "EagleView Data Required",
-        description: eagleViewError || "Load valid EagleView roof measurements before generating the estimate.",
+        title: "Roof Measurements Required",
+        description: "Enter the roof area and pitch (or load them from EagleView) before generating the estimate.",
         variant: "destructive",
       });
       return;
@@ -1109,7 +1111,7 @@ export default function RoofEstimatorWizard() {
     setCompletionError("");
     let chargeConfirmed = false;
     try {
-      try {
+      if (isPaidMeasurement) try {
         const balanceCheck = await checkBalance(ESTIMATE_COST);
         if (typeof balanceCheck?.sufficient !== "boolean"
           || !Number.isFinite(balanceCheck.currentBalance) || balanceCheck.currentBalance < 0
@@ -1138,7 +1140,7 @@ export default function RoofEstimatorWizard() {
         setEstimateId(savedId);
       }
 
-      try {
+      if (isPaidMeasurement) try {
         const charge = await chargeEstimate(savedId);
         if (!Number.isFinite(charge?.balance) || charge.balance < 0
           || charge.amountCharged !== ESTIMATE_COST
@@ -1169,28 +1171,16 @@ export default function RoofEstimatorWizard() {
         const existingQuotes = await getQuotes(relatedQuoteParams);
         linkedQuote = existingQuotes.data.find((quote) => quote.roofEstimateId === savedId) || null;
 
-        let nextQuoteNumber = linkedQuote?.quoteNumber || "";
-        if (!nextQuoteNumber) {
-          const customQuotes = await getQuotes({
-            search: "Quote-",
-            sortBy: "quoteNumber",
-            sortOrder: "desc",
-            limit: 100,
-          });
-          const maxCustomQuote = customQuotes.data.reduce(
-            (currentMax, quote) => Math.max(currentMax, parseCustomQuoteNumber(quote.quoteNumber)),
-            0,
-          );
-          const nextQuoteIndex = Math.max(maxCustomQuote, customQuotes.meta.total) + 1;
-          nextQuoteNumber = `Quote-${String(nextQuoteIndex).padStart(2, "0")}`;
-        }
-
+        // New quotes are numbered by the server's QT- generator, like every
+        // other quote (it used to invent "Quote-02").
         const quotePayload: Record<string, unknown> = {
           clientId: linkedClientId || null,
           leadId: linkedLeadId || null,
           validUntil: new Date(Date.now() + (30 * 24 * 60 * 60 * 1000)).toISOString(),
           currency: "CAD",
-          taxRate: 0,
+          // Pre-tax price with the estimate's tax rate, so the quote shows
+          // subtotal + tax instead of a tax-inclusive line at 0% tax.
+          taxRate: Number(data.taxPercent) || 0,
           discountAmount: 0,
           notes: data.notes?.trim() || `Generated from roof estimate ${estimateDocumentNumber}`,
           terms: "See attached estimate report for EagleView sandbox measurements and estimate context.",
@@ -1198,8 +1188,8 @@ export default function RoofEstimatorWizard() {
             {
               description: `Roofing quote for ${data.address}`,
               quantity: 1,
-              unitPrice: finalPrice,
-              total: finalPrice,
+              unitPrice: Math.round(preTotal * 100) / 100,
+              total: Math.round(preTotal * 100) / 100,
               sortOrder: 0,
             },
           ],
@@ -1208,10 +1198,7 @@ export default function RoofEstimatorWizard() {
 
         linkedQuote = linkedQuote
           ? await updateLinkedQuote(linkedQuote.id, quotePayload)
-          : await createQuote({
-            quoteNumber: nextQuoteNumber,
-            ...quotePayload,
-          });
+          : await createQuote(quotePayload);
       } catch (quoteError) {
         console.error("Failed to create linked quote for roof estimate", quoteError);
         throw new Error("Could not create the linked quote record.");
@@ -1329,7 +1316,7 @@ export default function RoofEstimatorWizard() {
           equipment: totalEquipmentCost,
           overheadLabel: `Overhead (${data.overheadPercent}%)`,
           overheadAmount,
-          profitLabel: `Profit (${data.profitMarginPercent}%)`,
+          profitLabel: `Profit (${data.profitMarginPercent}% markup)`,
           profitAmount,
           taxLabel: `Tax (${data.taxPercent}%)`,
           taxAmount,
@@ -1401,34 +1388,36 @@ export default function RoofEstimatorWizard() {
       // Completion is recorded only after payment and both document builds succeeded.
       await updateEstimate(savedId, { status: "completed", currentStep: 7 });
 
-      try {
-        const quotePdfBase64 = await blobToBase64(summaryPdfResult.blob);
-        await sendQuoteEmail(linkedQuote.id, {
-          recipient: {
-            name: data.clientName || "Client",
-            email: data.clientEmail || undefined,
-            phone: data.clientPhone || undefined,
-            company: data.clientCompany || undefined,
-            address: data.address || undefined,
-          },
-          attachment: {
-            filename: quotePdfFileName,
-            contentBase64: quotePdfBase64,
-            contentType: "application/pdf",
-          },
-          skipEstimateReportAttachment: true,
-        });
+      if (emailQuoteToClient) {
+        try {
+          const quotePdfBase64 = await blobToBase64(summaryPdfResult.blob);
+          await sendQuoteEmail(linkedQuote.id, {
+            recipient: {
+              name: data.clientName || "Client",
+              email: data.clientEmail || undefined,
+              phone: data.clientPhone || undefined,
+              company: data.clientCompany || undefined,
+              address: data.address || undefined,
+            },
+            attachment: {
+              filename: quotePdfFileName,
+              contentBase64: quotePdfBase64,
+              contentType: "application/pdf",
+            },
+            skipEstimateReportAttachment: true,
+          });
 
-        toast({
-          title: "📧 Quote Sent",
-          description: `Quote PDF emailed to ${data.clientEmail || data.clientName || "the client"}.`,
-        });
-      } catch (emailError: any) {
-        toast({
-          title: "Quote Email Not Sent",
-          description: emailError?.response?.data?.message || emailError?.message || "The estimate was generated, but the quote email could not be sent.",
-          variant: "destructive",
-        });
+          toast({
+            title: "📧 Quote Sent",
+            description: `Quote PDF emailed to ${data.clientEmail || data.clientName || "the client"}.`,
+          });
+        } catch (emailError: any) {
+          toast({
+            title: "Quote Email Not Sent",
+            description: emailError?.response?.data?.message || emailError?.message || "The estimate was generated, but the quote email could not be sent.",
+            variant: "destructive",
+          });
+        }
       }
 
       toast({ title: "Estimate Completed", description: `Estimate Report and ${linkedQuote.quoteNumber} are ready.` });
@@ -1441,7 +1430,7 @@ export default function RoofEstimatorWizard() {
       completionInFlight.current = false;
       setSaving(false);
     }
-  }, [buildPayload, companyProfile, eagleViewError, data, toast, navigate, totalMaterialCost, totalLaborCost, totalEquipmentCost, overheadAmount, profitAmount, taxAmount, finalPrice, hasValidEagleViewMeasurement, pricePerSquare, roofSquares]);
+  }, [buildPayload, companyProfile, eagleViewError, data, emailQuoteToClient, isPaidMeasurement, toast, navigate, totalMaterialCost, totalLaborCost, totalEquipmentCost, overheadAmount, profitAmount, taxAmount, finalPrice, preTotal, hasValidEagleViewMeasurement, pricePerSquare, roofSquares]);
 
   const previewImageUrl = !isLikelyPdfUrl(data.satelliteImageUrl) ? data.satelliteImageUrl : "";
   const obliquePreviewImages = normalizeEstimatePhotos(data.photoUrls);
@@ -1568,7 +1557,7 @@ export default function RoofEstimatorWizard() {
       tone: "var(--teal)",
       note: hasValidEagleViewMeasurement ? `${roofSquares.toFixed(1)} squares · ${data.pitch || "pitch —"}` : undefined,
     },
-    { id: "total", label: "Live Total", value: fmt(finalPrice), icon: "dollar", tone: "var(--green)" },
+    { id: "total", label: "Live Total (incl. tax)", value: fmt(finalPrice), icon: "dollar", tone: "var(--green)", note: `${fmt(preTotal)} before tax · profit ${fmt(profitAmount)}` },
     {
       id: "wallet",
       label: "Wallet Check",
@@ -1684,6 +1673,17 @@ export default function RoofEstimatorWizard() {
                     Previous
                   </button>
                 )}
+                {activeSection === "summary" && (
+                  <label style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer", fontSize: 13 }}>
+                    <input
+                      type="checkbox"
+                      checked={emailQuoteToClient}
+                      onChange={(e) => setEmailQuoteToClient(e.target.checked)}
+                      disabled={saving}
+                    />
+                    Email the quote to the client
+                  </label>
+                )}
                 {activeSection === "summary" ? (
                   <button type="button" className="btn accent re-generate" onClick={handleComplete} disabled={!canGenerateEstimate}>
                     <Icon name={saving ? "refresh" : "check"} size={16} className={saving ? "tpl-spin" : undefined} />
@@ -1767,7 +1767,7 @@ export default function RoofEstimatorWizard() {
                   <div className="re-total-sep" />
                   {[
                     { label: `Overhead (${data.overheadPercent}%)`, value: overheadAmount },
-                    { label: `Profit (${data.profitMarginPercent}%)`, value: profitAmount },
+                    { label: `Profit (${data.profitMarginPercent}% markup on costs · ${profitShareOfPrice}% of price)`, value: profitAmount },
                     { label: `Tax (${data.taxPercent}%)`, value: taxAmount },
                   ].map((r) => (
                     <div key={r.label} className="re-total-row sm">
@@ -2145,7 +2145,7 @@ function Step2Address({ data, up, onAddressInput, onSelectAddress, eagleViewLoad
       )}
 
       {/* Measurement source badge */}
-      {data.measurementSource && (
+      {data.measurementSource === "eagleview" && (
         <div style={{ marginBottom: 14, display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
           <span style={{
             padding: "3px 10px", borderRadius: 20, fontSize: 11, fontWeight: 600,
@@ -2476,6 +2476,8 @@ function Step6Profit({ data, up, subtotal, overheadAmount, profitAmount, taxAmou
   isCompact?: boolean;
   hideHeader?: boolean;
 }) {
+  const preTax = subtotal + overheadAmount + profitAmount;
+  const profitShareOfPrice = preTax > 0 ? Math.round((profitAmount / preTax) * 1000) / 10 : 0;
   return (
     <div>
       {!hideHeader && (
@@ -2487,7 +2489,7 @@ function Step6Profit({ data, up, subtotal, overheadAmount, profitAmount, taxAmou
 
       <div style={responsiveGrid(isCompact, "1fr 1fr 1fr")}>
         <Field label="Overhead %" compact={isCompact}><NumberInput value={data.overheadPercent} onChange={(v) => up("overheadPercent", v)} suffix="%" /></Field>
-        <Field label="Profit Margin %" compact={isCompact}><NumberInput value={data.profitMarginPercent} onChange={(v) => up("profitMarginPercent", v)} suffix="%" /></Field>
+        <Field label="Profit Markup % (on costs)" compact={isCompact}><NumberInput value={data.profitMarginPercent} onChange={(v) => up("profitMarginPercent", v)} suffix="%" /></Field>
         <Field label="Tax %" compact={isCompact}><NumberInput value={data.taxPercent} onChange={(v) => up("taxPercent", v)} suffix="%" /></Field>
       </div>
 
@@ -2500,7 +2502,7 @@ function Step6Profit({ data, up, subtotal, overheadAmount, profitAmount, taxAmou
         {[
           { label: "Subtotal (Materials + Labor + Extras)", value: subtotal },
           { label: `Overhead (${data.overheadPercent}%)`, value: overheadAmount },
-          { label: `Profit Margin (${data.profitMarginPercent}%)`, value: profitAmount },
+          { label: `Profit (${data.profitMarginPercent}% markup on costs · ${profitShareOfPrice}% of price)`, value: profitAmount },
           { label: `Tax (${data.taxPercent}%)`, value: taxAmount },
         ].map((r) => (
           <div key={r.label} style={{
@@ -2536,6 +2538,8 @@ function Step7Final({ data, totalMaterialCost, totalLaborCost, totalEquipmentCos
   isCompact?: boolean;
   hideHeader?: boolean;
 }) {
+  const preTax = finalPrice - taxAmount;
+  const profitShareOfPrice = preTax > 0 ? Math.round((profitAmount / preTax) * 1000) / 10 : 0;
   return (
     <div>
       {!hideHeader && (
@@ -2602,7 +2606,7 @@ function Step7Final({ data, totalMaterialCost, totalLaborCost, totalEquipmentCos
 
         {[
           { label: `Overhead (${data.overheadPercent}%)`, value: overheadAmount },
-          { label: `Profit (${data.profitMarginPercent}%)`, value: profitAmount },
+          { label: `Profit (${data.profitMarginPercent}% markup on costs · ${profitShareOfPrice}% of price)`, value: profitAmount },
           { label: `Tax (${data.taxPercent}%)`, value: taxAmount },
         ].map((r) => (
           <div key={r.label} style={{

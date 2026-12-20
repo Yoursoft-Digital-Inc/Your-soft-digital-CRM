@@ -26,7 +26,8 @@ import { DemoNotificationBell } from "./DemoNotificationBell";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { setDeviceFollowsSystemTheme, syncLegacyThemeStorage } from "@/lib/workspace-theme";
-import { routeCopy } from "./route-actions";
+import { routeActionPermissions, routeCopy } from "./route-actions";
+import { useHasPermission } from "@/hooks/usePermissionAccess";
 import { fromDemoPath } from "./navigation";
 import { useWorkspaceNavigation } from "./WorkspaceNavigation";
 import type { NavItem } from "./navigation";
@@ -189,7 +190,11 @@ export function WorkspaceTopBar({ onOpenSearch, onCreate, onSave, onExport }: Wo
   // Calendar events and meetings only carry high / medium / low.
   const isCalendarPriority = /^\/(?:calendar|meetings)(?:\/|$)/.test(workspacePath);
   const isLeadPriority = /^\/leads(?:\/|$)/.test(workspacePath);
-  const hideAction = "hideAction" in copy && copy.hideAction === true;
+  const actionPermissions = useMemo(() => routeActionPermissions(location.pathname), [location.pathname]);
+  const demo = isDemoPath(location.pathname);
+  const canPrimary = useHasPermission(actionPermissions.primary) || demo;
+  const canSecondary = useHasPermission(actionPermissions.secondary) || demo;
+  const hideAction = ("hideAction" in copy && copy.hideAction === true) || !canPrimary;
   // The filter only shows where a page listens for it; elsewhere it would change nothing.
   const showPriority = !("showPriority" in copy && copy.showPriority === false) && "priorityEvent" in copy && Boolean(copy.priorityEvent);
 
@@ -290,7 +295,7 @@ export function WorkspaceTopBar({ onOpenSearch, onCreate, onSave, onExport }: Wo
           </label>
         ) : null}
 
-        {"secondaryAction" in copy ? (
+        {"secondaryAction" in copy && canSecondary ? (
           <button
             type="button"
             className="pl-btn is-outline is-secondary"
@@ -303,7 +308,7 @@ export function WorkspaceTopBar({ onOpenSearch, onCreate, onSave, onExport }: Wo
           </button>
         ) : null}
 
-        {isCalendar ? (
+        {isCalendar && canPrimary ? (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button type="button" className="pl-btn is-solid" aria-label="Add calendar item" data-shortcut-ignore="true" style={{ "--i": 5 } as React.CSSProperties}>

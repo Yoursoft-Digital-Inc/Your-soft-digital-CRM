@@ -41,6 +41,7 @@ export function ProjectWizard({ editId, templateId }: { editId?: string; templat
     completionPercent,
     stageOptions,
     isStagesLoading,
+    stagesError,
     clientSearch,
     setClientSearch,
     clientOptions,
@@ -75,7 +76,7 @@ export function ProjectWizard({ editId, templateId }: { editId?: string; templat
   const renderStep = (stepId: ProjectWizardStepId) => {
     switch (stepId) {
       case "basic":
-        return <Step1BasicInfo stageOptions={stageOptions} isLoadingStages={isStagesLoading} />;
+        return <Step1BasicInfo stageOptions={stageOptions} isLoadingStages={isStagesLoading} stagesError={stagesError} />;
       case "clientSite":
         return (
           <Step2ClientSite
@@ -107,6 +108,7 @@ export function ProjectWizard({ editId, templateId }: { editId?: string; templat
             isSalesRepsLoading={isSalesRepsLoading}
             isCrewsLoading={isCrewsLoading}
             stageOptions={stageOptions}
+            clientOptions={clientOptions}
           />
         );
       default:

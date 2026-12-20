@@ -1,7 +1,7 @@
-import { PrismaClient, Prisma } from '@prisma/client';
+import { Prisma } from '@prisma/client';
+import { prisma } from '../../config/database';
 import { CreateProposalDto, UpdateProposalDto, ProposalQueryDto } from './proposals.dto';
 
-const prisma = new PrismaClient();
 
 // Standard include for Proposal queries (resolves lead, quote, createdBy)
 const PROPOSAL_INCLUDE = {

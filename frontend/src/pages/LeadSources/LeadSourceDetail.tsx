@@ -3,6 +3,7 @@
 // page head with status and actions, KPI strip, segmented sections, settings
 // rows with toggles, connection card and an event log table). Data loading,
 // saving, test/pause/resume and webhook secret handling are unchanged.
+import { canPerformAction } from "@/lib/access-control";
 import { useEffect, useState, type CSSProperties } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import api from "@/lib/axios";
@@ -85,6 +86,7 @@ interface LogEntry {
 const LeadSourceDetail = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
+    const canUpdateSource = canPerformAction("lead-sources", "update");
     const { toast } = useToast();
 
     const [source, setSource] = useState<SourceDetail | null>(null);
@@ -281,10 +283,12 @@ const LeadSourceDetail = () => {
                     {conn.label}
                 </Chip>
                 {source.status !== "ACTIVE" ? <Chip tone="amber">{source.status}</Chip> : null}
+                {canUpdateSource && (
                 <button type="button" className="btn outline" onClick={() => handleAction("test")}>
                     <TplIcon name="zap" size={16} /> Test
                 </button>
-                {source.status === "ACTIVE" ? (
+                )}
+                {!canUpdateSource ? null : source.status === "ACTIVE" ? (
                     <button type="button" className="btn outline" onClick={() => handleAction("pause")}>
                         <TplIcon name="pause" size={16} /> Pause
                     </button>
@@ -362,7 +366,7 @@ const LeadSourceDetail = () => {
                     {settingRow("Create Follow-Up Task", "Add a follow-up task, such as booking the inspection.", editCreateFollowupTask, setEditCreateFollowupTask, "check", 6)}
                     {settingRow("Notify Assigned Rep", "Send the assigned rep a notification.", editNotifyAssignee, setEditNotifyAssignee, "bell", 7)}
                     <div className="st-actions">
-                        <button type="button" className="btn accent" onClick={handleSave} disabled={saving}>
+                        <button type="button" className="btn accent" onClick={handleSave} disabled={saving || !canUpdateSource}>
                             <TplIcon name={saving ? "refresh" : "check"} size={16} stroke={2.4} className={saving ? "spin" : undefined} />
                             Save Changes
                         </button>
@@ -400,7 +404,7 @@ const LeadSourceDetail = () => {
                                     <button type="button" className="icon-btn" aria-label="Copy webhook secret" onClick={() => copyToClipboard(webhookSecret, "webhook-secret")} disabled={!webhookSecret}>
                                         <TplIcon name={copiedKey === "webhook-secret" ? "check" : "copy"} size={16} />
                                     </button>
-                                    <button type="button" className="btn outline sm" onClick={regenerateWebhookSecret} disabled={regeneratingSecret}>
+                                    <button type="button" className="btn outline sm" onClick={regenerateWebhookSecret} disabled={regeneratingSecret || !canUpdateSource}>
                                         <TplIcon name="refresh" size={14} className={regeneratingSecret ? "spin" : undefined} /> Regenerate
                                     </button>
                                 </span>

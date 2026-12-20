@@ -2,6 +2,7 @@ import { invoicesRepository } from './invoices.repository';
 import { DataAccessContext } from '../../common/access/data-access';
 import { toInvoiceResponseDto } from './invoices.dto';
 import type { CreateInvoiceDto, UpdateInvoiceDto, InvoiceQueryDto, RecordInvoicePaymentDto } from '@contracts/invoice';
+import { assertPublicHttpUrl } from '../../common/utils/safe-outbound-url';
 import { BadRequestError, ConflictError, NotFoundError, ServiceUnavailableError } from '../../common/errors/HttpErrors';
 import { ErrorCodes } from '../../common/errors/errorCodes';
 import { eventBus } from '../../common/events/event-bus';
@@ -17,12 +18,23 @@ import { stripeConnectService, type InvoiceCheckoutContext } from '../stripe-con
 import fs from 'fs/promises';
 import path from 'path';
 
+/** A stored upload path, refusing anything that resolves outside the upload folder. */
+function resolveInsideUploads(relativePath: string): string {
+    const root = path.resolve(config.upload.uploadPath);
+    const absolutePath = path.resolve(root, relativePath);
+    if (absolutePath !== root && !absolutePath.startsWith(root + path.sep)) {
+        throw new BadRequestError('Attachment path is outside the upload folder');
+    }
+    return absolutePath;
+}
+
 interface CompanyProfile {
     companyName: string;
     email?: string;
     phone?: string;
     address?: string;
     logoUrl?: string | null;
+    taxId?: string;
 }
 
 interface InvoiceEmailAttachment {
@@ -85,6 +97,8 @@ export class InvoicesService {
             phone: String(integrations.companyPhone ?? '') || undefined,
             address: String(integrations.companyAddress ?? '') || undefined,
             logoUrl: settings?.tenant?.logo || null,
+            // Business GST/HST number from Settings › Company (onboarding "Tax ID").
+            taxId: String(integrations.taxId ?? '') || undefined,
         };
     }
 
@@ -97,7 +111,12 @@ export class InvoicesService {
         const relativePath = value.startsWith('/uploads/')
             ? value.replace(/^\/uploads\/?/, '')
             : value.replace(/^\/+/, '');
-        const absolutePath = path.resolve(config.upload.uploadPath, relativePath);
+        let absolutePath: string;
+        try {
+            absolutePath = resolveInsideUploads(relativePath);
+        } catch {
+            return null;
+        }
         const extension = path.extname(absolutePath).toLowerCase();
         const mimeType = extension === '.png'
             ? 'image/png'
@@ -172,7 +191,7 @@ export class InvoicesService {
         const relativePath = storedPath.startsWith('/uploads/')
             ? storedPath.replace(/^\/uploads\/?/, '')
             : storedPath.replace(/^\/+/, '');
-        return path.resolve(config.upload.uploadPath, relativePath);
+        return resolveInsideUploads(relativePath);
     }
 
     private normalizeRoofPhotoCandidates(photos: unknown): InvoiceRoofAttachmentCandidate[] {
@@ -244,9 +263,12 @@ export class InvoicesService {
 
         if (/^https?:\/\//i.test(trimmedUrl)) {
             try {
+                // Only public internet hosts, and no redirects (a redirect
+                // could point back at an internal address).
+                await assertPublicHttpUrl(trimmedUrl);
                 const controller = new AbortController();
                 const timeout = setTimeout(() => controller.abort(), 12000);
-                const response = await fetch(trimmedUrl, { signal: controller.signal });
+                const response = await fetch(trimmedUrl, { signal: controller.signal, redirect: 'error' });
                 clearTimeout(timeout);
 
                 if (!response.ok) {
@@ -663,13 +685,21 @@ export class InvoicesService {
             company.address,
             company.phone,
             company.email,
+            company.taxId ? `GST/HST: ${company.taxId}` : null,
         ].filter(Boolean) as string[];
+        const billing = (invoice as any).billingAddress && typeof (invoice as any).billingAddress === 'object'
+            ? (invoice as any).billingAddress as { address?: string | null; city?: string | null; province?: string | null; postalCode?: string | null }
+            : null;
         const billToLines = [
             clientName,
             client?.companyName && client?.companyName !== clientName ? client.companyName : null,
-            this.joinAddress([client?.streetAddress, client?.city, client?.province, client?.postalCode, client?.country]),
+            // The address billed on this invoice wins over the client profile.
+            billing
+                ? this.joinAddress([billing.address, billing.city, billing.province, billing.postalCode])
+                : this.joinAddress([client?.streetAddress, client?.city, client?.province, client?.postalCode, client?.country]),
             client?.primaryPhone || null,
             client?.primaryEmail || null,
+            client?.gstHstNumber ? `GST/HST: ${client.gstHstNumber}` : null,
         ].filter(Boolean) as string[];
 
         const addressTitleY = 74;
@@ -721,25 +751,34 @@ export class InvoicesService {
         const totalsLabelX = pageWidth - 72;
         const totalsValueX = pageWidth - margin;
 
+        // Subtotal − discount + tax = total, so the discount must be shown
+        // for the figures to add up.
+        const discountValue = Number((invoice as any).discountAmount || 0);
+        const totalsRows: Array<[string, string]> = [['Subtotal', `${currency} ${subtotal}`]];
+        if (discountValue > 0) totalsRows.push(['Discount', `- ${currency} ${discountValue.toFixed(2)}`]);
+        totalsRows.push([`Tax${(invoice as any).taxRate ? ` (${Number((invoice as any).taxRate).toFixed(2)}%)` : ''}`, `${currency} ${taxAmount}`]);
+        totalsRows.push(['Total', `${currency} ${total}`]);
+        totalsRows.push(['Paid', `${currency} ${amountPaid}`]);
+
         doc.setFont('helvetica', 'normal');
         doc.setFontSize(10);
         doc.setTextColor(100, 116, 139);
-        doc.text('Subtotal', totalsLabelX, finalY + 12);
-        doc.text(`${currency} ${subtotal}`, totalsValueX, finalY + 12, { align: 'right' });
-        doc.text(`Tax${(invoice as any).taxRate ? ` (${Number((invoice as any).taxRate).toFixed(2)}%)` : ''}`, totalsLabelX, finalY + 19);
-        doc.text(`${currency} ${taxAmount}`, totalsValueX, finalY + 19, { align: 'right' });
-        doc.text('Paid', totalsLabelX, finalY + 26);
-        doc.text(`${currency} ${amountPaid}`, totalsValueX, finalY + 26, { align: 'right' });
+        let totalsY = finalY + 12;
+        for (const [label, value] of totalsRows) {
+            doc.text(label, totalsLabelX, totalsY);
+            doc.text(value, totalsValueX, totalsY, { align: 'right' });
+            totalsY += 7;
+        }
 
         doc.setDrawColor(226, 232, 240);
-        doc.line(totalsLabelX, finalY + 30, totalsValueX, finalY + 30);
+        doc.line(totalsLabelX, totalsY - 3, totalsValueX, totalsY - 3);
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(12);
         doc.setTextColor(15, 23, 42);
-        doc.text('Amount Due', totalsLabelX, finalY + 37);
-        doc.text(`${currency} ${amountDue}`, totalsValueX, finalY + 37, { align: 'right' });
+        doc.text('Amount Due', totalsLabelX, totalsY + 4);
+        doc.text(`${currency} ${amountDue}`, totalsValueX, totalsY + 4, { align: 'right' });
 
-        let notesY = finalY + 52;
+        let notesY = totalsY + 19;
         if ((invoice as any).notes) {
             doc.setFont('helvetica', 'bold');
             doc.setFontSize(10);
@@ -790,6 +829,11 @@ export class InvoicesService {
     async update(id: string, tenantId: string, data: UpdateInvoiceDto) {
         const existing = await invoicesRepository.findById(id, tenantId);
         if (!existing) throw new NotFoundError('Invoice not found', ErrorCodes.RESOURCE_NOT_FOUND);
+        // Paid states come from recorded payments (payments / mark-paid), not an edit.
+        const nextStatus = (data as any).status as string | undefined;
+        if (nextStatus && ['PAID', 'PARTIALLY_PAID'].includes(nextStatus) && nextStatus !== (existing as any).status) {
+            throw new BadRequestError('Record a payment to mark an invoice paid');
+        }
         const invoice = await invoicesRepository.update(id, tenantId, data);
         const dto = toInvoiceResponseDto(invoice);
 

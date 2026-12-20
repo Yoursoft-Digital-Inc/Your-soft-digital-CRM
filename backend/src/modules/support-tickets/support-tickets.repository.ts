@@ -322,7 +322,7 @@ export class SupportTicketsRepository {
         include: ticketInclude,
       });
       if (!existing) {
-        throw new Error('Ticket not found');
+        throw new NotFoundError('Ticket not found');
       }
 
       if (existing.status === status) {
@@ -356,7 +356,7 @@ export class SupportTicketsRepository {
         include: ticketInclude,
       });
       if (!existing) {
-        throw new Error('Ticket not found');
+        throw new NotFoundError('Ticket not found');
       }
 
       if ((existing.assignee || null) === assignee) {
@@ -427,7 +427,7 @@ export class SupportTicketsRepository {
         include: ticketInclude,
       });
       if (!existing) {
-        throw new Error('Ticket not found');
+        throw new NotFoundError('Ticket not found');
       }
 
       await tx.ticketMessage.create({
@@ -477,7 +477,7 @@ export class SupportTicketsRepository {
       include: ticketInclude,
     });
     if (!existing) {
-      throw new Error('Ticket not found');
+      throw new NotFoundError('Ticket not found');
     }
 
     await prisma.supportTicket.update({
@@ -494,7 +494,7 @@ export class SupportTicketsRepository {
       include: ticketInclude,
     });
     if (!existing) {
-      throw new Error('Ticket not found');
+      throw new NotFoundError('Ticket not found');
     }
 
     await prisma.supportTicket.update({

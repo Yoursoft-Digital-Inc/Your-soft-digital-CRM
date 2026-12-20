@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { localDateStamp } from "@/pages/reports/report-dates";
 import { useTheme } from "next-themes";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
@@ -55,7 +56,7 @@ import {
 import { useWorkspaceBranding } from "@/features/settings/context/workspace-branding";
 import { writeStoredNotificationPreferences } from "@/features/settings/lib/notification-preferences";
 import { getUserLocalizationSnapshot } from "@/lib/user-localization";
-import { setDeviceFollowsSystemTheme, syncLegacyThemeStorage } from "@/lib/workspace-theme";
+import { isDeviceFollowingSystemTheme, readStoredWorkspaceTheme, setDeviceFollowsSystemTheme, syncLegacyThemeStorage } from "@/lib/workspace-theme";
 import useIsMobile from "@/hooks/useIsMobile";
 import { isDemoPath } from "@/features/demo/DemoContext";
 import { ACCENTS, readAppearancePrefs, updateAppearancePrefs, type AppearancePrefs } from "@/lib/appearance-prefs";
@@ -66,7 +67,7 @@ import { TwoStepDialog, parseTwoStepChallenge, type TwoStepChallenge } from "@/f
 import { useSettingsConfirmation } from "@/features/settings/components/useSettingsConfirmation";
 import { BillingPlanSelectionNotice } from "@/components/billing/BillingPlanSelectionNotice";
 import { SuspendUsersDialog } from "@/features/users/components/SuspendUsersDialog";
-import { useHasPermission } from "@/hooks/usePermissionAccess";
+import { useHasAnyPermission, useHasPermission } from "@/hooks/usePermissionAccess";
 import { useStripeBilling } from "@/features/billing/useStripeBilling";
 import { getBillingAccessContext } from "@/features/billing/services/stripe-billing-service";
 import "./settings-planora.css";
@@ -152,7 +153,14 @@ const reverseRouteMap: Record<SettingsTab, string> = {
 };
 
 const timezones = [
+  // Canadian zones first: ZODO serves Canadian roofing companies.
+  "America/St_Johns",
+  "America/Halifax",
   "America/Toronto",
+  "America/Winnipeg",
+  "America/Regina",
+  "America/Edmonton",
+  "America/Vancouver",
   "America/New_York",
   "America/Chicago",
   "America/Los_Angeles",
@@ -193,13 +201,14 @@ const statusTone: Record<string, string> = { active: "green", invited: "amber", 
 
 const strOptions = (values: readonly string[]) => values.map((value) => ({ value, label: value }));
 
-const notificationItems: Array<{ key: keyof NotificationSettings; label: string; description: string; icon: string }> = [
+// comingSoon: saved but nothing sends it yet, so the switch is shown off and locked.
+const notificationItems: Array<{ key: keyof NotificationSettings; label: string; description: string; icon: string; comingSoon?: boolean }> = [
   { key: "emailNotifications", label: "Email notifications", description: "Receive task, lead, and workflow updates by email.", icon: "mail" },
   { key: "pushNotifications", label: "Push notifications", description: "Send push notifications to connected devices.", icon: "phone" },
   { key: "desktopNotifications", label: "Desktop notifications", description: "Show browser desktop notifications while signed in.", icon: "monitor" },
   { key: "notificationSound", label: "Notification sound", description: "Play a sound when a new CRM notification arrives.", icon: "bell" },
-  { key: "weeklyDigest", label: "Weekly digest", description: "Send a weekly workspace summary.", icon: "chart" },
-  { key: "productUpdates", label: "Product updates", description: "Receive release notes and product announcements.", icon: "sparkle" },
+  { key: "weeklyDigest", label: "Weekly digest", description: "Send a weekly workspace summary.", icon: "chart", comingSoon: true },
+  { key: "productUpdates", label: "Product updates", description: "Receive release notes and product announcements.", icon: "sparkle", comingSoon: true },
 ];
 
 function getErrorMessage(error: unknown): string {
@@ -257,15 +266,22 @@ function formatBillingStatus(status: string): string {
   return normalized.replace(/_/g, " ");
 }
 
+// Saving SMTP/IMAP and sending a test email are allowed with any of these (see settings.routes).
+const MAILBOX_SAVE_PERMISSIONS = ["settings.manage-integrations", "emails.view", "emails.send"];
+
 function SaveButton({
   onClick,
   loading,
   label = "Save changes",
+  allowed = true,
 }: {
   onClick: () => void;
   loading: boolean;
   label?: string;
+  /** Hidden when the role cannot save this section; the server would refuse it. */
+  allowed?: boolean;
 }) {
+  if (!allowed) return null;
   return (
     <button type="button" className="btn accent" onClick={onClick} disabled={loading}>
       <Icon name={loading ? "refresh" : "check"} size={16} stroke={2.4} className={loading ? "spin" : undefined} />
@@ -337,6 +353,14 @@ export default function SettingsPage() {
   const [billingDraft, setBillingDraft] = useState<BillingDraftState | null>(null);
   const [billingInvoices, setBillingInvoices] = useState<BillingInvoice[]>([]);
   const canManageBilling = useHasPermission("settings.update");
+  const hasSettingsUpdate = useHasPermission("settings.update");
+  const hasManageIntegrations = useHasPermission("settings.manage-integrations");
+  const hasMailboxAccess = useHasAnyPermission(MAILBOX_SAVE_PERMISSIONS);
+  const hasUsersCreate = useHasPermission("users.create");
+  const canUpdateSettings = demoMode || hasSettingsUpdate;
+  const canManageTemplates = demoMode || hasManageIntegrations;
+  const canSaveMailbox = demoMode || hasMailboxAccess;
+  const canInviteMembers = demoMode || hasUsersCreate;
   const [emailSettings, setEmailSettings] = useState<EmailSettings | null>(null);
   const [security, setSecurity] = useState<SecuritySettings | null>(null);
   const savedMfaEnabled = useRef(false);
@@ -491,8 +515,13 @@ export default function SettingsPage() {
 
     if (generalResult.status === "fulfilled") {
       setGeneral(generalResult.value);
-      setTheme(generalResult.value.theme);
-      syncLegacyThemeStorage(generalResult.value.theme);
+      // Opening Settings must not override this device's Light/Dark/System choice;
+      // the workspace default only applies where the device has not chosen one
+      // (same rule as App.tsx) or when an admin saves it.
+      if (!readStoredWorkspaceTheme() && !isDeviceFollowingSystemTheme()) {
+        setTheme(generalResult.value.theme);
+        syncLegacyThemeStorage(generalResult.value.theme);
+      }
     }
     if (companyResult.status === "fulfilled") setCompany(companyResult.value);
     if (billingVersion === billingReadVersion.current) {
@@ -839,7 +868,7 @@ export default function SettingsPage() {
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       anchor.href = url;
-      anchor.download = `audit-logs-${new Date().toISOString().slice(0, 10)}.csv`;
+      anchor.download = `audit-logs-${localDateStamp()}.csv`;
       anchor.click();
       URL.revokeObjectURL(url);
     } catch (error) {
@@ -979,7 +1008,7 @@ export default function SettingsPage() {
             </div>
           </div>
           <div className="st-actions">
-            <SaveButton onClick={handleSaveGeneral} loading={savingSection === "general"} />
+            <SaveButton allowed={canUpdateSettings} onClick={handleSaveGeneral} loading={savingSection === "general"} />
           </div>
         </div>
       </Card>
@@ -1012,10 +1041,12 @@ export default function SettingsPage() {
                   }
                 }}
               />
-              <button type="button" className="btn soft sm" onClick={() => logoInputRef.current?.click()} disabled={savingSection === "logo"}>
-                <Icon name={savingSection === "logo" ? "refresh" : "upload"} size={14} className={savingSection === "logo" ? "spin" : undefined} />
-                {savingSection === "logo" ? "Uploading..." : "Upload logo"}
-              </button>
+              {canUpdateSettings ? (
+                <button type="button" className="btn soft sm" onClick={() => logoInputRef.current?.click()} disabled={savingSection === "logo"}>
+                  <Icon name={savingSection === "logo" ? "refresh" : "upload"} size={14} className={savingSection === "logo" ? "spin" : undefined} />
+                  {savingSection === "logo" ? "Uploading..." : "Upload logo"}
+                </button>
+              ) : null}
             </div>
             <div className="form st-fields rv" style={iv(2)}>
               <div className="field-row">
@@ -1050,7 +1081,7 @@ export default function SettingsPage() {
                 </Field>
               </div>
               <div className="st-actions">
-                <SaveButton onClick={handleSaveCompany} loading={savingSection === "company"} />
+                <SaveButton allowed={canUpdateSettings} onClick={handleSaveCompany} loading={savingSection === "company"} />
               </div>
             </div>
           </div>
@@ -1367,7 +1398,7 @@ export default function SettingsPage() {
             </Field>
             <div className="st-actions stp-split-actions">
               <StatusLine ok={smtp.configured} okText="SMTP configured for your account" badText="SMTP incomplete for your account" />
-              <SaveButton onClick={handleSaveSmtp} loading={savingSection === "smtp"} />
+              <SaveButton allowed={canSaveMailbox} onClick={handleSaveSmtp} loading={savingSection === "smtp"} />
             </div>
           </div>
         </Card>
@@ -1399,7 +1430,7 @@ export default function SettingsPage() {
             </div>
             <div className="st-actions stp-split-actions">
               <StatusLine ok={imap.configured} okText="IMAP configured for your account" badText="IMAP incomplete for your account" />
-              <SaveButton onClick={handleSaveImap} loading={savingSection === "imap"} />
+              <SaveButton allowed={canSaveMailbox} onClick={handleSaveImap} loading={savingSection === "imap"} />
             </div>
           </div>
         </Card>
@@ -1412,10 +1443,12 @@ export default function SettingsPage() {
                 <Field label="Send a test email">
                   <input className="input" type="email" value={testEmailAddress} onChange={(event) => setTestEmailAddress(event.target.value)} />
                 </Field>
-                <button type="button" className="btn soft block" onClick={handleSendTestEmail} disabled={savingSection === "test-email"}>
-                  <Icon name={savingSection === "test-email" ? "refresh" : "send"} size={15} className={savingSection === "test-email" ? "spin" : undefined} />
-                  {savingSection === "test-email" ? "Sending..." : "Send test email"}
-                </button>
+                {canSaveMailbox ? (
+                  <button type="button" className="btn soft block" onClick={handleSendTestEmail} disabled={savingSection === "test-email"}>
+                    <Icon name={savingSection === "test-email" ? "refresh" : "send"} size={15} className={savingSection === "test-email" ? "spin" : undefined} />
+                    {savingSection === "test-email" ? "Sending..." : "Send test email"}
+                  </button>
+                ) : null}
               </div>
               <span className="field-label st-tpl-label">Templates</span>
               <div className="st-tpl-list">
@@ -1445,7 +1478,7 @@ export default function SettingsPage() {
                   <textarea className="input st-tall" value={selectedTemplate.bodyText} onChange={(event) => updateTemplate({ bodyText: event.target.value })} />
                 </Field>
                 <div className="st-actions">
-                  <SaveButton onClick={handleSaveTemplate} loading={savingSection === "template"} label="Save template" />
+                  <SaveButton allowed={canManageTemplates} onClick={handleSaveTemplate} loading={savingSection === "template"} label="Save template" />
                 </div>
               </div>
             ) : (
@@ -1492,7 +1525,7 @@ export default function SettingsPage() {
               />
             </Field>
             <div className="st-actions">
-              <SaveButton onClick={handleSaveSecurity} loading={savingSection === "security"} />
+              <SaveButton allowed={canUpdateSettings} onClick={handleSaveSecurity} loading={savingSection === "security"} />
             </div>
           </div>
         </Card>
@@ -1693,12 +1726,12 @@ export default function SettingsPage() {
       <Card className="st-card" d={120}>
         <CardHead title="Notification Preferences" sub={`Choose which product and workflow notifications your workspace should receive. ${notificationsOn} of ${notificationItems.length} on.`} />
         {notificationItems.map((item, index) => (
-          <SettingRow key={item.key} icon={item.icon} i={index + 1} title={item.label} body={item.description}>
-            <Toggle on={Boolean(notifications[item.key])} label={item.label} onChange={(next: boolean) => void toggleNotification(item.key, next)} />
+          <SettingRow key={item.key} icon={item.icon} i={index + 1} title={item.comingSoon ? `${item.label} (Coming soon)` : item.label} body={item.description}>
+            <Toggle on={item.comingSoon ? false : Boolean(notifications[item.key])} disabled={item.comingSoon} label={item.label} onChange={(next: boolean) => void toggleNotification(item.key, next)} />
           </SettingRow>
         ))}
         <div className="st-actions">
-          <SaveButton onClick={handleSaveNotifications} loading={savingSection === "notifications"} />
+          <SaveButton allowed={canUpdateSettings} onClick={handleSaveNotifications} loading={savingSection === "notifications"} />
         </div>
       </Card>
     ) : (
@@ -1732,10 +1765,12 @@ export default function SettingsPage() {
               </Field>
             </div>
             <div className="st-actions">
-              <button type="button" className="btn accent" onClick={handleInviteUser} disabled={savingSection === "invite"}>
-                <Icon name={savingSection === "invite" ? "refresh" : "userPlus"} size={15} className={savingSection === "invite" ? "spin" : undefined} />
-                {savingSection === "invite" ? "Inviting..." : "Invite member"}
-              </button>
+              {canInviteMembers ? (
+                <button type="button" className="btn accent" onClick={handleInviteUser} disabled={savingSection === "invite"}>
+                  <Icon name={savingSection === "invite" ? "refresh" : "userPlus"} size={15} className={savingSection === "invite" ? "spin" : undefined} />
+                  {savingSection === "invite" ? "Inviting..." : "Invite member"}
+                </button>
+              ) : null}
             </div>
           </div>
         </Card>

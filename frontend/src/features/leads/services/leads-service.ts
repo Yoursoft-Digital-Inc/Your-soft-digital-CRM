@@ -172,6 +172,15 @@ export async function deleteLead(id: string | number): Promise<void> {
     await api.delete(`/leads/${id}`);
 }
 
+/** Start the estimation workflow for a qualified lead (AI estimate, physical inspection, or both). */
+export async function setLeadEstimationMethod(
+    id: string | number,
+    estimationMethod: 'PHYSICAL_INSPECTION' | 'AI_ESTIMATION' | 'BOTH',
+): Promise<LeadEntity> {
+    const response = await api.patch(`/leads/${id}/estimation-method`, { estimationMethod });
+    return extractApiData<LeadEntity>(response.data);
+}
+
 export async function updateLeadStatus(
     id: string | number,
     status: LeadStatus,

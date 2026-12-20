@@ -40,7 +40,9 @@ export function createApp(): Application {
   // TRUST PROXY (required for correct client IP behind Nginx/reverse proxy)
   // Without this, req.ip returns the proxy's IP → rate limiting blocks ALL users
   // =========================================================================
-  app.set('trust proxy', 1);
+  // Only believe X-Forwarded-For when the request really came through a proxy on this machine or
+  // a private network (nginx). A client hitting the port directly cannot fake its IP this way.
+  app.set('trust proxy', 'loopback, linklocal, uniquelocal');
 
   // =========================================================================
   // SECURITY MIDDLEWARE

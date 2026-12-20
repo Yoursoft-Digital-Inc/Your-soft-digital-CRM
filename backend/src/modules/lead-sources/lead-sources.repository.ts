@@ -1,4 +1,6 @@
 import { prisma } from '../../config/database';
+import { buildLeadWebhookUrl } from './webhook-url';
+import { generateWebhookSecret, hashWebhookSecret } from '../../common/utils/webhook-secret';
 import { Prisma } from '@prisma/client';
 import { CreateLeadSourceDto, UpdateLeadSourceDto, LeadSourceQueryDto } from './lead-sources.dto';
 import crypto from 'crypto';
@@ -30,9 +32,10 @@ export class LeadSourcesRepository {
    */
   async create(tenantId: string, data: CreateLeadSourceDto) {
     const slug = this.generateSlug(data.name);
-    const webhookSecret = crypto.randomBytes(32).toString('hex');
+    // Stored hashed; the plain secret is shown once when the user regenerates it.
+    const webhookSecret = hashWebhookSecret(generateWebhookSecret());
     const sourceId = crypto.randomUUID();
-    const webhookUrl = `${process.env.API_BASE_URL || 'https://api.zodo.ca'}/api/v1/webhooks/leads/${sourceId}`;
+    const webhookUrl = buildLeadWebhookUrl(sourceId);
 
     return prisma.leadSource.create({
       data: {
@@ -248,15 +251,18 @@ export class LeadSourcesRepository {
   /**
    * Regenerate webhook secret for a source
    */
-  async regenerateWebhookSecret(id: string, tenantId: string) {
+  async regenerateWebhookSecret(id: string, tenantId: string, requestOrigin?: string) {
     const existing = await prisma.leadSource.findFirst({ where: { id, tenantId } });
     if (!existing) throw new Error('Lead source not found');
 
-    const webhookSecret = crypto.randomBytes(32).toString('hex');
-    return prisma.leadSource.update({
+    const webhookSecret = generateWebhookSecret();
+    const updated = await prisma.leadSource.update({
       where: { id_tenantId: { id, tenantId } },
-      data: { webhookSecret },
+      // Rebuild the URL too, so a copy restored from another environment stops pointing there.
+      data: { webhookSecret: hashWebhookSecret(webhookSecret), webhookUrl: buildLeadWebhookUrl(id, requestOrigin) },
     });
+    // Return the plain secret once, for the user to copy; only its hash is stored.
+    return { ...updated, webhookSecret };
   }
 
   /**

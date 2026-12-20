@@ -1,5 +1,8 @@
 import { prisma } from '../../config/database';
 import { Decimal } from '@prisma/client/runtime/library';
+import { getTenantTimezone } from '../../common/utils/tenant-time';
+import { listBuckets, paidRevenueSeries, startOfLocalMonth, sumPaidRevenue } from '../../common/utils/paid-revenue';
+import { getDealsWon } from '../../common/utils/deals-won';
 
 // ─── Status mapping ────────────────────────────────────────────────────────────
 // WON  → COMPLETED
@@ -17,13 +20,25 @@ function toNumber(val: Decimal | number | null | undefined): number {
   return typeof val === 'number' ? val : Number(val);
 }
 
-function buildDateFilter(dateFrom?: string, dateTo?: string) {
+// The browser sends the user's local day bounds as full ISO timestamps
+// (e.g. 2026-12-20T00:00:00+05:30 → ...T18:30:00.000Z), so "today" is the
+// user's today, not the server's UTC day. A bare YYYY-MM-DD is still accepted
+// and covers that whole UTC day.
+export function buildDateFilter(dateFrom?: string, dateTo?: string) {
   const filter: Record<string, Date> = {};
-  if (dateFrom) filter.gte = new Date(dateFrom);
+  if (dateFrom) {
+    const d = new Date(dateFrom);
+    if (!Number.isNaN(d.getTime())) filter.gte = d;
+  }
   if (dateTo) {
     const d = new Date(dateTo);
-    d.setHours(23, 59, 59, 999);
-    filter.lte = d;
+    if (!Number.isNaN(d.getTime())) {
+      if (!dateTo.includes('T')) d.setUTCHours(23, 59, 59, 999);
+      filter.lte = d;
+    }
+  }
+  if (filter.gte && filter.lte && filter.gte > filter.lte) {
+    [filter.gte, filter.lte] = [filter.lte, filter.gte];
   }
   return Object.keys(filter).length > 0 ? filter : undefined;
 }
@@ -52,7 +67,7 @@ class ReportsService {
   // 1. Sales Summary
   // ───────────────────────────────────────────────────────────────────────────
   async getSalesSummary(tenantId: string, filters: ReportFilters) {
-    const where: any = { tenantId, deletedAt: null };
+    const where: any = { tenantId, deletedAt: null, NOT: { status: 'ARCHIVED' } };
     const createdAtFilter = buildDateFilter(filters.dateFrom, filters.dateTo);
     if (createdAtFilter) where.createdAt = createdAtFilter;
     if (filters.salesRepId) where.salesRepId = filters.salesRepId;
@@ -68,18 +83,22 @@ class ReportsService {
       },
     });
 
+    // Revenue = payments received in the range (by payment date). Won deals
+    // and their contract value are reported separately (#119).
+    const totalRevenue = await sumPaidRevenue(tenantId, createdAtFilter, { salesRepId: filters.salesRepId });
+
     const totalProjects = projects.length;
     let completedProjects = 0;
     let cancelledProjects = 0;
     let openProjects = 0;
-    let totalRevenue = 0;
+    let dealsWonValue = 0;
     let totalCycleDays = 0;
     let cycleCount = 0;
 
     for (const p of projects) {
       if ((WON_STATUSES as readonly string[]).includes(p.status)) {
         completedProjects++;
-        totalRevenue += toNumber(p.contractValue);
+        dealsWonValue += toNumber(p.contractValue);
         // cycle time
         const closedDate = p.completedAt || p.actualEndDate;
         if (closedDate) {
@@ -97,14 +116,21 @@ class ReportsService {
     const decidedProjects = completedProjects + cancelledProjects;
     const winRate = decidedProjects > 0 ? Math.round((completedProjects / decidedProjects) * 1000) / 10 : 0;
     const avgDealCycle = cycleCount > 0 ? Math.round((totalCycleDays / cycleCount) * 10) / 10 : 0;
-    const avgDealSize = completedProjects > 0 ? Math.round(totalRevenue / completedProjects) : 0;
+    // Deals won: the shared definition (lead WON or quote/proposal signed or
+    // accepted in the range), the same figure Analytics shows (#119).
+    // Completed jobs stay a separate count.
+    const won = await getDealsWon(tenantId, createdAtFilter, { salesRepId: filters.salesRepId });
+    const avgDealSize = won.dealsWon > 0 ? Math.round(won.dealsWonValue / won.dealsWon) : 0;
 
     return {
       totalProjects,
       completedProjects,
       cancelledProjects,
       openProjects,
-      totalRevenue: Math.round(totalRevenue * 100) / 100,
+      totalRevenue,
+      dealsWon: won.dealsWon,
+      dealsWonValue: won.dealsWonValue,
+      completedJobsValue: Math.round(dealsWonValue * 100) / 100,
       winRate,
       avgDealCycle,
       avgDealSize,
@@ -115,7 +141,7 @@ class ReportsService {
   // 2. Sales Rep Performance
   // ───────────────────────────────────────────────────────────────────────────
   async getSalesRepPerformance(tenantId: string, filters: ReportFilters) {
-    const where: any = { tenantId, deletedAt: null, salesRepId: { not: null } };
+    const where: any = { tenantId, deletedAt: null, NOT: { status: 'ARCHIVED' }, salesRepId: { not: null } };
     const createdAtFilter = buildDateFilter(filters.dateFrom, filters.dateTo);
     if (createdAtFilter) where.createdAt = createdAtFilter;
     if (filters.salesRepId) where.salesRepId = filters.salesRepId;
@@ -145,7 +171,7 @@ class ReportsService {
       wonProjects: number;
       lostProjects: number;
       openProjects: number;
-      revenue: number;
+      wonValue: number;
       pipeline: number;
     }> = {};
 
@@ -159,7 +185,7 @@ class ReportsService {
           wonProjects: 0,
           lostProjects: 0,
           openProjects: 0,
-          revenue: 0,
+          wonValue: 0,
           pipeline: 0,
         };
       }
@@ -169,7 +195,7 @@ class ReportsService {
 
       if ((WON_STATUSES as readonly string[]).includes(p.status)) {
         g.wonProjects++;
-        g.revenue += val;
+        g.wonValue += val;
       } else if ((LOST_STATUSES as readonly string[]).includes(p.status)) {
         g.lostProjects++;
       } else {
@@ -178,14 +204,19 @@ class ReportsService {
       }
     }
 
-    return Object.values(grouped).map((g) => {
+    // Revenue per rep = payments received on invoices of the rep's jobs.
+    const groups = Object.values(grouped);
+    const paid = await Promise.all(groups.map((g) => sumPaidRevenue(tenantId, createdAtFilter, { salesRepId: g.salesRepId })));
+
+    return groups.map((g, index) => {
       const decided = g.wonProjects + g.lostProjects;
       return {
         ...g,
-        revenue: Math.round(g.revenue * 100) / 100,
+        revenue: paid[index],
+        wonValue: Math.round(g.wonValue * 100) / 100,
         pipeline: Math.round(g.pipeline * 100) / 100,
         winRate: decided > 0 ? Math.round((g.wonProjects / decided) * 1000) / 10 : 0,
-        avgDealSize: g.wonProjects > 0 ? Math.round(g.revenue / g.wonProjects) : 0,
+        avgDealSize: g.wonProjects > 0 ? Math.round(g.wonValue / g.wonProjects) : 0,
       };
     }).sort((a, b) => b.revenue - a.revenue);
   }
@@ -197,44 +228,26 @@ class ReportsService {
     tenantId: string,
     filters: ReportFilters & { granularity?: 'week' | 'month' },
   ) {
-    const where: any = {
-      tenantId,
-      deletedAt: null,
-      status: { in: [...WON_STATUSES] },
-    };
-    const createdAtFilter = buildDateFilter(filters.dateFrom, filters.dateTo);
-    if (createdAtFilter) where.createdAt = createdAtFilter;
-    if (filters.salesRepId) where.salesRepId = filters.salesRepId;
+    // Paid revenue by payment date, bucketed in the tenant's timezone (ISO
+    // weeks start Monday). `count` is the number of payments received.
+    const granularity = filters.granularity === 'week' ? 'week' : 'month';
+    const timeZone = await getTenantTimezone(tenantId);
+    const now = new Date();
+    const range = buildDateFilter(filters.dateFrom, filters.dateTo) ?? { gte: startOfLocalMonth(now, timeZone, 11) };
+    const rows = await paidRevenueSeries(tenantId, range, granularity, timeZone, { salesRepId: filters.salesRepId });
+    const byBucket = new Map(rows.map((row) => [row.bucket, row]));
 
-    const projects = await prisma.project.findMany({
-      where,
-      select: { contractValue: true, completedAt: true, createdAt: true },
-      orderBy: { createdAt: 'asc' },
+    const keys = range.gte
+      ? listBuckets(range.gte, range.lte ?? now, granularity, timeZone)
+      : rows.map((row) => row.bucket);
+    return keys.map((key) => {
+      const row = byBucket.get(key);
+      return {
+        period: granularity === 'month' ? key.slice(0, 7) : key,
+        revenue: row?.revenue ?? 0,
+        count: row?.count ?? 0,
+      };
     });
-
-    const granularity = filters.granularity || 'month';
-    const buckets: Record<string, { period: string; revenue: number; count: number }> = {};
-
-    for (const p of projects) {
-      const date = p.completedAt || p.createdAt;
-      let key: string;
-      if (granularity === 'week') {
-        const d = new Date(date);
-        const dayOfWeek = d.getDay();
-        const diff = d.getDate() - dayOfWeek + (dayOfWeek === 0 ? -6 : 1);
-        const monday = new Date(d.setDate(diff));
-        key = monday.toISOString().split('T')[0];
-      } else {
-        key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
-      }
-      if (!buckets[key]) buckets[key] = { period: key, revenue: 0, count: 0 };
-      buckets[key].revenue += toNumber(p.contractValue);
-      buckets[key].count++;
-    }
-
-    return Object.values(buckets)
-      .sort((a, b) => a.period.localeCompare(b.period))
-      .map((b) => ({ ...b, revenue: Math.round(b.revenue * 100) / 100 }));
   }
 
   // ───────────────────────────────────────────────────────────────────────────
@@ -247,19 +260,20 @@ class ReportsService {
         this.getSalesRepPerformance(tenantId, filters),
       ]);
 
-      const totalRevenue = revenueSeries.reduce((sum, point) => sum + point.revenue, 0);
-      const completedProjects = revenueSeries.reduce((sum, point) => sum + point.count, 0);
-      const avgDealSize = completedProjects > 0 ? totalRevenue / completedProjects : 0;
+      const summary = await this.getSalesSummary(tenantId, filters);
+      const paymentCount = revenueSeries.reduce((sum, point) => sum + point.count, 0);
 
       const summarySection = [
         'Metric,Value',
-        `${escapeCsv('Total Revenue')},${escapeCsv(Math.round(totalRevenue * 100) / 100)}`,
-        `${escapeCsv('Completed Projects')},${escapeCsv(completedProjects)}`,
-        `${escapeCsv('Average Deal Size')},${escapeCsv(Math.round(avgDealSize * 100) / 100)}`,
+        `${escapeCsv('Revenue (paid)')},${escapeCsv(summary.totalRevenue)}`,
+        `${escapeCsv('Payments received')},${escapeCsv(paymentCount)}`,
+        `${escapeCsv('Deals won')},${escapeCsv(summary.dealsWon)}`,
+        `${escapeCsv('Deals won value')},${escapeCsv(summary.dealsWonValue)}`,
+        `${escapeCsv('Average Deal Size')},${escapeCsv(summary.avgDealSize)}`,
       ];
 
       const revenueSection = [
-        'Period,Revenue,Completed Projects',
+        'Period,Revenue (paid),Payments',
         ...revenueSeries.map((point) => (
           [
             escapeCsv(point.period),
@@ -270,11 +284,12 @@ class ReportsService {
       ];
 
       const repsSection = [
-        'Rep Name,Won Projects,Revenue,Avg Deal Size,Open Pipeline',
+        'Rep Name,Won Projects,Won Value,Revenue (paid),Avg Deal Size,Open Pipeline',
         ...reps.map((rep) => (
           [
             escapeCsv(rep.name),
             escapeCsv(rep.wonProjects),
+            escapeCsv(rep.wonValue),
             escapeCsv(rep.revenue),
             escapeCsv(rep.avgDealSize),
             escapeCsv(rep.pipeline),
@@ -286,7 +301,7 @@ class ReportsService {
     }
 
     const reps = await this.getSalesRepPerformance(tenantId, filters);
-    const header = 'Rep Name,Total Projects,Won,Lost,Open,Win Rate (%),Revenue,Avg Deal Size,Pipeline';
+    const header = 'Rep Name,Total Projects,Won,Lost,Open,Win Rate (%),Won Value,Revenue (paid),Avg Deal Size,Pipeline';
     const rows = reps.map((r) =>
       [
         escapeCsv(r.name),
@@ -295,6 +310,7 @@ class ReportsService {
         escapeCsv(r.lostProjects),
         escapeCsv(r.openProjects),
         escapeCsv(r.winRate),
+        escapeCsv(r.wonValue),
         escapeCsv(r.revenue),
         escapeCsv(r.avgDealSize),
         escapeCsv(r.pipeline),
@@ -308,7 +324,7 @@ class ReportsService {
   // ───────────────────────────────────────────────────────────────────────────
   async getSalesReps(tenantId: string) {
     const reps = await prisma.project.findMany({
-      where: { tenantId, deletedAt: null, salesRepId: { not: null } },
+      where: { tenantId, deletedAt: null, NOT: { status: 'ARCHIVED' }, salesRepId: { not: null } },
       select: { salesRepId: true },
       distinct: ['salesRepId'],
     });

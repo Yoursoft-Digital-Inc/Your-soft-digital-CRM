@@ -7,6 +7,11 @@ import {
   mergeWhereWithAccess,
 } from '../../common/access/data-access';
 
+export const INACTIVE_LEAD_STATUSES: LeadStatus[] = [
+  'DUPLICATE', 'UNQUALIFIED', 'NO_RESPONSE', 'OUT_OF_SERVICE_AREA', 'FUTURE_FOLLOW_UP', 'DORMANT_PROPOSAL',
+];
+export const PIPELINE_COLUMN_LIMIT = 100;
+
 export class LeadsRepository {
   // Default includes for lead queries
   private readonly defaultInclude = {
@@ -309,18 +314,26 @@ export class LeadsRepository {
     };
     const where = mergeWhereWithAccess(baseWhere, buildLeadAccessWhere(dataAccess));
 
-    const statuses: LeadStatus[] = ['NEW', 'CONTACTED', 'QUALIFIED', 'PROPOSAL', 'NEGOTIATION', 'WON', 'LOST'];
+    // Every status has a column; the closed-without-a-sale statuses share an "Inactive" one.
+    // Each column returns its newest PIPELINE_COLUMN_LIMIT leads; count/totalValue cover all of them.
+    const columns: Array<{ status: LeadStatus | 'INACTIVE'; statuses: LeadStatus[] }> = [
+      ...(['NEW', 'CONTACTED', 'QUALIFIED', 'PROPOSAL', 'NEGOTIATION', 'WON', 'LOST'] as LeadStatus[])
+        .map((status) => ({ status, statuses: [status] })),
+      { status: 'INACTIVE', statuses: INACTIVE_LEAD_STATUSES },
+    ];
 
     const pipeline = await Promise.all(
-      statuses.map(async (status) => {
+      columns.map(async ({ status, statuses }) => {
+        const columnWhere: Prisma.LeadWhereInput = { AND: [where, { status: { in: statuses } }] };
         const [leads, aggregation] = await Promise.all([
           prisma.lead.findMany({
-            where: { ...where, status },
+            where: columnWhere,
             include: this.defaultInclude,
             orderBy: { createdAt: 'desc' },
+            take: PIPELINE_COLUMN_LIMIT,
           }),
           prisma.lead.aggregate({
-            where: { ...where, status },
+            where: columnWhere,
             _count: { id: true },
             _sum: { potentialValue: true },
           }),

@@ -4,6 +4,7 @@ import path from 'path';
 import { v4 as uuidv4 } from 'uuid';
 import { Request } from 'express';
 import { config } from '../../config';
+import { BadRequestError } from '../../common/errors/HttpErrors';
 
 const BLOCKED_EXTENSIONS = new Set([
     '.exe', '.bat', '.cmd', '.sh', '.ps1', '.msi', '.dll', '.com', '.vbs',
@@ -31,7 +32,7 @@ const storage = multer.diskStorage({
 const fileFilter = (_req: Request, file: Express.Multer.File, cb: multer.FileFilterCallback) => {
     const ext = path.extname(file.originalname).toLowerCase();
     if (BLOCKED_EXTENSIONS.has(ext)) {
-        cb(new Error(`File type ${ext} is not allowed for security reasons`));
+        cb(new BadRequestError(`File type ${ext} is not allowed for security reasons`));
         return;
     }
 

@@ -224,32 +224,38 @@ const mapProfileToEmployee = (profile: EmployeeProfileEntity, departments: Depar
   };
 };
 
-const buildEmployeePayload = (data: EmployeeFormPayload, departmentName?: string) => ({
-  firstName: data.firstName.trim(),
-  lastName: data.lastName.trim(),
-  email: data.email.trim().toLowerCase(),
-  phone: data.phone.trim(),
-  department: departmentName || null,
-  position: data.position.trim(),
-  hireDate: data.joinDate ? new Date(`${data.joinDate}T00:00:00.000Z`).toISOString() : null,
-  employmentType: data.employmentType,
-  employmentStatus: data.status,
-  isActive: data.status !== 'inactive',
-  salary: data.salary ? Number(data.salary) : null,
-  skills: parseSkills(data.skills),
-  address: {
-    street: data.street?.trim() || '',
-    city: data.city?.trim() || '',
-    state: data.state?.trim() || '',
-    zipCode: data.zipCode?.trim() || '',
-    country: data.country?.trim() || '',
-  },
-  emergencyContact: {
-    name: data.emergencyName?.trim() || '',
-    relationship: data.emergencyRelationship?.trim() || '',
-    phone: data.emergencyPhone?.trim() || '',
-  },
-});
+const blankToNull = (value?: string | null) => {
+  const trimmed = value?.trim();
+  return trimmed ? trimmed : null;
+};
+
+// PUT /employees/me accepts only the fields an employee may change about
+// themselves; position, department, hire date and salary are admin-managed.
+// Optional fields left empty are sent as null so they don't fail validation.
+const buildEmployeePayload = (data: EmployeeFormPayload) => {
+  const address = {
+    street: blankToNull(data.street),
+    city: blankToNull(data.city),
+    state: blankToNull(data.state),
+    zipCode: blankToNull(data.zipCode),
+    country: blankToNull(data.country),
+  };
+  const emergencyContact = {
+    name: blankToNull(data.emergencyName),
+    relationship: blankToNull(data.emergencyRelationship),
+    phone: blankToNull(data.emergencyPhone),
+  };
+
+  return {
+    firstName: data.firstName.trim(),
+    lastName: data.lastName.trim(),
+    email: data.email.trim().toLowerCase(),
+    phone: blankToNull(data.phone),
+    skills: parseSkills(data.skills),
+    address,
+    emergencyContact,
+  };
+};
 
 const persistProfileSession = (profile: EmployeeProfileEntity) => {
   try {
@@ -453,12 +459,8 @@ const ProfilePage: React.FC = () => {
     : 0;
 
   const handleEditProfile = async (data: EmployeeFormPayload) => {
-    const selectedDepartment = ensureDepartmentOption(departments, profile).find(
-      (department) => department.id === data.departmentId,
-    );
-
     try {
-      const updatedProfile = await updateMyEmployeeProfile(buildEmployeePayload(data, selectedDepartment?.name));
+      const updatedProfile = await updateMyEmployeeProfile(buildEmployeePayload(data));
       setProfile(updatedProfile);
       setDepartments((current) => ensureDepartmentOption(current, updatedProfile));
       persistProfileSession(updatedProfile);
@@ -669,6 +671,7 @@ const ProfilePage: React.FC = () => {
         departments={ensureDepartmentOption(departments, profile)}
         onSubmit={handleEditProfile}
         editingEmployee={editableEmployee}
+        selfService
       />
     </TplPage>
   );

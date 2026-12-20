@@ -16,6 +16,6 @@ router.get('/:id', requirePermission(PERMISSIONS.GROUPS_VIEW), validate(groupIdS
 router.put('/:id', requirePermission(PERMISSIONS.GROUPS_UPDATE), validate(groupIdSchema), validate(updateGroupSchema), groupsController.update.bind(groupsController));
 router.delete('/:id', requirePermission(PERMISSIONS.GROUPS_DELETE), validate(groupIdSchema), groupsController.delete.bind(groupsController));
 router.post('/:id/members', requirePermission(PERMISSIONS.GROUPS_UPDATE), validate(groupIdSchema), validate(addMembersSchema), groupsController.addMembers.bind(groupsController));
-router.delete('/:id/members/:clientId', requirePermission(PERMISSIONS.GROUPS_UPDATE), validate(groupIdSchema), validate(removeMembersSchema), groupsController.removeMembers.bind(groupsController));
+router.delete('/:id/members/:clientId', requirePermission(PERMISSIONS.GROUPS_UPDATE), validate(removeMembersSchema), groupsController.removeMembers.bind(groupsController));
 
 export default router;

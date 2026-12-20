@@ -9,12 +9,13 @@ import { logger } from '../../common/utils/logger';
 import { notificationsService } from '../notifications/notifications.service';
 import { tasksService } from '../tasks/tasks.service';
 import { activityLogger } from '../../common/services/activity-logger.service';
+import { generateQuoteNumber } from './quotes.repository';
 
 // ── Proposal Automation Service ─────────────────────────────────────────
 //
 // Automates the proposal lifecycle:
 //   1. reports.ready     → Auto-create a draft quote/proposal
-//   2. proposal.accepted → Move lead to WON, trigger deal conversion
+//   2. proposal.accepted → Move lead to WON (Stage 5 performs the conversion)
 //   3. proposal.declined → Move lead to LOST, notify rep
 //
 // Uses the existing QuotesService for CRUD and the LeadsService for
@@ -40,6 +41,17 @@ export class ProposalAutomationService {
         logger.info('[ProposalAutomation] reports.ready received', ctx);
 
         try {
+            // Idempotent: reports.ready can fire again (another report, a
+            // re-run estimate); keep the proposal the lead already has.
+            const existingQuote = await prisma.quote.findFirst({
+                where: { tenantId: event.tenantId, leadId: event.leadId, status: { notIn: ['REJECTED', 'EXPIRED'] } },
+                select: { id: true },
+            });
+            if (existingQuote) {
+                logger.info('[ProposalAutomation] Lead already has a proposal, skipping auto-draft', { ...ctx, quoteId: existingQuote.id });
+                return;
+            }
+
             // 1. Gather estimation data for proposal line items
             const lineItems: Array<{
                 description: string;
@@ -160,9 +172,8 @@ export class ProposalAutomationService {
                 return;
             }
 
-            // 3. Generate quote number
-            const quoteCount = await prisma.quote.count({ where: { tenantId: event.tenantId } });
-            const quoteNumber = `QT-${new Date().getFullYear()}-${String(quoteCount + 1).padStart(4, '0')}`;
+            // 3. Generate quote number (next free number; count+1 collides after a delete)
+            const quoteNumber = await generateQuoteNumber(event.tenantId);
 
             // 4. Create draft quote
             const total = lineItems.reduce((sum, item) => sum + item.total, 0);
@@ -310,30 +321,15 @@ export class ProposalAutomationService {
                 logger.info('[ProposalAutomation] Lead moved to WON', ctx);
             }
 
-            // 3. Emit deal.won event for downstream conversion
+            // 3. Conversion (client, job, deposit invoice) is owned by the
+            //    Stage 5 workflow, which also listens to proposal.accepted.
+            //    Emitting deal.won here started a second, parallel conversion
+            //    (DealConversionService) and duplicated the client and job.
             const leadName = `${lead.firstName} ${lead.lastName}`;
-            eventBus.emit('deal.won', {
-                tenantId: event.tenantId,
-                leadId: event.leadId,
-                leadName,
-                quoteId: event.quoteId,
-                total: event.total,
-                ownerUserId: lead.assignedTo?.userId,
-                ownerId: lead.assignedToId || undefined,
-            });
 
-            // 4. Notify sales rep
-            if (lead.assignedTo?.userId) {
-                await notificationsService.create({
-                    title: '🎉 Proposal Accepted!',
-                    message: `"${leadName}" has accepted proposal ${event.quoteNumber}! Deal value: $${event.total.toLocaleString()}. Conversion to client is in progress.`,
-                    type: 'SUCCESS',
-                    userId: lead.assignedTo.userId,
-                    tenantId: event.tenantId,
-                    actionUrl: `/leads/${event.leadId}`,
-                    actionLabel: 'View Lead',
-                });
-            }
+            // 4. The sales rep is notified once, by the Stage 5 workflow
+            //    ("Proposal Signed!"); a second "Proposal Accepted!" here
+            //    told the same person twice.
 
             // 5. Audit trail
             activityLogger.log({
@@ -365,6 +361,9 @@ export class ProposalAutomationService {
                     firstName: true,
                     lastName: true,
                     status: true,
+                    email: true,
+                    companyName: true,
+                    assignedToId: true,
                     assignedTo: { select: { userId: true } },
                 },
             });
@@ -375,6 +374,24 @@ export class ProposalAutomationService {
                 await prisma.lead.update({
                     where: { id: event.leadId },
                     data: { status: 'LOST' },
+                });
+                // Same status event and timeline entry as a manual change.
+                eventBus.emit('lead.statusChanged', {
+                    tenantId: event.tenantId,
+                    leadId: lead.id,
+                    leadName: `${lead.firstName} ${lead.lastName}`,
+                    oldStatus: lead.status,
+                    newStatus: 'LOST',
+                    ownerId: lead.assignedToId || undefined,
+                    ownerUserId: lead.assignedTo?.userId || undefined,
+                    email: lead.email || undefined,
+                    companyName: lead.companyName || undefined,
+                });
+                activityLogger.log({
+                    tenantId: event.tenantId, entityType: 'Lead', entityId: lead.id,
+                    action: 'STATUS_CHANGE', module: 'leads',
+                    description: `Status: ${lead.status} → LOST (proposal ${event.quoteNumber} declined)`,
+                    metadata: { oldStatus: lead.status, newStatus: 'LOST', quoteId: event.quoteId },
                 });
             }
 
@@ -393,9 +410,22 @@ export class ProposalAutomationService {
                 });
             }
 
-            // 3. Create follow-up task
+            // 3. Follow-up task for the proposal's creator (else the lead
+            //    owner), on the lead's timeline.
             const dueDate = new Date();
             dueDate.setDate(dueDate.getDate() + 2);
+            const [proposalRecord, quoteRecord] = await Promise.all([
+                (prisma as any).proposal.findFirst({
+                    where: { tenantId: event.tenantId, quoteId: event.quoteId, leadId: event.leadId },
+                    select: { createdById: true },
+                    orderBy: { createdAt: 'desc' },
+                }).catch(() => null),
+                prisma.quote.findFirst({
+                    where: { tenantId: event.tenantId, id: event.quoteId },
+                    select: { createdById: true },
+                }).catch(() => null),
+            ]);
+            const followUpOwner = proposalRecord?.createdById || lead.assignedToId || quoteRecord?.createdById || null;
 
             await tasksService.create(event.tenantId, {
                 title: `📞 Follow up on declined proposal: ${leadName}`,
@@ -410,8 +440,19 @@ export class ProposalAutomationService {
                 ].join('\n'),
                 priority: 'HIGH',
                 dueDate,
-                assignedToId: lead.assignedTo?.userId ? undefined : null,
+                assignedToId: followUpOwner,
+                leadId: event.leadId,
             });
+
+            await prisma.leadActivity.create({
+                data: {
+                    leadId: event.leadId,
+                    type: 'status_change',
+                    title: `Proposal ${event.quoteNumber} declined`,
+                    description: `The customer declined proposal ${event.quoteNumber}. The lead is now LOST and a follow-up task was created.`,
+                    metadata: { quoteId: event.quoteId, quoteNumber: event.quoteNumber, trigger: 'proposal.declined' },
+                },
+            }).catch((err: any) => logger.warn('[ProposalAutomation] Lead timeline entry failed', { ...ctx, err: err?.message }));
 
             // 4. Audit trail
             activityLogger.log({

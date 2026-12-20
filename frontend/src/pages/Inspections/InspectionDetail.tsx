@@ -383,6 +383,9 @@ const InspectionDetail = () => {
     });
     const [recommendation, setRecommendation] = useState("no_action");
     const [inspectorNotes, setInspectorNotes] = useState("");
+    // Eaves/rakes as loaded: saving untouched measurements must not rewrite
+    // the stored eave length.
+    const loadedEavesRakes = useRef("");
 
     // Damage assessment state
     const [roofField, setRoofField] = useState({ condition: "good", hailSize: "", hitCount: "" });
@@ -564,12 +567,17 @@ const InspectionDetail = () => {
             predominant: "",
             hipRidge: data.ridgeLength?.toString() || "",
             valley: data.valleyLength?.toString() || "",
-            eavesRakes: ((data.eaveLength || 0) + (data.rakeLength || 0)).toString() || "",
+            eavesRakes: data.eaveLength == null && data.rakeLength == null
+                ? ""
+                : ((data.eaveLength || 0) + (data.rakeLength || 0)).toString(),
             flashing: "",
             gutters: "",
         });
 
         setInspectorNotes(data.inspectorNotes || "");
+        loadedEavesRakes.current = data.eaveLength == null && data.rakeLength == null
+            ? ""
+            : ((data.eaveLength || 0) + (data.rakeLength || 0)).toString();
 
         // Damage assessment
         const stormDamage = data.stormDamageFound || false;
@@ -626,9 +634,10 @@ const InspectionDetail = () => {
         try {
             const payload: Record<string, unknown> = {
                 inspectorNotes,
-                overallCondition: roofField.condition,
+                // Don't write a default condition / rating the user never set.
+                overallCondition: inspection.overallCondition || roofField.condition !== "good" ? roofField.condition : null,
                 hailSizeFound: roofField.hailSize,
-                overallDamageRating: roofField.hitCount || (damageChecks.hail ? "HIGH" : damageChecks.wind ? "MODERATE" : "LOW"),
+                overallDamageRating: roofField.hitCount || (damageChecks.hail ? "HIGH" : damageChecks.wind ? "MODERATE" : (inspection.overallDamageRating ?? null)),
                 flashingCondition: flashings.step,
                 gutterCondition: guttersState.condition,
                 deckingCondition: decking.condition,
@@ -639,14 +648,17 @@ const InspectionDetail = () => {
                 roofPitch: measurements.pitch || null,
                 ridgeLength: measurements.hipRidge ? parseFloat(measurements.hipRidge) : null,
                 valleyLength: measurements.valley ? parseFloat(measurements.valley) : null,
-                eaveLength: measurements.eavesRakes ? parseFloat(measurements.eavesRakes) : null,
+                ...(measurements.eavesRakes !== loadedEavesRakes.current && {
+                    eaveLength: measurements.eavesRakes ? parseFloat(measurements.eavesRakes) : null,
+                }),
                 ventilationType: [
                     ventilation.ridgeVent ? "ridge" : null,
                     ventilation.soffitVent ? "soffit" : null,
                     ventilation.boxVents ? "box" : null,
                 ].filter(Boolean).join(", ") || null,
                 recommendation,
-                estimateStatus: isComplete ? "completed" : "pending",
+                // Saving notes on a completed report keeps it completed.
+                estimateStatus: isComplete ? "completed" : (inspection.estimateStatus || "pending"),
             };
 
             const updated = await updateInspection(inspection.id, payload);

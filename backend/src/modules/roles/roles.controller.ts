@@ -1,3 +1,4 @@
+import { assertCanEditRole, assertCanGrantPermissions } from '../../common/utils/role-guard';
 import { Request, Response, NextFunction } from 'express';
 import { rolesService } from './roles.service';
 import { sendSuccess, sendCreated, sendNoContent } from '../../common/utils/responseFormatter';
@@ -6,6 +7,7 @@ import { sanitizeBody } from '../../common/utils/sanitize-body';
 export class RolesController {
     async create(req: Request, res: Response, next: NextFunction): Promise<void> {
         try {
+            await assertCanGrantPermissions(req, req.body?.permissionIds);
             const role = await rolesService.create(req.context.tenantId, sanitizeBody(req.body));
             sendCreated(res, role, 'Role created');
         } catch (e) { next(e); }
@@ -27,6 +29,7 @@ export class RolesController {
 
     async update(req: Request, res: Response, next: NextFunction): Promise<void> {
         try {
+            await assertCanEditRole(req, req.context.tenantId, req.params.id, { name: req.body?.name, permissionIds: req.body?.permissionIds });
             const role = await rolesService.update(req.params.id, req.context.tenantId, sanitizeBody(req.body));
             sendSuccess(res, role, 'Role updated');
         } catch (e) { next(e); }
@@ -34,6 +37,7 @@ export class RolesController {
 
     async delete(req: Request, res: Response, next: NextFunction): Promise<void> {
         try {
+            await assertCanEditRole(req, req.context.tenantId, req.params.id, { deleting: true });
             await rolesService.delete(req.params.id, req.context.tenantId);
             sendNoContent(res);
         } catch (e) { next(e); }

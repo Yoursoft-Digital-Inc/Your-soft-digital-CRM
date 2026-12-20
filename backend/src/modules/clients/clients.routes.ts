@@ -55,7 +55,8 @@ router.post(
     clientsController.create.bind(clientsController)
 );
 
-router.use('/:id', requireAccessibleClient());
+// The permission check runs first so a missing permission is a 403; the record check
+// then answers 404 for records outside the user's scope or company.
 
 /**
  * @swagger
@@ -69,6 +70,7 @@ router.use('/:id', requireAccessibleClient());
 router.get(
     '/:id',
     requirePermission(PERMISSIONS.CLIENTS_VIEW),
+    requireAccessibleClient(),
     validate(clientIdSchema),
     clientsController.getById.bind(clientsController)
 );
@@ -85,6 +87,7 @@ router.get(
 router.put(
     '/:id',
     requirePermission(PERMISSIONS.CLIENTS_UPDATE),
+    requireAccessibleClient(),
     validate(clientIdSchema),
     validate(updateClientSchema),
     clientsController.update.bind(clientsController)
@@ -102,6 +105,7 @@ router.put(
 router.delete(
     '/:id',
     requirePermission(PERMISSIONS.CLIENTS_DELETE),
+    requireAccessibleClient(),
     validate(clientIdSchema),
     clientsController.delete.bind(clientsController)
 );

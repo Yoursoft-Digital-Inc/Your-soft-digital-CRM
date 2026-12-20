@@ -1,7 +1,7 @@
-import { PrismaClient, Prisma } from '@prisma/client';
+import { Prisma } from '@prisma/client';
+import { prisma } from '../../config/database';
 import { CreateApplicationDto, UpdateApplicationDto, ApplicationQueryDto } from './applications.dto';
 
-const prisma = new PrismaClient();
 
 const applicationInclude = {
     files: { select: { id: true, name: true, mimeType: true, size: true } },

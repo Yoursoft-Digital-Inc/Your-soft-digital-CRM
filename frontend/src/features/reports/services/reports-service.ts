@@ -1,4 +1,5 @@
 import api from "@/lib/axios";
+import { localDateStamp } from "@/pages/reports/report-dates";
 
 // ─── Types ──────────────────────────────────────────────────────────────────────
 
@@ -7,7 +8,11 @@ export interface SalesSummary {
   completedProjects: number;
   cancelledProjects: number;
   openProjects: number;
+  /** Revenue (paid): payments received on invoices in the range. */
   totalRevenue: number;
+  /** Completed jobs and their contract value — separate from revenue. */
+  dealsWon?: number;
+  dealsWonValue?: number;
   winRate: number;
   avgDealCycle: number;
   avgDealSize: number;
@@ -20,7 +25,10 @@ export interface SalesRepPerformance {
   wonProjects: number;
   lostProjects: number;
   openProjects: number;
+  /** Revenue (paid) on invoices of this rep's jobs. */
   revenue: number;
+  /** Contract value of the rep's completed jobs. */
+  wonValue?: number;
   pipeline: number;
   winRate: number;
   avgDealSize: number;
@@ -90,7 +98,63 @@ export async function exportReportCsv(
   const url = window.URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `${reportType}-report-${new Date().toISOString().split("T")[0]}.csv`;
+  a.download = `${reportType}-report-${localDateStamp()}.csv`;
   a.click();
   window.URL.revokeObjectURL(url);
+}
+
+// ─── Custom report (#114) ───────────────────────────────────────────────────────
+
+export type CustomGroupBy = "day" | "week" | "month";
+export type CustomArea = "city" | "region" | "fsa";
+
+export interface CustomReportParams {
+  groupBy?: CustomGroupBy;
+  area?: CustomArea;
+  from?: string;
+  to?: string;
+  areaValue?: string;
+  leadSourceId?: string;
+  salesRepId?: string;
+}
+
+export interface CustomReportRow {
+  period: string;
+  area: string;
+  leadsCreated: number;
+  jobsCreated: number;
+  jobsWon: number;
+  contractValue: number;
+  revenue: number;
+  outstanding: number;
+}
+
+export interface CustomReport {
+  groupBy: CustomGroupBy | null;
+  area: CustomArea | null;
+  timeZone: string;
+  /** Currency of the invoices in the range (workspace default when mixed). */
+  currency?: string | null;
+  from: string | null;
+  to: string | null;
+  rows: CustomReportRow[];
+  totals: Omit<CustomReportRow, "period" | "area">;
+}
+
+/** Aggregated on the server (SQL); the page never sums a capped list. */
+export async function getCustomReport(params: CustomReportParams): Promise<CustomReport> {
+  const clean = Object.fromEntries(Object.entries(params).filter(([, value]) => value !== undefined && value !== ""));
+  const response = await api.get("/reports/custom", { params: clean });
+  const data = extractData<Partial<CustomReport> | null>(response.data);
+  const empty = { leadsCreated: 0, jobsCreated: 0, jobsWon: 0, contractValue: 0, revenue: 0, outstanding: 0 };
+  return {
+    groupBy: data?.groupBy ?? null,
+    area: data?.area ?? null,
+    timeZone: data?.timeZone ?? "",
+    currency: typeof data?.currency === "string" ? data.currency : null,
+    from: data?.from ?? null,
+    to: data?.to ?? null,
+    rows: Array.isArray(data?.rows) ? data!.rows! : [],
+    totals: { ...empty, ...(data?.totals ?? {}) },
+  };
 }

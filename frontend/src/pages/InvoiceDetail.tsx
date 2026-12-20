@@ -56,7 +56,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { InvoiceEntity } from "@/features/invoices/services/invoice-service";
+import { buildDuplicateInvoicePayload, invoiceErrorMessage, type InvoiceEntity } from "@/features/invoices/services/invoice-service";
 import { InvoicePaymentLink } from "@/features/billing/components/InvoicePaymentLink";
 import { Card, Chip, PageHead } from "@/components/planora/tpl/ui";
 import TplIcon from "@/components/planora/tpl/Icon";
@@ -213,8 +213,8 @@ const InvoiceDetailPage = () => {
       toast({ title: "Invoice Sent!", description: `Invoice ${invoice.invoiceNumber} has been sent.` });
       const updated = await getInvoiceById(invoice.id);
       setInvoice(updated);
-    } catch {
-      toast({ title: "Error", description: "Failed to send invoice.", variant: "destructive" });
+    } catch (error) {
+      toast({ title: "Invoice not sent", description: invoiceErrorMessage(error, "Failed to send invoice."), variant: "destructive" });
     } finally {
       setActionLoading(null);
     }
@@ -276,30 +276,29 @@ const InvoiceDetailPage = () => {
     }
     setActionLoading("duplicate");
     try {
-      const duplicate = await createInvoice({
+      const duplicate = await createInvoice(buildDuplicateInvoicePayload({
         clientId: invoice.client.id,
-        invoiceNumber: `INV-${Date.now().toString().slice(-6)}`,
-        invoiceDate: new Date().toISOString(),
-        dueDate: invoice.dueDate || new Date(Date.now() + 30 * 86400000).toISOString(),
-        currency: invoice.currency || "CAD",
+        invoiceDate: invoice.issueDate || invoice.createdAt,
+        dueDate: invoice.dueDate,
+        currency: invoice.currency,
         taxRate: invoice.taxRate,
-        discountAmount: invoice.discountAmount || 0,
+        discountAmount: invoice.discountAmount,
         notes: invoice.notes,
-        items: invoice.items.map((item, index) => ({
-          description: item.description,
-          quantity: item.quantity,
-          unitPrice: item.unitPrice,
-          amount: item.amount,
-          sortOrder: index,
+        items: invoice.items.map((item) => ({
+          description: item.description || "",
+          quantity: item.quantity ?? 0,
+          unitPrice: item.unitPrice ?? 0,
+          amount: item.amount ?? 0,
         })),
-      } as any);
+      }));
       toast({
         title: "Invoice Duplicated",
         description: `Created ${duplicate.invoiceNumber}.`,
       });
       navigate(`/invoice/${duplicate.id}/edit`);
-    } catch {
-      toast({ title: "Error", description: "Failed to duplicate invoice.", variant: "destructive" });
+    } catch (error) {
+      const reason = (error as { response?: { data?: { message?: unknown } } })?.response?.data?.message;
+      toast({ title: "Error", description: typeof reason === "string" && reason.trim() ? reason : "Failed to duplicate invoice.", variant: "destructive" });
     } finally {
       setActionLoading(null);
     }
@@ -309,7 +308,7 @@ const InvoiceDetailPage = () => {
     if (!invoice) return;
     setActionLoading("download");
     try {
-      await downloadInvoicePdf(invoice.id);
+      await downloadInvoicePdf(invoice.id, invoice.invoiceNumber ? `${invoice.invoiceNumber}.pdf` : undefined);
       toast({ title: "Downloaded", description: "PDF downloaded successfully." });
     } catch {
       toast({ title: "Error", description: "Failed to download PDF.", variant: "destructive" });

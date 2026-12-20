@@ -58,6 +58,10 @@ export interface UserResponseDto {
   department: string | null;
   position: string | null;
   membershipStatus: 'active' | 'invited' | 'suspended';
+  /** Sign-ins recorded in the audit log (list endpoint only). */
+  loginCount?: number;
+  /** Has a live session active in the last 15 minutes (list endpoint only). */
+  isOnline?: boolean;
   createdAt: Date;
   updatedAt: Date;
 }

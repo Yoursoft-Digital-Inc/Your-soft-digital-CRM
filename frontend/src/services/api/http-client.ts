@@ -1,7 +1,7 @@
 import axios, { AxiosHeaders } from "axios";
 import { observeGuidanceRequest, observeGuidanceResponse } from "@/features/guidance/events";
 import type { AxiosAdapter, AxiosResponse, InternalAxiosRequestConfig } from "axios";
-import { getAccessToken, clearAuthSession } from "@/features/auth/lib/auth-storage";
+import { getAccessToken, clearAuthSession, getRefreshToken, updateStoredTokens } from "@/features/auth/lib/auth-storage";
 import { API_BASE_URL, normalizeApiEndpoint } from "@/services/api";
 import { getUserLocalizationSnapshot } from "@/lib/user-localization";
 import { BLOCKED_MESSAGE, isDemoPath, showDemoBlockedToast } from "@/features/demo/demo-safety";
@@ -459,6 +459,16 @@ function demoReadData(rawUrl: string): unknown {
   if (url.includes("/reports/sales-rep-performance")) return demoEnvelope([{ salesRepId: "demo-user", name: "Demo Admin", totalProjects: 11, wonProjects: 4, lostProjects: 1, openProjects: 6, revenue: 84500, pipeline: 54000, winRate: 32, avgDealSize: 18750 }]);
   if (url.includes("/reports/revenue-over-time")) return demoEnvelope([{ period: "Jul 2026", revenue: 84500, count: 11 }]);
   if (url.includes("/reports/sales-reps")) return demoEnvelope([{ id: "demo-user", name: "Demo Admin" }]);
+  if (url.includes("/reports/custom")) {
+    const rows = [
+      { period: "2026-06-01", area: "Toronto", leadsCreated: 9, jobsCreated: 4, jobsWon: 2, contractValue: 48500, revenue: 31200, outstanding: 8600 },
+      { period: "2026-06-01", area: "Mississauga", leadsCreated: 5, jobsCreated: 2, jobsWon: 1, contractValue: 21000, revenue: 12400, outstanding: 3100 },
+      { period: "2026-07-01", area: "Toronto", leadsCreated: 11, jobsCreated: 5, jobsWon: 3, contractValue: 61200, revenue: 40900, outstanding: 9800 },
+    ];
+    const sum = (key: string) => rows.reduce((total, row) => total + Number((row as Record<string, unknown>)[key] || 0), 0);
+    return demoEnvelope({ groupBy: "month", area: "city", timeZone: "America/Toronto", from: null, to: null, rows,
+      totals: { leadsCreated: sum("leadsCreated"), jobsCreated: sum("jobsCreated"), jobsWon: sum("jobsWon"), contractValue: sum("contractValue"), revenue: sum("revenue"), outstanding: sum("outstanding") } });
+  }
   if (url.includes("/analytics") || url.includes("/reports")) return demoEnvelope([]);
   if (url.includes("/integrations")) return demoEnvelope([]);
   if (url.includes("/chat/conversations/") && url.includes("/messages")) {
@@ -523,6 +533,56 @@ apiClient.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
+/**
+ * The API answers bad input with message "Validation failed" plus the reason per
+ * field in details.errors. Most screens only show `message`, so put the field
+ * reasons into it (e.g. "Validation failed: potentialValue: Number must be
+ * greater than or equal to 0"). details are left untouched.
+ */
+function surfaceFieldValidationErrors(error: any): void {
+  const data = error?.response?.data;
+  const fieldErrors = data?.details?.errors;
+  if (!data || typeof data.message !== "string" || !/^validation failed$/i.test(data.message.trim())) return;
+  if (!fieldErrors || typeof fieldErrors !== "object") return;
+
+  const reasons = Object.entries(fieldErrors as Record<string, unknown>)
+    .flatMap(([field, messages]) => (Array.isArray(messages) ? messages : [messages])
+      .filter((message): message is string => typeof message === "string" && message.length > 0)
+      .map((message) => {
+        const name = field.replace(/^(body|query|params)\./, "");
+        return name && name !== "general" ? `${name}: ${message}` : message;
+      }))
+    .slice(0, 3);
+
+  if (reasons.length) data.message = `Validation failed: ${reasons.join("; ")}`;
+}
+
+/**
+ * Access tokens are short-lived; when one expires, swap the refresh token for a
+ * new pair once (shared by all requests that failed at the same time) and retry.
+ */
+let refreshInFlight: Promise<string | null> | null = null;
+
+function refreshAccessToken(): Promise<string | null> {
+  const refreshToken = getRefreshToken();
+  if (!refreshToken) return Promise.resolve(null);
+  if (!refreshInFlight) {
+    refreshInFlight = axios
+      .post(`${API_BASE_URL}/auth/refresh`, { refreshToken }, { timeout: 15000 })
+      .then((response) => {
+        const tokens = response.data?.data;
+        if (!tokens?.accessToken) return null;
+        updateStoredTokens(tokens.accessToken, tokens.refreshToken);
+        return tokens.accessToken as string;
+      })
+      .catch(() => null)
+      .finally(() => {
+        refreshInFlight = null;
+      });
+  }
+  return refreshInFlight;
+}
+
 apiClient.interceptors.response.use(
   (response) => {
     observeGuidanceResponse(response.config, response.status >= 200 && response.status < 300 && response.data?.success !== false);
@@ -530,6 +590,7 @@ apiClient.interceptors.response.use(
   },
   async (error) => {
     observeGuidanceResponse(error.config, false);
+    surfaceFieldValidationErrors(error);
     const url = typeof error.config?.url === "string" ? error.config.url : "";
     const normalizedUrl = url ? normalizeApiEndpoint(url) : "";
     const skipRedirect401 =
@@ -543,6 +604,23 @@ apiClient.interceptors.response.use(
 
     const rejectedToken = error.config?.headers?.Authorization;
     const isCurrentSession = rejectedToken === `Bearer ${getAccessToken()}`;
+    if (
+      error.response?.status === 401 &&
+      !skipRedirect401 &&
+      normalizedUrl !== "/auth/refresh" &&
+      isCurrentSession &&
+      error.config &&
+      !error.config._authRetried &&
+      !isDemoPath(window.location.pathname)
+    ) {
+      const newToken = await refreshAccessToken();
+      if (newToken) {
+        error.config._authRetried = true;
+        error.config.headers = error.config.headers || new AxiosHeaders();
+        error.config.headers.Authorization = `Bearer ${newToken}`;
+        return apiClient.request(error.config);
+      }
+    }
     if (error.response?.status === 401 && !skipRedirect401 && isCurrentSession && !isDemoPath(window.location.pathname)) {
       clearAuthSession();
       if (window.location.pathname !== "/login") {

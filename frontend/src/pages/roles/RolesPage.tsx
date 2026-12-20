@@ -380,6 +380,28 @@ export default function RolesPage() {
     ];
     const activePermissionCount = Object.values(editedPerms).reduce((sum, actions) => sum + actions.length, 0);
     const matrixActions = ["view", "create", "update", "delete"] as const;
+    // Show only the actions the server will allow for this user.
+    const canCreateRoles = canPerformAction("roles", "create");
+    const canDeleteRoles = canPerformAction("roles", "delete");
+    const canEditPermissions = canPerformAction("roles", "update") && canPerformAction("roles", "assign-permissions");
+    // Module-specific actions (convert, import, export, send invoice, mark paid, ...) beyond the four columns.
+    const extraPermsFor = (mod: string) =>
+        allPermissions.filter((p) => p.module === mod && !(matrixActions as readonly string[]).includes(p.action));
+    const actionCountFor = (mod: string) => allPermissions.filter((p) => p.module === mod).length;
+    const renderExtraToggles = (mod: string, perms: string[]) => {
+        const extras = extraPermsFor(mod);
+        if (extras.length === 0) return <span className="wtp-muted">—</span>;
+        return (
+            <span className="tm-perm-toggles" style={{ flexWrap: "wrap", justifyContent: "flex-start" }}>
+                {extras.map((perm) => (
+                    <span key={perm.id} className="tm-perm-toggle" title={perm.description || perm.name}>
+                        <span>{perm.name}</span>
+                        <Toggle size="sm" on={perms.includes(perm.action)} label={perm.name} onChange={() => handleTogglePermission(mod, perm.action)} />
+                    </span>
+                ))}
+            </span>
+        );
+    };
     const actionLabel = (action: string) => (action === "update" ? "Edit / Update" : action.charAt(0).toUpperCase() + action.slice(1));
 
     return (
@@ -460,9 +482,11 @@ export default function RolesPage() {
                                         </label>
                                         <span className="grow" />
                                         <span className="wtp-muted">{filteredRoles.length} of {roles.length} roles</span>
-                                        <button type="button" className="icon-btn" onClick={() => window.dispatchEvent(new Event("zodo:roles-create"))} aria-label="Add role" data-tip="Add role">
-                                            <Icon name="plus" size={17} />
-                                        </button>
+                                        {canCreateRoles && (
+                                            <button type="button" className="icon-btn" onClick={() => window.dispatchEvent(new Event("zodo:roles-create"))} aria-label="Add role" data-tip="Add role">
+                                                <Icon name="plus" size={17} />
+                                            </button>
+                                        )}
                                         <button type="button" className="icon-btn" onClick={() => void loadData()} aria-label="Refresh roles" data-tip="Refresh">
                                             <Icon name="refresh" size={17} className={loading ? "wtp-spin" : undefined} />
                                         </button>
@@ -502,11 +526,13 @@ export default function RolesPage() {
                                                     <button type="button" onClick={() => { setMatrixRole(role.id); setActiveTab("permissions"); }} className="btn soft sm">
                                                         <Icon name="lock" size={14} /> Permissions
                                                     </button>
-                                                    <button type="button" onClick={() => handleDuplicateRole(role)} className="btn outline sm">
-                                                        <Icon name="copy" size={14} /> Duplicate
-                                                    </button>
+                                                    {canCreateRoles && canEditPermissions && (
+                                                        <button type="button" onClick={() => handleDuplicateRole(role)} className="btn outline sm">
+                                                            <Icon name="copy" size={14} /> Duplicate
+                                                        </button>
+                                                    )}
                                                     <span className="grow" />
-                                                    {!role.isSystemRole && (
+                                                    {!role.isSystemRole && canDeleteRoles && (
                                                         <button type="button" onClick={() => handleDeleteRole(role)} className="btn ghost sm tm-danger-text">
                                                             <Icon name="trash" size={14} /> Delete
                                                         </button>
@@ -537,7 +563,7 @@ export default function RolesPage() {
                                         >
                                             {roles.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
                                         </select>
-                                        <button type="button" onClick={handleSaveMatrix} disabled={savingMatrix} className="btn accent sm">
+                                        <button type="button" onClick={handleSaveMatrix} disabled={savingMatrix || !canEditPermissions} title={canEditPermissions ? undefined : "You don't have permission to change role permissions."} className="btn accent sm">
                                             <Icon name={savingMatrix ? "refresh" : "check"} size={15} className={savingMatrix ? "wtp-spin" : undefined} /> Save Changes
                                         </button>
                                     </TeamCardHead>
@@ -551,7 +577,7 @@ export default function RolesPage() {
                                                         <div className="tm-perm-mod">
                                                             <i style={{ backgroundColor: MODULE_COLORS[mod] || "var(--muted)" }} />
                                                             <strong>{mod.replace(/-/g, " ")}</strong>
-                                                            <small>{perms.length} of {matrixActions.length}</small>
+                                                            <small>{perms.length} of {actionCountFor(mod)}</small>
                                                         </div>
                                                         <div className="tm-perm-toggles">
                                                             {matrixActions.map((action) => (
@@ -566,6 +592,7 @@ export default function RolesPage() {
                                                                 </span>
                                                             ))}
                                                         </div>
+                                                        {extraPermsFor(mod).length > 0 && renderExtraToggles(mod, perms)}
                                                     </div>
                                                 );
                                             })}
@@ -577,6 +604,7 @@ export default function RolesPage() {
                                                     <tr>
                                                         <th>Module</th>
                                                         {matrixActions.map((action) => <th key={action} className="tm-center">{actionLabel(action)}</th>)}
+                                                        <th>More actions</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
@@ -588,7 +616,7 @@ export default function RolesPage() {
                                                                     <span className="tm-perm-mod">
                                                                         <i style={{ backgroundColor: MODULE_COLORS[mod] || "var(--muted)" }} />
                                                                         <strong>{mod.replace(/-/g, " ")}</strong>
-                                                                        <small>{perms.length} of {matrixActions.length}</small>
+                                                                        <small>{perms.length} of {actionCountFor(mod)}</small>
                                                                     </span>
                                                                 </td>
                                                                 {matrixActions.map((action) => (
@@ -601,6 +629,7 @@ export default function RolesPage() {
                                                                         />
                                                                     </td>
                                                                 ))}
+                                                                <td>{renderExtraToggles(mod, perms)}</td>
                                                             </tr>
                                                         );
                                                     })}

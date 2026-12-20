@@ -153,7 +153,7 @@ export class UsersRepository {
         },
       });
       if (result.count === 0) {
-        throw new Error('User not found or access denied');
+        throw new NotFoundError('User not found or access denied');
       }
 
       if (data.department !== undefined || data.position !== undefined) {

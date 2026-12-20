@@ -1,4 +1,5 @@
 import { demoActionCompleted } from "@/features/guidance/events";
+import { localDateStamp } from "@/pages/reports/report-dates";
 import { CoachMark } from "@/features/guidance/CoachMark";
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import "./all-leads-planora.css";
@@ -88,6 +89,7 @@ import {
   DrawerTitle,
 } from "@/components/ui/drawer";
 import { useToast } from "@/components/ui/use-toast";
+import { askLeadStatusReason } from "@/features/leads/utils/lead-status-reason";
 import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useCanPerformAction } from "@/hooks/usePermissionAccess";
@@ -528,6 +530,17 @@ const getRelativeTime = (dateString: string): string => {
   if (diffInDays < 7) return `${diffInDays} days ago`;
   if (diffInDays < 30) return `${Math.floor(diffInDays / 7)} weeks ago`;
   return formatDate(dateString);
+};
+
+/** yyyy-mm-dd in the user's own time zone, for <input type="date" min>. */
+const toLocalDateInputValue = (date: Date) =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+
+/** Earliest date a scheduling field accepts: today, or an already saved past date so old leads stay editable. */
+const minScheduleDate = (value?: string | null) => {
+  const today = toLocalDateInputValue(new Date());
+  const current = value ? String(value).slice(0, 10) : "";
+  return current && current < today ? current : today;
 };
 
 const getStatusInfo = (statusId: string) => {
@@ -1138,14 +1151,24 @@ export const LeadFormDialog = ({
           }
         }
         break;
-      case "assessment":
+      case "assessment": {
         if (formData.leadScore.trim()) {
           const leadScore = Number(formData.leadScore);
           if (!Number.isInteger(leadScore) || leadScore < 1 || leadScore > 10) {
             nextErrors.leadScore = "Lead score must be a whole number between 1 and 10.";
           }
         }
+        // New or changed appointments can't be in the past; an unchanged saved date is left alone.
+        const isPastChange = (value: string, saved?: string | null) =>
+          Boolean(value) && value !== (saved || "") && new Date(value).getTime() < Date.now();
+        if (isPastChange(formData.followUpDateTime, lead?.followUpDateTime)) {
+          nextErrors.followUpDateTime = "Follow-up can't be in the past.";
+        }
+        if (isPastChange(formData.inspectionAppointmentDate, lead?.inspectionAppointmentDate)) {
+          nextErrors.inspectionAppointmentDate = "Inspection can't be in the past.";
+        }
         break;
+      }
       case "details":
         if (formData.potentialValue.trim()) {
           const potentialValue = Number(formData.potentialValue);
@@ -1164,7 +1187,7 @@ export const LeadFormDialog = ({
     }
 
     return nextErrors;
-  }, [formData]);
+  }, [formData, lead]);
 
   const validateAndSetTabErrors = useCallback((tab: LeadFormTab) => {
     const tabErrors = validateTab(tab);
@@ -1213,12 +1236,16 @@ export const LeadFormDialog = ({
       return;
     }
 
-    const currentTab = tabOrder[activeTabIndex];
-    const immediateNextTab = tabOrder[activeTabIndex + 1];
-
-    if (currentTab && immediateNextTab && validateAndSetTabErrors(currentTab)) {
-      setActiveTab(immediateNextTab);
+    // Go to the tab that was clicked, as long as every tab before it is valid;
+    // otherwise stop on the first tab that still has errors.
+    for (let index = activeTabIndex; index < nextTabIndex; index++) {
+      const tab = tabOrder[index];
+      if (!validateAndSetTabErrors(tab)) {
+        setActiveTab(tab);
+        return;
+      }
     }
+    setActiveTab(nextTab);
   }, [activeTab, activeTabIndex, tabOrder, validateAndSetTabErrors]);
 
   // Fetch employees for the Assigned To dropdown
@@ -2130,6 +2157,7 @@ export const LeadFormDialog = ({
                   <Label className="zf-label-row"><Calendar size={14} /> Adjuster Meeting Date</Label>
                   <Input
                     type="date"
+                    min={minScheduleDate(formData.adjusterMeetingDate)}
                     value={formData.adjusterMeetingDate ? formData.adjusterMeetingDate.split("T")[0] : ""}
                     onChange={(e) => setFormData({ ...formData, adjusterMeetingDate: e.target.value ? new Date(e.target.value).toISOString() : "" })}
                     className="h-11 rounded-md"
@@ -2173,6 +2201,7 @@ export const LeadFormDialog = ({
                   <div className="flex flex-wrap gap-3">
                     <Input
                       type="date"
+                      min={minScheduleDate(followUpDateTimeParts.date)}
                       value={followUpDateTimeParts.date}
                       onChange={(e) => updateDateTimeField("followUpDateTime", { date: e.target.value })}
                       className="h-11 min-w-[220px] flex-[1.35_1_220px] rounded-md"
@@ -2223,12 +2252,14 @@ export const LeadFormDialog = ({
                       </SelectContent>
                     </Select>
                   </div>
+                  {renderFieldError("followUpDateTime")}
                 </div>
                 <div className="space-y-2">
                   <Label className="zf-label-row"><Calendar size={14} /> Inspection Date</Label>
                   <div className="flex flex-wrap gap-3">
                     <Input
                       type="date"
+                      min={minScheduleDate(inspectionDateTimeParts.date)}
                       value={inspectionDateTimeParts.date}
                       onChange={(e) => updateDateTimeField("inspectionAppointmentDate", { date: e.target.value })}
                       className="h-11 min-w-[220px] flex-[1.35_1_220px] rounded-md"
@@ -2279,6 +2310,7 @@ export const LeadFormDialog = ({
                       </SelectContent>
                     </Select>
                   </div>
+                  {renderFieldError("inspectionAppointmentDate")}
                 </div>
               </div>
 
@@ -2344,20 +2376,20 @@ export const LeadFormDialog = ({
                     onValueChange={(val) => setFormData({ ...formData, temperature: val as Lead["temperature"] })}
                   >
                     <SelectTrigger className="h-11 rounded-md">
-                      <SelectValue />
+                      <SelectValue placeholder="Select temperature">{TEMP_LABEL[String(formData.temperature || "").toUpperCase()] || "Warm"}</SelectValue>
                     </SelectTrigger>
                     <SelectContent className="rounded-md">
-                      <SelectItem value="hot" className="rounded-md">
+                      <SelectItem value={LeadTemperature.HOT} className="rounded-md">
                         <div className="flex items-center gap-2">
                           <Flame size={14} className="text-red-500" /> Hot
                         </div>
                       </SelectItem>
-                      <SelectItem value="warm" className="rounded-md">
+                      <SelectItem value={LeadTemperature.WARM} className="rounded-md">
                         <div className="flex items-center gap-2">
                           <ThermometerSun size={14} className="text-yellow-500" /> Warm
                         </div>
                       </SelectItem>
-                      <SelectItem value="cold" className="rounded-md">
+                      <SelectItem value={LeadTemperature.COLD} className="rounded-md">
                         <div className="flex items-center gap-2">
                           <Snowflake size={14} className="text-blue-500" /> Cold
                         </div>
@@ -2369,16 +2401,15 @@ export const LeadFormDialog = ({
 
               <div className="space-y-2">
                 <Label className="zf-label-row"><DollarSign size={14} /> Potential Value</Label>
-                <div className="relative">
-                  <DollarSign size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-2" />
-                  <Input
-                    type="number"
-                    value={formData.potentialValue}
-                    onChange={(e) => setFieldValue("potentialValue", e.target.value)}
-                    placeholder="50000"
-                    className={cn("h-11 pl-10 rounded-md", getFieldErrorClass("potentialValue"))}
-                  />
-                </div>
+                <Input
+                  type="number"
+                  min={0}
+                  inputMode="decimal"
+                  value={formData.potentialValue}
+                  onChange={(e) => setFieldValue("potentialValue", e.target.value)}
+                  placeholder="50000"
+                  className={cn("h-11 rounded-md", getFieldErrorClass("potentialValue"))}
+                />
                 {renderFieldError("potentialValue")}
               </div>
 
@@ -2934,8 +2965,10 @@ const ScheduleMeetingDialog = ({
   const [locSuggestions, setLocSuggestions] = useState<Array<{ description: string; placeId: string }>>([]);
   const [showLocSuggestions, setShowLocSuggestions] = useState(false);
   const locAutocompleteRef = useRef<HTMLDivElement>(null);
-  const locDebounceTimer = useRef<NodeJS.Timeout | null>(null);
+  const locDebounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isFollowUpMode = mode === "followUp";
+  const [timeError, setTimeError] = useState("");
+  const todayLocal = toLocalDateInputValue(new Date());
 
   // Close location autocomplete on outside click
   useEffect(() => {
@@ -2997,9 +3030,14 @@ const ScheduleMeetingDialog = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!meetingDate || !meetingTime || !lead) return;
+    const startTime = new Date(`${meetingDate}T${meetingTime}:00`);
+    if (startTime.getTime() <= Date.now()) {
+      setTimeError(`Pick a time in the future for this ${isFollowUpMode ? "follow-up" : "meeting"}.`);
+      return;
+    }
+    setTimeError("");
     setIsSubmitting(true);
     try {
-      const startTime = new Date(`${meetingDate}T${meetingTime}:00`);
       const endTime = new Date(startTime.getTime() + parseInt(meetingDuration) * 60000);
 
       await onSchedule({
@@ -3119,10 +3157,12 @@ const ScheduleMeetingDialog = ({
                 id="meetingDate"
                 type="date"
                 value={meetingDate}
-                onChange={(e) => setMeetingDate(e.target.value)}
+                min={todayLocal}
+                onChange={(e) => { setMeetingDate(e.target.value); setTimeError(""); }}
                 className="mt-1.5 rounded-lg"
                 required
               />
+              {timeError ? <p className="mt-1 text-xs text-destructive" role="alert">{timeError}</p> : null}
             </div>
             <div>
               <Label htmlFor="meetingTime" className="zf-label-row"><Clock size={14} /> Time</Label>
@@ -3388,6 +3428,10 @@ const AllLeads = () => {
   const canCreateLeads = demoMode || productionCanCreateLeads;
   const canUpdateLeads = demoMode || productionCanUpdateLeads;
   const canDeleteLeads = demoMode || productionCanDeleteLeads;
+  const productionCanImportLeads = useCanPerformAction("leads", "import");
+  const productionCanExportLeads = useCanPerformAction("leads", "export");
+  const canImportLeads = demoMode || productionCanImportLeads;
+  const canExportLeads = demoMode || productionCanExportLeads;
 
   const showPermissionDenied = useCallback((description: string) => {
     toast({
@@ -3800,7 +3844,7 @@ const AllLeads = () => {
       ]),
     ];
 
-    downloadCsv(rows, `${baseFileName}-${new Date().toISOString().slice(0, 10)}.csv`);
+    downloadCsv(rows, `${baseFileName}-${localDateStamp()}.csv`);
   }, [toast]);
 
   // Handlers
@@ -4150,8 +4194,14 @@ const AllLeads = () => {
       return;
     }
 
+    const reasonResult = await askLeadStatusReason(status);
+    if (!reasonResult.ok) {
+      if (reasonResult.message) toast({ title: "Status not changed", description: reasonResult.message, variant: "destructive" });
+      return;
+    }
+
     try {
-      await updateLeadStatus(lead.id, status);
+      await updateLeadStatus(lead.id, status, reasonResult.reason);
       setLeads((prev) =>
         prev.map((l) =>
           l.id === lead.id
@@ -4359,9 +4409,18 @@ const AllLeads = () => {
       return;
     }
 
+    const reasonResult = await askLeadStatusReason(status);
+    if (!reasonResult.ok || reasonResult.reason?.reactivateAt) {
+      const message = reasonResult.ok
+        ? "Set a follow-up date on each lead from its status menu."
+        : reasonResult.message;
+      if (message) toast({ title: "Status not changed", description: message, variant: "destructive" });
+      return;
+    }
+
     try {
       setBulkActionLoading("status");
-      await api.post("/leads/bulk/status", { leadIds, status });
+      await api.post("/leads/bulk/status", { leadIds, status, closureReason: reasonResult.reason?.closureReason });
       setLeads((prev) =>
         prev.map((lead) =>
           selectedLeads.has(lead.id)
@@ -4568,7 +4627,7 @@ const AllLeads = () => {
   }, [canDeleteLeads, selectedLeads, showPermissionDenied, toast]);
 
   const handleImportLeads = useCallback(async (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (!canCreateLeads) {
+    if (!canImportLeads) {
       showPermissionDenied("You no longer have permission to import leads.");
       return;
     }
@@ -4694,7 +4753,10 @@ const AllLeads = () => {
 
       toast({
         title: "Import Completed",
-        description: `${result.imported || payload.length} imported, ${result.failed || 0} failed, ${result.duplicates || 0} duplicates handled.`,
+        description: `${result.imported ?? payload.length} imported, ${result.failed || 0} failed, ${result.duplicates || 0} duplicates handled.${
+          result.failed && Array.isArray(result.errors) && result.errors.length ? ` ${result.errors.slice(0, 3).join(" ")}` : ""
+        }`,
+        variant: result.failed ? "destructive" : undefined,
       });
     } catch (error: any) {
       console.error("Failed to import leads:", error);
@@ -4706,7 +4768,7 @@ const AllLeads = () => {
     } finally {
       setBulkActionLoading(null);
     }
-  }, [canCreateLeads, employees, ensureTagOptionsLoaded, leadSources, loadLeads, resolveTagIdsByNames, showPermissionDenied, toast]);
+  }, [canImportLeads, employees, ensureTagOptionsLoaded, leadSources, loadLeads, resolveTagIdsByNames, showPermissionDenied, toast]);
 
   // Stats calculations
   const newCount = leads.filter((l) => l.status === "NEW").length;
@@ -4815,9 +4877,15 @@ const AllLeads = () => {
     { value: "value", label: "Value", icon: "dollar" },
     { value: "name", label: "Name", icon: "user" },
   ];
+  // Every source the company actually has (Google Ads, Partner, custom ...) plus any
+  // source already on a lead, not just the built-in icon list.
+  const sourceFilterKeys = Array.from(new Set([
+    ...leadSources.map((source) => source.name.toLowerCase().replace(/\s+/g, "_")).filter(Boolean),
+    ...leads.map((lead) => lead.leadSourceName).filter(Boolean),
+  ])).sort();
   const sourceOptions = [
     { value: "all", label: "All Sources", icon: "globe" },
-    ...Object.keys(sourceIconMap).map((key) => ({ value: key, label: getSourceInfo(key).name })),
+    ...sourceFilterKeys.map((key) => ({ value: key, label: getSourceInfo(key).name })),
   ];
   const statusOptions = [{ value: "all", label: "All Statuses", icon: "tag" }, ...leadStatuses.map((status) => ({ value: status.id, label: status.name }))];
   const temperatureOptions = [
@@ -4959,7 +5027,7 @@ const AllLeads = () => {
 
       <PageHead title="All Leads" eyebrow="Leads" sub="Manage your leads and grow your business">
         <CoachMark label="About capturing leads">Save contact details and the request before assigning follow-up work. Converting a qualified lead is a separate confirmed action.</CoachMark>
-        {canCreateLeads ? (
+        {canImportLeads ? (
           <button
             type="button"
             className="btn outline lp-hide-sm"
@@ -4970,15 +5038,17 @@ const AllLeads = () => {
             <TplIcon name="upload" size={17} /> Import
           </button>
         ) : null}
-        <button
-          type="button"
-          className="btn outline lp-hide-sm"
-          onClick={() => exportLeadRecords(filteredLeads, "leads")}
-          disabled={bulkActionLoading === "export"}
-          aria-label="Export Leads"
-        >
-          <TplIcon name="download" size={17} /> Export CSV
-        </button>
+        {canExportLeads ? (
+          <button
+            type="button"
+            className="btn outline lp-hide-sm"
+            onClick={() => exportLeadRecords(filteredLeads, "leads")}
+            disabled={bulkActionLoading === "export"}
+            aria-label="Export Leads"
+          >
+            <TplIcon name="download" size={17} /> Export CSV
+          </button>
+        ) : null}
         {/* The workspace header owns the desktop "Add Lead" action; this one shows on mobile only. */}
         {canCreateLeads ? (
           <button type="button" className="btn accent lp-add-mobile" data-testid="demo-create-lead-toolbar" onClick={openNewLead}>
@@ -5161,9 +5231,11 @@ const AllLeads = () => {
                   ]}
                 />
               ) : null}
-              <button type="button" className="btn sm outline" onClick={handleBulkExport}>
-                <TplIcon name="download" size={15} /> Export
-              </button>
+              {canExportLeads ? (
+                <button type="button" className="btn sm outline" onClick={handleBulkExport}>
+                  <TplIcon name="download" size={15} /> Export
+                </button>
+              ) : null}
               {canDeleteLeads ? (
                 <button type="button" className="btn sm danger" onClick={() => void handleBulkDelete()}>
                   <TplIcon name="trash" size={15} /> Delete
@@ -5510,14 +5582,17 @@ const AllLeads = () => {
                 </SelectTrigger>
                 <SelectContent className="rounded-md">
                   <SelectItem value="all" className="rounded-md">All Sources</SelectItem>
-                  {Object.entries(sourceIconMap).map(([key, { icon: Icon, color }]) => (
-                    <SelectItem key={key} value={key} className="rounded-md">
-                      <div className="flex items-center gap-2">
-                        <Icon size={14} style={{ color }} />
-                        {key.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase())}
-                      </div>
-                    </SelectItem>
-                  ))}
+                  {sourceFilterKeys.map((key) => {
+                    const { icon: Icon, color, name } = getSourceInfo(key);
+                    return (
+                      <SelectItem key={key} value={key} className="rounded-md">
+                        <div className="flex items-center gap-2">
+                          <Icon size={14} style={{ color }} />
+                          {name}
+                        </div>
+                      </SelectItem>
+                    );
+                  })}
                 </SelectContent>
               </Select>
             </div>

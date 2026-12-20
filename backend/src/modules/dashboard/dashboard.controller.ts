@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { sendSuccess } from '../../common/utils/responseFormatter';
 import { dashboardService, type DashboardSummaryIncludes } from './dashboard.service';
+import { buildDateFilter } from '../reports/reports.service';
 
 function parseBooleanFlag(value: unknown): boolean | undefined {
   if (typeof value === 'boolean') {
@@ -41,6 +42,10 @@ export class DashboardController {
         permissions: req.permissions || [],
         dataAccess: req.dataAccess,
         includes,
+        revenueRange: buildDateFilter(
+          typeof req.query.dateFrom === 'string' ? req.query.dateFrom : undefined,
+          typeof req.query.dateTo === 'string' ? req.query.dateTo : undefined,
+        ),
       });
 
       sendSuccess(res, summary);

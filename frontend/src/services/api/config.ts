@@ -1,4 +1,7 @@
-const FALLBACK_API_ORIGIN = "https://api.zodo.ca";
+// Without VITE_API_URL a dev server talks to the local backend, never to the
+// live API (a local or test session must not read or write production data).
+// Production builds keep the public API as their default.
+const FALLBACK_API_ORIGIN = import.meta.env.DEV ? "http://localhost:3000" : "https://api.zodo.ca";
 const API_VERSION = "v1";
 
 const rawApiOrigin = import.meta.env.VITE_API_URL || FALLBACK_API_ORIGIN;

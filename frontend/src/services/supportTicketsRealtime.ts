@@ -56,7 +56,8 @@ export function createSupportTicketsRealtimeStream(options: RealtimeStreamOption
         method: "GET",
         headers: {
           Accept: "text/event-stream",
-          Authorization: `Bearer ${token}`,
+          // Read on every (re)connect: the access token is renewed while the page is open.
+          Authorization: `Bearer ${getAccessToken() || token}`,
         },
         signal: controller.signal,
       });

@@ -1,8 +1,9 @@
-import { Prisma, PrismaClient } from '@prisma/client';
+import { Prisma } from '@prisma/client';
+import { prisma } from '../../config/database';
 import { BadRequestError, ConflictError, NotFoundError } from '../../common/errors/HttpErrors';
 import { WalletTransactionQueryDto } from './wallet.dto';
+import { decimalsToNumbers } from '../../common/utils/decimal';
 
-const prisma = new PrismaClient();
 
 function validateAmount(amount: number) {
     const decimal = new Prisma.Decimal(amount);
@@ -22,12 +23,12 @@ export class WalletRepository {
      * Reading a wallet must never grant funds.
      */
     async getOrCreateWallet(tenantId: string) {
-        return prisma.wallet.upsert({
+        return decimalsToNumbers(await prisma.wallet.upsert({
             where: { tenantId },
             create: { tenantId, balance: 0, currency: 'CAD' },
             // A non-empty no-op update keeps concurrent first reads on a database upsert.
             update: { tenantId },
-        });
+        }));
     }
 
     /**
@@ -52,8 +53,9 @@ export class WalletRepository {
         await this.getOrCreateWallet(tenantId);
         return prisma.$transaction(async tx => {
             const wallet = await lockWallet(tx, tenantId);
-            const newBalance = new Prisma.Decimal(wallet.balance).plus(credit).toNumber();
-            validateAmount(newBalance);
+            // Exact decimal arithmetic: the balance column is DECIMAL(12,2).
+            const newBalance = new Prisma.Decimal(wallet.balance).plus(credit);
+            validateAmount(newBalance.toNumber());
             const updatedWallet = await tx.wallet.update({
                 where: { id: wallet.id },
                 data: { balance: newBalance },
@@ -62,14 +64,14 @@ export class WalletRepository {
                 data: {
                     walletId: wallet.id,
                     type: 'credit',
-                    amount,
-                    description: description || `Added $${amount.toFixed(2)}`,
+                    amount: credit,
+                    description: description || `Added $${credit.toFixed(2)}`,
                     balanceAfter: newBalance,
                     referenceType: 'topup',
                     createdBy,
                 },
             });
-            return { wallet: updatedWallet, transaction };
+            return decimalsToNumbers({ wallet: updatedWallet, transaction });
         });
     }
 
@@ -104,17 +106,18 @@ export class WalletRepository {
                 });
                 if (previous) {
                     if (!debit.equals(previous.amount)) throw new ConflictError('Debit reference already used with a different amount');
-                    return { wallet, transaction: previous };
+                    return decimalsToNumbers({ wallet, transaction: previous });
                 }
             }
             if (await tx.stripeCheckout.findFirst({ where: { tenantId, kind: 'WALLET', status: 'RECONCILIATION_REQUIRED' }, select: { id: true } })) {
                 throw new ConflictError('Wallet payment reconciliation is required before spending more credit');
             }
-            if (wallet.balance < amount) {
-                throw new BadRequestError(`Insufficient wallet balance. Current: $${wallet.balance.toFixed(2)}, Required: $${amount.toFixed(2)}`);
+            const currentBalance = new Prisma.Decimal(wallet.balance);
+            if (currentBalance.lessThan(debit)) {
+                throw new BadRequestError(`Insufficient wallet balance. Current: $${currentBalance.toFixed(2)}, Required: $${debit.toFixed(2)}`);
             }
 
-            const newBalance = new Prisma.Decimal(wallet.balance).minus(debit).toNumber();
+            const newBalance = currentBalance.minus(debit);
             const updatedWallet = await tx.wallet.update({
                 where: { id: wallet.id },
                 data: { balance: newBalance },
@@ -123,7 +126,7 @@ export class WalletRepository {
                 data: {
                     walletId: wallet.id,
                     type: 'debit',
-                    amount,
+                    amount: debit,
                     description,
                     balanceAfter: newBalance,
                     referenceType: referenceType || null,
@@ -131,7 +134,7 @@ export class WalletRepository {
                     createdBy,
                 },
             });
-            return { wallet: updatedWallet, transaction };
+            return decimalsToNumbers({ wallet: updatedWallet, transaction });
         });
     }
 
@@ -154,7 +157,7 @@ export class WalletRepository {
             }),
         ]);
 
-        return { data, total, page, limit };
+        return { data: decimalsToNumbers(data), total, page, limit };
     }
 }
 

@@ -1,4 +1,5 @@
 import { v4 as uuidv4 } from 'uuid';
+import { auditService } from '../audit/audit.service';
 import { createHash, randomBytes } from 'crypto';
 import { authRepository } from './auth.repository';
 import {
@@ -43,8 +44,36 @@ import { authManager } from './auth.manager';
 import { tenantMailerService } from '../../common/services/tenant-mailer.service';
 import { getSecurityPolicy, hasMfaProof, sessionDeadline } from '../settings/security-policy';
 import { twoStepService, type TwoStepRequired } from './two-step.service';
+import { resolveTenantPlanValue } from '../../common/utils/tenant-plan';
+import { maskEmail } from '../../common/utils/redact';
+
+// Employees are deactivated (not deleted) when suspended or removed, so a user
+// with no active membership is most often a suspended one.
+const NO_ACTIVE_MEMBERSHIP_MESSAGE = 'Your access to this workspace is suspended or has been removed. Please contact your administrator.';
 
 export class AuthService {
+  /** Last-login timestamp plus an audit LOGIN entry (the Users page counts these). */
+  private async recordLogin(
+    userId: string,
+    tenantId: string,
+    metadata: { userAgent?: string; ipAddress?: string } | undefined,
+    method: 'password' | 'social' | 'two-step',
+  ): Promise<void> {
+    await authRepository.updateUser(userId, { lastLoginAt: new Date() });
+    await auditService.log({
+      tenantId,
+      userId,
+      action: 'LOGIN',
+      module: 'auth',
+      entityType: 'User',
+      entityId: userId,
+      description: 'Signed in',
+      ipAddress: metadata?.ipAddress,
+      userAgent: metadata?.userAgent,
+      newValues: { method },
+    });
+  }
+
   async sendSignupOtp(input: SignupOtpSendInput): Promise<{
     channel: 'sms' | 'whatsapp' | 'email';
     expiresIn: number;
@@ -123,7 +152,7 @@ export class AuthService {
 
     if (!employee) {
       throw new UnauthorizedError(
-        'You are not associated with any organization',
+        NO_ACTIVE_MEMBERSHIP_MESSAGE,
         ErrorCodes.TENANT_ACCESS_DENIED
       );
     }
@@ -159,12 +188,9 @@ export class AuthService {
     // Get sidebar modules based on permissions
     const sidebarModules = getModulesForPermissions(permissions);
 
-    // Update last login
-    await authRepository.updateUser(user.id, {
-      lastLoginAt: new Date(),
-    });
+    await this.recordLogin(user.id, employee.tenantId, metadata, 'password');
 
-    logger.info(`User logged in: ${user.email}`, { userId: user.id, tenantId: employee.tenantId });
+    logger.info(`User logged in: ${maskEmail(user.email)}`, { userId: user.id, tenantId: employee.tenantId });
 
     return this.buildAuthResponse({
       user,
@@ -197,7 +223,7 @@ export class AuthService {
 
     const employee = user.employees[0];
     if (!employee) {
-      throw new UnauthorizedError('You are not associated with any organization', ErrorCodes.TENANT_ACCESS_DENIED);
+      throw new UnauthorizedError(NO_ACTIVE_MEMBERSHIP_MESSAGE, ErrorCodes.TENANT_ACCESS_DENIED);
     }
     if (employee.tenant.status === 'SUSPENDED') {
       throw new UnauthorizedError('Your organization has been suspended', ErrorCodes.TENANT_SUSPENDED);
@@ -216,7 +242,7 @@ export class AuthService {
     );
     const permissions = employee.role.permissions.map((rp) => rp.permission.code);
     const sidebarModules = getModulesForPermissions(permissions);
-    await authRepository.updateUser(user.id, { lastLoginAt: new Date() });
+    await this.recordLogin(user.id, employee.tenantId, metadata, 'social');
 
     logger.info('User logged in with a social identity provider', { userId: user.id, tenantId: employee.tenantId });
     return this.buildAuthResponse({ user, employee, tokens, permissions, sidebarModules });
@@ -238,7 +264,7 @@ export class AuthService {
     const tokens = await this.generateTokens(user.id, user.email, employee.tenantId, employee.id, employee.role.name, metadata, {
       mfaVersion: activation ? challenge.id : challenge.policyVersion!, twoStepVerifiedAt: Date.now(), mfaActivationProof: Boolean(activation),
     });
-    await authRepository.updateUser(user.id, { lastLoginAt: new Date() });
+    await this.recordLogin(user.id, employee.tenantId, metadata, 'two-step');
     const permissions = employee.role.permissions.map((rp) => rp.permission.code);
     return this.buildAuthResponse({ user, employee, tokens, permissions, sidebarModules: getModulesForPermissions(permissions) });
   }
@@ -349,7 +375,7 @@ export class AuthService {
     // Get sidebar modules
     const sidebarModules = getModulesForPermissions(permissions);
 
-    logger.info(`New user registered: ${result.user.email}`, {
+    logger.info(`New user registered: ${maskEmail(result.user.email)}`, {
       userId: result.user.id,
       tenantId: result.tenant.id
     });
@@ -483,7 +509,7 @@ export class AuthService {
     );
     const sidebarModules = getModulesForPermissions(permissions);
 
-    logger.info(`New signup completed: ${result.user.email}`, {
+    logger.info(`New signup completed: ${maskEmail(result.user.email)}`, {
       userId: result.user.id,
       tenantId: result.employee.tenantId,
       plan,
@@ -556,7 +582,7 @@ export class AuthService {
 
     if (!employee || user.status !== 'ACTIVE' || employee.tenant.status === 'SUSPENDED') {
       throw new UnauthorizedError(
-        'You are not associated with any organization',
+        NO_ACTIVE_MEMBERSHIP_MESSAGE,
         ErrorCodes.TENANT_ACCESS_DENIED
       );
     }
@@ -653,7 +679,7 @@ export class AuthService {
       }),
     ]);
 
-    logger.info(`Password changed for user: ${user.email}`, { userId });
+    logger.info(`Password changed for user: ${maskEmail(user.email)}`, { userId });
   }
 
   /**
@@ -881,7 +907,7 @@ export class AuthService {
 
     if (!user) {
       // Don't reveal if user exists or not
-      logger.info('Password reset requested for non-existent email', { email });
+      logger.info('Password reset requested for non-existent email', { email: maskEmail(email) });
       return;
     }
 
@@ -1088,14 +1114,7 @@ export class AuthService {
 
     const configuredModules = this.normalizeStringArray(settings.enabledModules);
     const configuredFeatures = this.normalizeStringArray(settings.uiFeatures);
-    const rawPlan = String(
-      settings.plan
-      || tenant.subscription?.planType
-      || tenant.subscriptionTier
-      || ''
-    )
-      .trim()
-      .toLowerCase();
+    const rawPlan = resolveTenantPlanValue(tenant);
 
     if (isSignupPlan(rawPlan)) {
       const planDefinition = getPlanDefinition(rawPlan);

@@ -13,6 +13,7 @@ import {
 } from '../../common/access/data-access';
 
 import { prisma } from '../../config/database';
+import { NotFoundError } from '../../common/errors/HttpErrors';
 const taskInclude = {
     assignedTo: { include: { user: { select: { firstName: true, lastName: true, email: true } } } },
     createdBy: { include: { user: { select: { firstName: true, lastName: true } } } },
@@ -176,6 +177,7 @@ export class TasksRepository {
                     startDate: data.startDate ? new Date(data.startDate as string) : null,
                     projectId: data.projectId || null,
                     clientId: data.clientId || null,
+                    leadId: data.leadId || null,
                     estimatedTime: data.estimatedHours ? Math.round(data.estimatedHours * 60) : null,
                     actualTime: data.actualMinutes ?? null,
                 },
@@ -204,7 +206,7 @@ export class TasksRepository {
     }
 
     async findMany(tenantId: string, query: TaskQueryDto, dataAccess?: DataAccessContext) {
-        const { page = 1, limit = 20, search, status, priority, assignedToId, projectId, clientId, sortBy = 'createdAt', sortOrder = 'desc' } = query;
+        const { page = 1, limit = 20, search, status, priority, assignedToId, projectId, clientId, leadId, sortBy = 'createdAt', sortOrder = 'desc' } = query;
         const baseWhere: Prisma.TaskWhereInput = {
             tenantId,
             parentTaskId: null,
@@ -213,6 +215,7 @@ export class TasksRepository {
             ...(assignedToId && { assignedToId }),
             ...(projectId && { projectId }),
             ...(clientId && { clientId }),
+            ...(leadId && { leadId }),
             ...(search && { title: { contains: search, mode: 'insensitive' as const } }),
         };
         const where = mergeWhereWithAccess(baseWhere, buildTaskAccessWhere(dataAccess));
@@ -225,7 +228,7 @@ export class TasksRepository {
 
     async update(id: string, tenantId: string, data: UpdateTaskDto) {
         const existing = await prisma.task.findFirst({ where: { id, tenantId, parentTaskId: null }, include: taskInclude });
-        if (!existing) throw new Error('Task not found or access denied');
+        if (!existing) throw new NotFoundError('Task not found');
 
         return prisma.$transaction(async (tx) => {
             await tx.task.update({
@@ -240,6 +243,7 @@ export class TasksRepository {
                     ...(data.startDate !== undefined && { startDate: data.startDate ? new Date(data.startDate as string) : null }),
                     ...(data.projectId !== undefined && { projectId: data.projectId }),
                     ...(data.clientId !== undefined && { clientId: data.clientId }),
+                    ...(data.leadId !== undefined && { leadId: data.leadId }),
                     ...(data.estimatedHours !== undefined && { estimatedTime: data.estimatedHours ? Math.round(data.estimatedHours * 60) : null }),
                     ...(data.actualMinutes !== undefined && { actualTime: data.actualMinutes ?? null }),
                 },
@@ -274,7 +278,7 @@ export class TasksRepository {
     async updateStatus(id: string, tenantId: string, status: TaskStatus) {
         // Verify tenant ownership
         const existing = await prisma.task.findFirst({ where: { id, tenantId, parentTaskId: null } });
-        if (!existing) throw new Error('Task not found or access denied');
+        if (!existing) throw new NotFoundError('Task not found');
 
         return prisma.task.update({
             where: { id_tenantId: { id, tenantId } },
@@ -289,7 +293,7 @@ export class TasksRepository {
     async delete(id: string, tenantId: string) {
         // Tenant-scoped delete
         const existing = await prisma.task.findFirst({ where: { id, tenantId, parentTaskId: null } });
-        if (!existing) throw new Error('Task not found or access denied');
+        if (!existing) throw new NotFoundError('Task not found');
         return prisma.$transaction(async (tx) => {
             await tx.task.deleteMany({ where: { tenantId, parentTaskId: id } });
             await tx.taskTag.deleteMany({ where: { taskId: id, tenantId } });
@@ -307,6 +311,10 @@ export class TasksRepository {
         return count > 0;
     }
 
+    async leadExists(leadId: string, tenantId: string): Promise<boolean> {
+        return (await prisma.lead.count({ where: { id: leadId, tenantId } })) > 0;
+    }
+
     async clientExists(clientId: string, tenantId: string): Promise<boolean> {
         return (await prisma.client.count({ where: { id: clientId, tenantId } })) > 0;
     }
@@ -314,7 +322,7 @@ export class TasksRepository {
     async assign(id: string, tenantId: string, assignedToId: string | null) {
         // Verify tenant ownership
         const existing = await prisma.task.findFirst({ where: { id, tenantId, parentTaskId: null } });
-        if (!existing) throw new Error('Task not found or access denied');
+        if (!existing) throw new NotFoundError('Task not found');
 
         return prisma.task.update({
             where: { id_tenantId: { id, tenantId } },

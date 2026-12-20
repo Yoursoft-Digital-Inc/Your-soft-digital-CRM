@@ -201,11 +201,15 @@ export class ProjectsRepository {
     await this.validateReferences(tenantId, data);
     const projectNumber = data.projectNumber || await this.generateProjectNumber(tenantId);
 
+    // New jobs use the workspace currency (the column default is USD).
+    const settings = await prisma.tenantSettings.findUnique({ where: { tenantId }, select: { currency: true } }).catch(() => null);
+
     return prisma.$transaction(async (tx) => {
       const project = await tx.project.create({
         data: {
           tenantId,
           projectNumber,
+          ...(settings?.currency ? { currency: settings.currency } : {}),
           name: data.name,
           description: data.description ?? null,
           clientId: data.clientId ?? null,
@@ -472,7 +476,21 @@ export class ProjectsRepository {
       prisma.project.count({ where }),
     ]);
 
-    return { data, total };
+    // createdById is a user id; send a readable name with it (the template
+    // list showed the raw id under "Created By").
+    const creatorIds = Array.from(new Set(data.map((project) => project.createdById).filter((id): id is string => Boolean(id))));
+    const creators = creatorIds.length
+      ? await prisma.user.findMany({ where: { id: { in: creatorIds } }, select: { id: true, firstName: true, lastName: true, email: true } })
+      : [];
+    const creatorNames = new Map(creators.map((user) => [
+      user.id,
+      `${user.firstName || ''} ${user.lastName || ''}`.trim() || user.email || null,
+    ]));
+
+    return {
+      data: data.map((project) => ({ ...project, createdByName: project.createdById ? creatorNames.get(project.createdById) ?? null : null })),
+      total,
+    };
   }
 
   async getKanban(tenantId: string, dataAccess?: DataAccessContext) {
@@ -623,9 +641,25 @@ export class ProjectsRepository {
     await this.ensureProject(id, tenantId);
     await this.validateReferences(tenantId, data);
 
+    // A new contract value changes the profit: keep the stored gross profit
+    // and margin in step with it (a stale figure showed gross profit above
+    // the contract value on the Jobs page, QA-1 #9).
+    let profitFields: { grossProfit: Prisma.Decimal; profitMargin: Prisma.Decimal } | undefined;
+    if (data.contractValue !== undefined) {
+      const current = await prisma.project.findFirst({ where: { id, tenantId }, select: { actualCost: true } });
+      const contractValue = toNumber(data.contractValue);
+      const actualCost = toNumber(current?.actualCost);
+      const grossProfit = contractValue - actualCost;
+      profitFields = {
+        grossProfit: new Prisma.Decimal(grossProfit),
+        profitMargin: new Prisma.Decimal(contractValue > 0 ? (grossProfit / contractValue) * 100 : 0),
+      };
+    }
+
     return prisma.project.update({
       where: { id },
       data: {
+        ...profitFields,
         ...(data.name !== undefined && { name: data.name }),
         ...(data.description !== undefined && { description: data.description }),
         ...(data.clientId !== undefined && { clientId: data.clientId }),
@@ -693,6 +727,9 @@ export class ProjectsRepository {
       });
       if (!stage) throw new BadRequestError('Project stage not found');
       const nextProgress = stage ? STAGE_PROGRESS_BY_SLUG[stage.slug] : undefined;
+      // Moving a completed job back to an earlier stage reopens it.
+      const current = await tx.project.findFirst({ where: { id, tenantId }, select: { status: true, isCompleted: true } });
+      const reopen = !stage.isCompleted && (current?.status === 'COMPLETED' || current?.isCompleted === true);
 
       await tx.projectStageHistory.updateMany({
         where: { tenantId, projectId: id, exitedAt: null },
@@ -724,6 +761,12 @@ export class ProjectsRepository {
             completedAt: now,
             completedById: changedById ?? null,
           }),
+          ...(reopen && {
+            status: 'IN_PROGRESS',
+            isCompleted: false,
+            completedAt: null,
+            completedById: null,
+          }),
         },
         include: projectDetailInclude,
       });
@@ -739,6 +782,18 @@ export class ProjectsRepository {
     const isCompleted = normalized === 'COMPLETED';
     const isArchived = normalized === 'ARCHIVED';
 
+    // Archiving remembers the job's status, so Restore can put it back.
+    let customFields: Prisma.InputJsonValue | undefined;
+    if (isArchived) {
+      const current = await prisma.project.findFirst({ where: { id, tenantId }, select: { status: true, customFields: true } });
+      if (current && current.status !== 'ARCHIVED') {
+        const fields = current.customFields && typeof current.customFields === 'object' && !Array.isArray(current.customFields)
+          ? current.customFields as Record<string, unknown>
+          : {};
+        customFields = { ...fields, statusBeforeArchive: current.status } as Prisma.InputJsonValue;
+      }
+    }
+
     return prisma.project.update({
       where: { id },
       data: {
@@ -746,6 +801,7 @@ export class ProjectsRepository {
         isCompleted,
         completedAt: isCompleted ? new Date() : null,
         archivedAt: isArchived ? new Date() : null,
+        ...(customFields !== undefined && { customFields }),
       },
       include: projectDetailInclude,
     });

@@ -267,7 +267,12 @@ export function useSignupWizard(requireTrialChoice = false) {
 
   const validations = useMemo(() => {
     const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim());
-    const passwordValid = form.password.length >= 6;
+    // Same rule as the API: 8+ characters with lower, upper, number and special character.
+    const passwordValid = form.password.length >= 8
+      && /[a-z]/.test(form.password)
+      && /[A-Z]/.test(form.password)
+      && /[0-9]/.test(form.password)
+      && /[!@#$%^&*(),.?":{}|<>]/.test(form.password);
     const confirmPasswordValid = form.confirmPassword.length > 0 && form.confirmPassword === form.password;
     const nameValid = form.name.trim().split(/\s+/).length >= 2;
     const companyNameValid = form.companyName.trim().length >= 2;
@@ -340,7 +345,7 @@ export function useSignupWizard(requireTrialChoice = false) {
     switch (field) {
       case "name": return validations.name ? null : "Enter your first and last name.";
       case "email": return validations.email ? null : "Enter a valid work email address.";
-      case "password": return validations.password ? null : "Password must be at least 6 characters.";
+      case "password": return validations.password ? null : "Use at least 8 characters with upper and lower case letters, a number and a special character.";
       case "confirmPassword": return validations.confirmPassword ? null : "Passwords must match.";
       case "companyName": return validations.companyName ? null : "Company name is required.";
       case "phone": return validations.phone ? null : "Enter a valid phone number.";

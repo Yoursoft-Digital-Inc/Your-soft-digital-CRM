@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { analyticsService } from './analytics.service';
+import { toAnalyticsDateRange } from './analytics.repository';
 import { tenantAIContextService } from './ai-context.service';
 import { sendSuccess } from '../../common/utils/responseFormatter';
 
@@ -47,7 +48,7 @@ export class AnalyticsController {
      */
     async getPipelineHealth(req: Request, res: Response, next: NextFunction): Promise<void> {
         try {
-            const health = await analyticsService.getPipelineHealth(req.context.tenantId);
+            const health = await analyticsService.getPipelineHealth(req.context.tenantId, toAnalyticsDateRange(req.query as any));
             sendSuccess(res, health);
         } catch (e) { next(e); }
     }
@@ -160,7 +161,18 @@ export class AnalyticsController {
      */
     async getOverviewKPIs(req: Request, res: Response, next: NextFunction): Promise<void> {
         try {
-            const data = await analyticsService.getOverviewKPIs(req.context.tenantId);
+            const data = await analyticsService.getOverviewKPIs(req.context.tenantId, toAnalyticsDateRange(req.query as any));
+            sendSuccess(res, data);
+        } catch (e) { next(e); }
+    }
+
+    /**
+     * GET /analytics/top-deals — Largest open jobs by contract value
+     */
+    async getTopOpenDeals(req: Request, res: Response, next: NextFunction): Promise<void> {
+        try {
+            const limit = Math.min(Math.max(Number(req.query.limit) || 10, 1), 50);
+            const data = await analyticsService.getTopOpenDeals(req.context.tenantId, limit);
             sendSuccess(res, data);
         } catch (e) { next(e); }
     }
@@ -190,7 +202,7 @@ export class AnalyticsController {
      */
     async getTeamPerformance(req: Request, res: Response, next: NextFunction): Promise<void> {
         try {
-            const data = await analyticsService.getTeamPerformance(req.context.tenantId);
+            const data = await analyticsService.getTeamPerformance(req.context.tenantId, toAnalyticsDateRange(req.query as any));
             sendSuccess(res, data);
         } catch (e) { next(e); }
     }

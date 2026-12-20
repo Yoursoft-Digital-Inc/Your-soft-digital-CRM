@@ -17,7 +17,7 @@ export class FilesController {
                     clientId: req.body.clientId || null,
                     leadId: req.body.leadId || null,
                     quoteId: req.body.quoteId || null,
-                });
+                }, req.dataAccess);
                 sendCreated(res, file, 'File uploaded');
             } else {
                 // Metadata-only create (backwards compat)
@@ -30,7 +30,7 @@ export class FilesController {
     // ── LIST ──
     async getMany(req: Request, res: Response, next: NextFunction): Promise<void> {
         try {
-            const result = await filesService.getMany(req.context.tenantId, req.query as any);
+            const result = await filesService.getMany(req.context.tenantId, req.query as any, req.dataAccess);
             sendSuccess(res, result.data, undefined, 200, result.meta);
         } catch (e) { next(e); }
     }
@@ -132,21 +132,21 @@ export class FilesController {
     // ── RECENT / STARRED / TRASH ──
     async getRecent(req: Request, res: Response, next: NextFunction): Promise<void> {
         try {
-            const files = await filesService.getRecent(req.context.tenantId);
+            const files = await filesService.getRecent(req.context.tenantId, req.dataAccess);
             sendSuccess(res, files);
         } catch (e) { next(e); }
     }
 
     async getStarred(req: Request, res: Response, next: NextFunction): Promise<void> {
         try {
-            const files = await filesService.getStarred(req.context.tenantId);
+            const files = await filesService.getStarred(req.context.tenantId, req.dataAccess);
             sendSuccess(res, files);
         } catch (e) { next(e); }
     }
 
     async getTrash(req: Request, res: Response, next: NextFunction): Promise<void> {
         try {
-            const files = await filesService.getTrash(req.context.tenantId);
+            const files = await filesService.getTrash(req.context.tenantId, req.dataAccess);
             sendSuccess(res, files);
         } catch (e) { next(e); }
     }
@@ -170,14 +170,14 @@ export class FilesController {
     // ── BULK ACTIONS ──
     async bulkDelete(req: Request, res: Response, next: NextFunction): Promise<void> {
         try {
-            const result = await filesService.bulkDelete(req.context.tenantId, req.body.fileIds);
+            const result = await filesService.bulkDelete(req.context.tenantId, req.body.fileIds, req.dataAccess);
             sendSuccess(res, result, `${result.count} files moved to trash`);
         } catch (e) { next(e); }
     }
 
     async bulkMove(req: Request, res: Response, next: NextFunction): Promise<void> {
         try {
-            const result = await filesService.bulkMove(req.context.tenantId, req.body.fileIds, req.body.folderId);
+            const result = await filesService.bulkMove(req.context.tenantId, req.body.fileIds, req.body.folderId, req.dataAccess);
             sendSuccess(res, result, `${result.count} files moved`);
         } catch (e) { next(e); }
     }

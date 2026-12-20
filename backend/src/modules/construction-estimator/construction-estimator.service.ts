@@ -36,6 +36,15 @@ class ConstructionEstimatorService {
 
         const estimate = await constructionEstimatorRepository.create(data as any);
         logger.info('[ConstructionEstimator] Created estimate', { id: estimate.id, tenantId });
+
+        // The first save carries the line items (materials, labour, equipment,
+        // transport) and the extra costs too; persist them and the totals
+        // instead of returning an empty $0 estimate.
+        const hasLineItems = ['materials', 'labour', 'equipment', 'transport'].some((key) => Array.isArray(body[key]) && body[key].length > 0);
+        const hasExtraCosts = ['miscellaneousCost', 'safetyEquipmentCost', 'contingencyBudget'].some((key) => body[key] !== undefined && body[key] !== null);
+        if (hasLineItems || hasExtraCosts) {
+            return this.update(estimate.id, tenantId, body);
+        }
         return estimate;
     }
 
@@ -168,15 +177,18 @@ class ConstructionEstimatorService {
         const totalEquipmentCost = (est.equipment || []).reduce((s: number, e: any) => s + (e.totalCost || 0), 0);
         const totalTransportCost = (est.transport || []).reduce((s: number, t: any) => s + (t.totalCost || 0), 0);
 
-        const subtotal = totalMaterialCost + totalLabourCost + totalEquipmentCost + totalTransportCost;
-        const taxAmount = subtotal * (est.taxPercent / 100);
+        // Material wastage is bought and billed, so it is part of the material cost.
+        const wastageCost = totalMaterialCost * ((est.wastagePercent || 0) / 100);
+        const subtotal = totalMaterialCost + wastageCost + totalLabourCost + totalEquipmentCost + totalTransportCost;
         const overheadCost = subtotal * (est.overheadPercent / 100);
         const profitMargin = subtotal * (est.profitPercent / 100);
-        const grandTotal = subtotal + taxAmount + overheadCost + profitMargin
-            + (est.miscellaneousCost || 0) + (est.safetyEquipmentCost || 0) + (est.contingencyBudget || 0);
+        const extras = (est.miscellaneousCost || 0) + (est.safetyEquipmentCost || 0) + (est.contingencyBudget || 0);
+        // Sales tax is charged on the selling price: costs, overhead, profit and extras.
+        const taxAmount = (subtotal + overheadCost + profitMargin + extras) * (est.taxPercent / 100);
+        const grandTotal = subtotal + overheadCost + profitMargin + extras + taxAmount;
 
         return constructionEstimatorRepository.update(id, tenantId, {
-            totalMaterialCost: Math.round(totalMaterialCost * 100) / 100,
+            totalMaterialCost: Math.round((totalMaterialCost + wastageCost) * 100) / 100,
             totalLabourCost: Math.round(totalLabourCost * 100) / 100,
             totalEquipmentCost: Math.round(totalEquipmentCost * 100) / 100,
             totalTransportCost: Math.round(totalTransportCost * 100) / 100,

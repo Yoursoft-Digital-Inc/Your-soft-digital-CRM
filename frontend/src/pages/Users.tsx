@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { localDateStamp } from "@/pages/reports/report-dates";
 import { useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -128,6 +129,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { cn } from "@/lib/utils";
 import { canPerformAction } from "@/lib/access-control";
+import { useCanPerformAction, useHasPermission } from "@/hooks/usePermissionAccess";
 import { isDemoPath } from "@/features/demo/DemoContext";
 import { SuspendUsersDialog } from "@/features/users/components/SuspendUsersDialog";
 import {
@@ -188,6 +190,7 @@ interface UserRecord {
   createdAt: string;
   updatedAt: string;
   isOnline: boolean;
+  loginCount: number;
 }
 
 interface UserMetrics {
@@ -353,7 +356,9 @@ function mapUserRecord(user: WorkspaceUserEntity): UserRecord {
     lastLogin,
     createdAt: user.createdAt,
     updatedAt: user.updatedAt,
-    isOnline: lastLogin ? Date.now() - new Date(lastLogin).getTime() < 15 * 60 * 1000 : false,
+    // From the server: a live session seen in the last 15 minutes, and the recorded sign-ins.
+    isOnline: Boolean(user.isOnline),
+    loginCount: user.loginCount ?? 0,
   };
 }
 
@@ -507,6 +512,8 @@ const UserCard = ({
   onResetPassword,
   onStatusChange,
   delay = 0,
+  canEdit = true,
+  canManageStatus = true,
 }: {
   user: UserRecord;
   metrics: UserMetrics;
@@ -518,6 +525,9 @@ const UserCard = ({
   onSendEmail: () => void;
   onResetPassword: () => void;
   onStatusChange: (status: UserStatus) => void;
+  /** Edit and status actions show only for roles holding users.update / users.manage-status. */
+  canEdit?: boolean;
+  canManageStatus?: boolean;
   isMobile?: boolean;
   delay?: number;
 }) => {
@@ -525,13 +535,17 @@ const UserCard = ({
   const name = user.fullName || user.email || "?";
   const items: Array<"divider" | { label: string; icon: string; run: () => void; tone?: string }> = [
     { label: "View Profile", icon: "eye", run: onView },
-    { label: "Edit User", icon: "pencil", run: onEdit },
+    ...(canEdit ? [{ label: "Edit User", icon: "pencil", run: onEdit }] : []),
     { label: "Send Email", icon: "mail", run: onSendEmail },
     { label: "Reset Password", icon: "key", run: onResetPassword },
-    "divider",
-    ...STATUS_OPTIONS.map((option) => ({ label: `Set ${option.label}`, icon: "refresh", run: () => onStatusChange(option.value) })),
-    "divider",
-    { label: "Suspend User", icon: "lock", tone: "danger", run: onDelete },
+    ...(canManageStatus
+      ? [
+        "divider" as const,
+        ...STATUS_OPTIONS.map((option) => ({ label: `Set ${option.label}`, icon: "refresh", run: () => onStatusChange(option.value) })),
+        "divider" as const,
+        { label: "Suspend User", icon: "lock", tone: "danger", run: onDelete },
+      ]
+      : []),
   ];
   const statusLabel = STATUS_OPTIONS.find((option) => option.value === user.status)?.label || user.status;
 
@@ -590,6 +604,8 @@ const UserRow = ({
   onSendEmail,
   onResetPassword,
   onStatusChange,
+  canEdit = true,
+  canManageStatus = true,
 }: {
   user: UserRecord;
   metrics: UserMetrics;
@@ -601,6 +617,9 @@ const UserRow = ({
   onSendEmail: () => void;
   onResetPassword: () => void;
   onStatusChange: (status: UserStatus) => void;
+  /** Edit and status actions show only for roles holding users.update / users.manage-status. */
+  canEdit?: boolean;
+  canManageStatus?: boolean;
 }) => {
   const statusColors = getStatusColor(user.status);
   const roleVisual = getRoleVisual(user.roleName);
@@ -675,14 +694,16 @@ const UserRow = ({
               </TooltipTrigger>
               <TooltipContent>View Profile</TooltipContent>
             </Tooltip>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md" onClick={onEdit}>
-                  <Pencil size={16} className="text-ink-2" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>Edit User</TooltipContent>
-            </Tooltip>
+            {canEdit ? (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md" onClick={onEdit}>
+                    <Pencil size={16} className="text-ink-2" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>Edit User</TooltipContent>
+              </Tooltip>
+            ) : null}
           </TooltipProvider>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -699,6 +720,7 @@ const UserRow = ({
                 <Key size={14} className="mr-2" />
                 Reset Password
               </DropdownMenuItem>
+              {canManageStatus ? (<>
               <DropdownMenuSeparator />
               <DropdownMenuSub>
                 <DropdownMenuSubTrigger className="rounded-md">
@@ -723,6 +745,7 @@ const UserRow = ({
                 <ShieldOff size={14} className="mr-2" />
                 Suspend User
               </DropdownMenuItem>
+              </>) : null}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
@@ -1661,6 +1684,9 @@ const RolesSection = ({
   onDuplicate,
   onDelete,
   isMobile = false,
+  canCreate = true,
+  canUpdate = true,
+  canDelete = true,
 }: {
   roles: ApiRole[];
   onCreate: () => void;
@@ -1668,6 +1694,9 @@ const RolesSection = ({
   onDuplicate: (role: ApiRole) => void;
   onDelete: (role: ApiRole) => void;
   isMobile?: boolean;
+  canCreate?: boolean;
+  canUpdate?: boolean;
+  canDelete?: boolean;
 }) => {
   const [expandedRoleIds, setExpandedRoleIds] = useState<string[]>([]);
 
@@ -1686,10 +1715,12 @@ const RolesSection = ({
           <h2 className="text-lg font-semibold text-foreground">Roles & Permissions</h2>
           <p className="text-sm text-muted-foreground">Manage real tenant roles and permission sets</p>
         </div>
-        <Button onClick={onCreate} className="rounded-md bg-primary text-primary-foreground hover:bg-primary/90 sm:w-auto">
-          <Plus size={16} className="mr-2" />
-          Create Role
-        </Button>
+        {canCreate ? (
+          <Button onClick={onCreate} className="rounded-md bg-primary text-primary-foreground hover:bg-primary/90 sm:w-auto">
+            <Plus size={16} className="mr-2" />
+            Create Role
+          </Button>
+        ) : null}
       </div>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -1725,6 +1756,7 @@ const RolesSection = ({
                     <p className="text-sm text-muted-foreground">{role.description || "Tenant role without a description"}</p>
                   </div>
                 </div>
+                {canCreate || canUpdate || canDelete ? (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button variant="ghost" size="icon" className={cn("h-8 w-8 rounded-md", isMobile && "opacity-100")}>
@@ -1732,25 +1764,34 @@ const RolesSection = ({
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-44 rounded-md">
-                    <DropdownMenuItem onClick={() => onEdit(role)} className="rounded-md">
-                      <Pencil size={14} className="mr-2" />
-                      Edit
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => onDuplicate(role)} className="rounded-md">
-                      <Copy size={14} className="mr-2" />
-                      Duplicate
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem
-                      onClick={() => onDelete(role)}
-                      className="rounded-md text-red-600 focus:text-red-600"
-                      disabled={role.isSystemRole || role.isDefault || role.employeesCount > 0}
-                    >
-                      <Trash2 size={14} className="mr-2" />
-                      Delete
-                    </DropdownMenuItem>
+                    {canUpdate ? (
+                      <DropdownMenuItem onClick={() => onEdit(role)} className="rounded-md">
+                        <Pencil size={14} className="mr-2" />
+                        Edit
+                      </DropdownMenuItem>
+                    ) : null}
+                    {canCreate ? (
+                      <DropdownMenuItem onClick={() => onDuplicate(role)} className="rounded-md">
+                        <Copy size={14} className="mr-2" />
+                        Duplicate
+                      </DropdownMenuItem>
+                    ) : null}
+                    {canDelete ? (
+                      <>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem
+                          onClick={() => onDelete(role)}
+                          className="rounded-md text-red-600 focus:text-red-600"
+                          disabled={role.isSystemRole || role.isDefault || role.employeesCount > 0}
+                        >
+                          <Trash2 size={14} className="mr-2" />
+                          Delete
+                        </DropdownMenuItem>
+                      </>
+                    ) : null}
                   </DropdownMenuContent>
                 </DropdownMenu>
+                ) : null}
               </div>
 
               <div className="space-y-3">
@@ -2207,6 +2248,18 @@ export default function UsersPage() {
   const { toast } = useToast();
   const { isMobile } = useIsMobile();
   const demoMode = isDemoPath(useLocation().pathname);
+  const hasUsersCreate = useCanPerformAction("users", "create");
+  const hasUsersUpdate = useCanPerformAction("users", "update");
+  const hasUsersManageStatus = useHasPermission("users.manage-status");
+  const canCreateUsers = demoMode || hasUsersCreate;
+  const canUpdateUsers = demoMode || hasUsersUpdate;
+  const canManageUserStatus = demoMode || hasUsersManageStatus;
+  const hasRolesCreate = useCanPerformAction("roles", "create");
+  const hasRolesUpdate = useCanPerformAction("roles", "update");
+  const hasRolesDelete = useCanPerformAction("roles", "delete");
+  const canCreateRoles = demoMode || hasRolesCreate;
+  const canUpdateRoles = demoMode || hasRolesUpdate;
+  const canDeleteRoles = demoMode || hasRolesDelete;
 
   const [users, setUsers] = useState<UserRecord[]>([]);
   const [roles, setRoles] = useState<ApiRole[]>([]);
@@ -2306,6 +2359,9 @@ export default function UsersPage() {
 
   const userMetricsById = useMemo(() => {
     const metrics = new Map<string, UserMetrics>();
+    users.forEach((user) => {
+      metrics.set(user.id, { loginCount: user.loginCount, tasksCompleted: 0, projectsCount: 0 });
+    });
 
     activityLogs.forEach((log) => {
       const userId = log.user?.id;
@@ -2319,9 +2375,6 @@ export default function UsersPage() {
         projectsCount: 0,
       };
 
-      if (log.action === "LOGIN") {
-        current.loginCount += 1;
-      }
       if (log.module === "tasks") {
         current.tasksCompleted += 1;
       }
@@ -2333,7 +2386,7 @@ export default function UsersPage() {
     });
 
     return metrics;
-  }, [activityLogs]);
+  }, [activityLogs, users]);
 
   const usersWithMetrics = useMemo(() => {
     return users.map((user) => ({
@@ -2806,7 +2859,7 @@ export default function UsersPage() {
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `audit-logs-${new Date().toISOString().slice(0, 10)}.csv`;
+      link.download = `audit-logs-${localDateStamp()}.csv`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -2873,9 +2926,11 @@ export default function UsersPage() {
       <div className="tm-pull" data-workspace-create-event="zodo:users-create">
       {suspendTargets.length > 0 && <SuspendUsersDialog users={suspendTargets} onClose={() => setSuspendTargets([])} onSuspended={async () => { setSelectedUsers([]); await loadPageData(); }} />}
         <TeamHead title="User Management" eyebrow="Team" sub="Manage your team members, roles, departments and access permissions">
-          <button type="button" className="btn outline" onClick={handleOpenInvite}>
-            <TplIcon name="mail" size={16} /> Invite Users
-          </button>
+          {canCreateUsers ? (
+            <button type="button" className="btn outline" onClick={handleOpenInvite}>
+              <TplIcon name="mail" size={16} /> Invite Users
+            </button>
+          ) : null}
         </TeamHead>
 
         <div className="toolbar tm-toolbar tm-tabs-bar">
@@ -3004,6 +3059,8 @@ export default function UsersPage() {
                         onSendEmail={() => handleSendEmail(user)}
                         onResetPassword={() => void handleResetPassword(user)}
                         onStatusChange={(status) => void handleStatusChange(user.id, status)}
+                        canEdit={canUpdateUsers}
+                        canManageStatus={canManageUserStatus}
                         isMobile={isMobile}
                         delay={index * 0.04}
                       />
@@ -3045,6 +3102,8 @@ export default function UsersPage() {
                           onSendEmail={() => handleSendEmail(user)}
                           onResetPassword={() => void handleResetPassword(user)}
                           onStatusChange={(status) => void handleStatusChange(user.id, status)}
+                          canEdit={canUpdateUsers}
+                          canManageStatus={canManageUserStatus}
                         />
                       ))}
                     </TableBody>
@@ -3058,11 +3117,11 @@ export default function UsersPage() {
                     icon="users"
                     title="No users found"
                     body={searchTerm ? `No users match "${searchTerm}"` : "Add your first user to get started"}
-                    action={(
+                    action={canCreateUsers ? (
                       <button type="button" className="btn accent sm" onClick={handleCreateUser}>
                         <TplIcon name="userPlus" size={15} /> Add User
                       </button>
-                    )}
+                    ) : undefined}
                   />
                 </section>
               )}
@@ -3083,6 +3142,9 @@ export default function UsersPage() {
               onDuplicate={(role) => void handleDuplicateRole(role)}
               onDelete={(role) => openDeleteDialog({ type: "role", id: role.id, name: role.name })}
               isMobile={isMobile}
+              canCreate={canCreateRoles}
+              canUpdate={canUpdateRoles}
+              canDelete={canDeleteRoles}
             />
           )}
 
@@ -3119,12 +3181,16 @@ export default function UsersPage() {
             <TplCard className="tm-side-card" d={260}>
               <TeamCardHead title="Quick Actions" sub={<span className="tm-signed" title={profile.role}>Signed in as {profile.name}</span>} />
               <div className="tm-quick">
-                <button type="button" className="tm-quick-btn" onClick={handleCreateUser}>
-                  <TplIcon name="userPlus" size={16} /> <span>Add New User</span> <TplIcon name="chevRight" size={14} />
-                </button>
-                <button type="button" className="tm-quick-btn" onClick={handleOpenInvite}>
-                  <TplIcon name="mail" size={16} /> <span>Invite Users</span> <TplIcon name="chevRight" size={14} />
-                </button>
+                {canCreateUsers ? (
+                  <>
+                    <button type="button" className="tm-quick-btn" onClick={handleCreateUser}>
+                      <TplIcon name="userPlus" size={16} /> <span>Add New User</span> <TplIcon name="chevRight" size={14} />
+                    </button>
+                    <button type="button" className="tm-quick-btn" onClick={handleOpenInvite}>
+                      <TplIcon name="mail" size={16} /> <span>Invite Users</span> <TplIcon name="chevRight" size={14} />
+                    </button>
+                  </>
+                ) : null}
                 <button type="button" className="tm-quick-btn" onClick={() => setActiveTab("roles")}>
                   <TplIcon name="shield" size={16} /> <span>Manage Roles</span> <TplIcon name="chevRight" size={14} />
                 </button>

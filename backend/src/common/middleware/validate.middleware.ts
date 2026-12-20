@@ -22,7 +22,9 @@ export function validate(schema: AnyZodObject) {
       // Write coerced/transformed values back to req
       if (parsed.body) req.body = parsed.body;
       if (parsed.query) req.query = parsed.query;
-      if (parsed.params) req.params = parsed.params;
+      // Merge, don't replace: a schema that only declares some route params
+      // (e.g. `id`) must not wipe the others (e.g. `clientId`) for later handlers.
+      if (parsed.params) req.params = { ...req.params, ...parsed.params };
 
       next();
     } catch (error) {

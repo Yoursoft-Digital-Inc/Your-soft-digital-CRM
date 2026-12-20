@@ -69,7 +69,7 @@ export const DepartmentCard: React.FC<DepartmentCardProps> = ({
         <Users className="mr-2 h-4 w-4" />
         View Employees
       </Button>
-      {!readOnly && <Button
+      {!readOnly && onEdit && <Button
         variant="ghost"
         className="w-full justify-start rounded-md"
         onClick={() => {
@@ -80,7 +80,7 @@ export const DepartmentCard: React.FC<DepartmentCardProps> = ({
         <Edit className="mr-2 h-4 w-4" />
         Edit Department
       </Button>}
-      {!readOnly && <Button
+      {!readOnly && onDelete && <Button
         variant="ghost"
         className="w-full justify-start rounded-md text-red-600 hover:bg-red-50 hover:text-red-700"
         onClick={() => {
@@ -165,12 +165,12 @@ export const DepartmentCard: React.FC<DepartmentCardProps> = ({
                   <Users className="mr-2 h-4 w-4" />
                   View Employees
                 </DropdownMenuItem>
-                {!readOnly && <DropdownMenuItem onClick={() => onEdit?.(department)}>
+                {!readOnly && onEdit && <DropdownMenuItem onClick={() => onEdit(department)}>
                   <Edit className="mr-2 h-4 w-4" />
                   Edit Department
                 </DropdownMenuItem>}
-                {!readOnly && <DropdownMenuSeparator />}
-                {!readOnly && <DropdownMenuItem
+                {!readOnly && onDelete && <DropdownMenuSeparator />}
+                {!readOnly && onDelete && <DropdownMenuItem
                   onClick={() => onDelete?.(department)}
                   className="text-red-600"
                 >

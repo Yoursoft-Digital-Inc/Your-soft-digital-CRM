@@ -150,6 +150,7 @@ const creationRoutes = [
 for (const path of ['/kanban', '/demo/kanban']) {
   test(`${path} header dispatches scoped create and priority events without generic navigation`, async () => {
     employeeHeaderTest.path = path;
+    localStorage.setItem('permissions', JSON.stringify(['tasks.view', 'tasks.create']));
     let creates = 0;
     const priorities = [];
     window.addEventListener('zodo:kanban-create', () => creates++);
@@ -200,6 +201,7 @@ for (const [path, label, event, Page, dialogName] of creationRoutes) {
   });
 }
 test('Add Department clears an existing edit selection before opening the create form', async () => {
+  localStorage.setItem('permissions', JSON.stringify(['employees.view', 'employees.create', 'employees.update']));
   await render(Departments);
   const card = renderer.root.findByType('mock-DepartmentCard');
   await act(async () => card.props.onEdit(card.props.department));
@@ -213,15 +215,16 @@ test('Add Department clears an existing edit selection before opening the create
   ]);
 });
 for (const [path, label, , Page, dialogName] of creationRoutes.filter(([, label]) => label !== 'Request Leave')) {
-  test(`${label} header respects existing restricted-member access`, async () => {
+  test(`${label} header is hidden for a restricted member`, async () => {
     employeeHeaderTest.path = path;
     localStorage.setItem('employee', JSON.stringify({ id: 'employee-test', role: { name: 'employee' } }));
     localStorage.setItem('permissions', JSON.stringify(['employees.view']));
     await render(Page);
-    await clickHeader(label);
+    // Without employees.create the button is not offered at all (the server would refuse it).
+    assert.equal(headerButton(label), undefined);
     assert.equal(dialog(dialogName).props.open, false);
-    assert.equal(employeeHeaderTest.calls.length, 0);
-    assert.match(employeeHeaderTest.toasts.at(-1).message, /do not have permission/);
+    // employees.view may load the list (#100); creating anything must not happen.
+    assert.equal(employeeHeaderTest.calls.filter(call => call.method !== 'get').length, 0);
   });
 }
 test('Request Leave works for a self-service employee and keeps the existing submit endpoint', async () => {
@@ -286,3 +289,68 @@ for (const [path, label, event] of [...creationRoutes, ['/employees/attendance',
     }
   });
 }
+// Final QA: top-bar create buttons follow the role's permissions instead of
+// being shown and then refused by the server.
+const { routeActionPermissions } = await compile('src/components/shell/route-actions.ts');
+const anyHeaderButton = label => renderer.root.findByType('header').findAllByType('button')
+  .find(node => text(node).includes(label));
+for (const [path, label, needed] of [
+  ['/leads', 'Add Lead', 'leads.create'],
+  ['/client-list', 'Add Client', 'clients.create'],
+  ['/contacts', 'Add Client', 'contacts.create'],
+  ['/employees', 'Add Employee', 'employees.create'],
+  ['/users', 'Add User', 'users.create'],
+  ['/roles', 'New Role', 'roles.create'],
+  ['/settings/company', 'Save Changes', 'settings.update'],
+  ['/dashboard', 'Create Roofing Job', 'projects.create'],
+]) {
+  test(`${path} hides "${label}" without ${needed} and shows it with it`, async () => {
+    assert.equal(routeActionPermissions(path).primary, needed);
+    employeeHeaderTest.path = path;
+    localStorage.setItem('employee', JSON.stringify({ id: 'viewer-test', role: { name: 'Viewer' } }));
+    localStorage.setItem('permissions', JSON.stringify(['leads.view', 'clients.view', 'contacts.view', 'employees.view', 'users.view', 'roles.view', 'settings.view']));
+    await render();
+    assert.equal(anyHeaderButton(label), undefined);
+    await act(async () => renderer.unmount());
+    localStorage.setItem('permissions', JSON.stringify([needed]));
+    await render();
+    assert.ok(anyHeaderButton(label));
+  });
+}
+test('/users hides Invite Users without users.create', async () => {
+  employeeHeaderTest.path = '/users';
+  localStorage.setItem('permissions', JSON.stringify(['users.view']));
+  await render();
+  assert.equal(anyHeaderButton('Invite Users'), undefined);
+});
+test('leave requests stay open to everyone', () => {
+  assert.equal(routeActionPermissions('/employees/leave-requests').primary, undefined);
+});
+// Departments: row edit/delete and the mobile add button follow employees.update/delete/create.
+test('Departments hides row edit/delete without employees.update/delete', async () => {
+  employeeHeaderTest.path = '/employees/departments';
+  await render(Departments);
+  const card = renderer.root.findByType('mock-DepartmentCard');
+  assert.equal(card.props.onEdit, undefined);
+  assert.equal(card.props.onDelete, undefined);
+});
+test('Departments offers row edit/delete with employees.update and employees.delete', async () => {
+  employeeHeaderTest.path = '/employees/departments';
+  localStorage.setItem('permissions', JSON.stringify(['employees.view', 'employees.update', 'employees.delete']));
+  await render(Departments);
+  const card = renderer.root.findByType('mock-DepartmentCard');
+  assert.equal(typeof card.props.onEdit, 'function');
+  assert.equal(typeof card.props.onDelete, 'function');
+});
+test('Departments mobile add button needs employees.create', async () => {
+  employeeHeaderTest.path = '/employees/departments';
+  employeeHeaderTest.mobile = true;
+  localStorage.setItem('permissions', JSON.stringify(['employees.view']));
+  await render(Departments);
+  const fab = () => renderer.root.findAllByType('button').find(node => node.props['aria-label'] === 'Add Department');
+  assert.equal(fab(), undefined);
+  await act(async () => renderer.unmount());
+  localStorage.setItem('permissions', JSON.stringify(['employees.view', 'employees.create']));
+  await render(Departments);
+  assert.ok(fab());
+});

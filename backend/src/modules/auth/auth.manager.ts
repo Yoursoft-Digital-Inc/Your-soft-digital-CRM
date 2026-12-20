@@ -13,6 +13,7 @@ import {
 } from '../../common/errors/HttpErrors';
 import { ErrorCodes } from '../../common/errors/errorCodes';
 import { logger } from '../../common/utils/logger';
+import { maskEmail } from '../../common/utils/redact';
 import { auditService } from '../audit/audit.service';
 import { notificationManager } from '../notifications/notifications.manager';
 import { AuditAction } from '@prisma/client';
@@ -104,7 +105,7 @@ export class AuthManager {
       this.loginAttempts.delete(email);
 
       // Log successful login
-      logger.info('Successful login', { email, ipAddress });
+      logger.info('Successful login', { email: maskEmail(email), ipAddress });
     } else {
       // Increment failed attempt counter
       const current = this.loginAttempts.get(email) || { count: 0, lastAttempt: new Date() };
@@ -116,7 +117,7 @@ export class AuthManager {
 
       // Log failed login
       logger.warn('Failed login attempt', {
-        email,
+        email: maskEmail(email),
         ipAddress,
         failureReason,
         attemptCount: current.count + 1,
@@ -124,7 +125,7 @@ export class AuthManager {
 
       // Check if we need to lock the account
       if (current.count + 1 >= this.DEFAULT_SECURITY_CONFIG.maxLoginAttempts) {
-        logger.warn('Account locked due to too many failed attempts', { email });
+        logger.warn('Account locked due to too many failed attempts', { email: maskEmail(email) });
 
         // Optionally send notification to user
         const user = await authRepository.findUserByEmail(email);

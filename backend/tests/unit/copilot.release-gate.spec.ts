@@ -5,6 +5,7 @@ jest.mock('../../src/common/utils/logger', () => ({ logger: {
   debug: jest.fn(), info: jest.fn(), warn: jest.fn(), error: jest.fn(),
 } }));
 jest.mock('../../src/common/middleware/auth.middleware', () => ({ loadEmployee: jest.fn() }));
+jest.mock('../../src/common/middleware/data-access.middleware', () => ({ loadDataAccess: jest.fn() }));
 jest.mock('../../src/modules/copilot/copilot.controller', () => ({ copilotController: {
   ask: jest.fn(), clearHistory: jest.fn(),
 } }));

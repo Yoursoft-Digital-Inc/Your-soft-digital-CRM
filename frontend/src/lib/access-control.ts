@@ -76,12 +76,10 @@ export function hasPermissionCode(
     return true;
   }
 
-  if (isOwnerOrAdmin) {
-    return true;
-  }
-
+  // The role's permission list is what the server enforces, for Owner and Admin
+  // too; the role name only stands in while that list hasn't been loaded yet.
   if (!permissions) {
-    return false;
+    return isOwnerOrAdmin;
   }
 
   return permissions.includes(permissionCode);

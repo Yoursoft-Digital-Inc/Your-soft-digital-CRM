@@ -43,6 +43,7 @@ import TplIcon from "@/components/planora/tpl/Icon";
 import { Card, CardHead, Chip, CountUp, Empty, Menu, PageHead, Progress as TProgress, SearchInput } from "@/components/planora/tpl/ui";
 import { Donut } from "@/components/planora/tpl/Charts";
 import AddSourceDialog from "./AddSourceDialog";
+import { canPerformAction } from "@/lib/access-control";
 import { TplLoading, TplNotice, TplPage } from "../Leads/tpl-kit";
 import "./lead-sources-planora.css";
 
@@ -172,16 +173,20 @@ type SourceActions = {
     onResume: () => void;
     onDelete: () => void;
     onTest: () => void;
+    /** What the signed-in user may do; actions they can't use are not shown. */
+    canUpdate: boolean;
+    canDelete: boolean;
 };
 
 const sourceMenu = (source: LeadSourceItem, p: SourceActions) => [
     { label: "View Details", icon: "eye", run: p.onView },
-    { label: "Edit", icon: "edit", run: p.onEdit },
-    { label: "Test Connection", icon: "zap", run: p.onTest },
-    "divider",
-    source.status === "ACTIVE" ? { label: "Pause", icon: "pause", run: p.onPause } : { label: "Resume", icon: "play", run: p.onResume },
-    "divider",
-    { label: "Delete", icon: "trash", tone: "danger", run: p.onDelete },
+    ...(p.canUpdate ? [
+        { label: "Edit", icon: "edit", run: p.onEdit },
+        { label: "Test Connection", icon: "zap", run: p.onTest },
+        "divider",
+        source.status === "ACTIVE" ? { label: "Pause", icon: "pause", run: p.onPause } : { label: "Resume", icon: "play", run: p.onResume },
+    ] : []),
+    ...(p.canDelete ? ["divider", { label: "Delete", icon: "trash", tone: "danger", run: p.onDelete }] : []),
 ];
 
 // ── SOURCE CARD (template `.co-card`) ──────────────────────────────
@@ -282,9 +287,13 @@ const SuggestedSourceCard = ({ sourceType, onAdd, index = 0 }: { sourceType: str
 };
 
 const MobileSourceCard = ({ source, ...actions }: SourceActions & { source: LeadSourceItem }) => (
-    <SwipeActionCard onView={actions.onView} onDelete={actions.onDelete} primaryLabel="View" secondaryLabel="Delete">
+    actions.canDelete ? (
+        <SwipeActionCard onView={actions.onView} onDelete={actions.onDelete} primaryLabel="View" secondaryLabel="Delete">
+            <SourceCard source={source} {...actions} />
+        </SwipeActionCard>
+    ) : (
         <SourceCard source={source} {...actions} />
-    </SwipeActionCard>
+    )
 );
 
 // ── MAIN PAGE COMPONENT ────────────────────────────────────────────
@@ -307,6 +316,9 @@ const LeadSourcesPage = () => {
     const [sourceToDelete, setSourceToDelete] = useState<LeadSourceItem | null>(null);
     const [previewSource, setPreviewSource] = useState<LeadSourceItem | null>(null);
     const [filtersOpen, setFiltersOpen] = useState(false);
+    const canCreateSources = canPerformAction("lead-sources", "create");
+    const canUpdateSources = canPerformAction("lead-sources", "update");
+    const canDeleteSources = canPerformAction("lead-sources", "delete");
 
     // Shell top bar "Add Lead Source"
     useEffect(() => {
@@ -451,6 +463,8 @@ const LeadSourcesPage = () => {
         onResume: () => handleResume(source.id),
         onTest: () => handleTest(source.id),
         onDelete: () => openDelete(source),
+        canUpdate: canUpdateSources,
+        canDelete: canDeleteSources,
     });
     const donutData = sourceBreakdown.map((source) => ({ name: source.name, v: source.totalLeads }));
     const donutColors = sourceBreakdown.map((source) => sourceColorOf(source));
@@ -544,7 +558,7 @@ const LeadSourcesPage = () => {
                             body={sources.length === 0
                                 ? "Add your first lead source to start tracking where your roofing leads come from."
                                 : "Try adjusting your search or filters."}
-                            action={sources.length === 0 ? (
+                            action={sources.length === 0 && canCreateSources ? (
                                 <button type="button" className="btn accent sm" onClick={() => { setSuggestedType(null); setAddDialogOpen(true); }}>
                                     <TplIcon name="plus" size={15} /> Add Your First Source
                                 </button>
@@ -561,7 +575,7 @@ const LeadSourcesPage = () => {
                             {overviewSources.map((source, index) => (
                                 <SourceCard key={source.id} source={source} index={index} {...actionsFor(source)} />
                             ))}
-                            {suggestedOverviewTypes.map((type, index) => (
+                            {canCreateSources && suggestedOverviewTypes.map((type, index) => (
                                 <SuggestedSourceCard
                                     key={type}
                                     sourceType={type}
@@ -675,18 +689,24 @@ const LeadSourcesPage = () => {
                                                 <button type="button" className="icon-btn sm" aria-label={`View ${source.name}`} onClick={() => openSource(source)}>
                                                     <TplIcon name="eye" size={16} />
                                                 </button>
-                                                <button type="button" className="icon-btn sm" aria-label={`Edit ${source.name}`} onClick={() => openSource(source)}>
-                                                    <TplIcon name="edit" size={16} />
-                                                </button>
-                                                <Menu
-                                                    label={`More options for ${source.name}`}
-                                                    items={[
-                                                        { label: "Test Connection", icon: "zap", run: () => handleTest(source.id) },
-                                                        { label: source.status === "ACTIVE" ? "Pause" : "Resume", icon: source.status === "ACTIVE" ? "pause" : "play", run: () => (source.status === "ACTIVE" ? handlePause(source.id) : handleResume(source.id)) },
-                                                        "divider",
-                                                        { label: "Delete", icon: "trash", tone: "danger", run: () => openDelete(source) },
-                                                    ]}
-                                                />
+                                                {canUpdateSources && (
+                                                    <button type="button" className="icon-btn sm" aria-label={`Edit ${source.name}`} onClick={() => openSource(source)}>
+                                                        <TplIcon name="edit" size={16} />
+                                                    </button>
+                                                )}
+                                                {(canUpdateSources || canDeleteSources) && (
+                                                    <Menu
+                                                        label={`More options for ${source.name}`}
+                                                        items={[
+                                                            ...(canUpdateSources ? [
+                                                                { label: "Test Connection", icon: "zap", run: () => handleTest(source.id) },
+                                                                { label: source.status === "ACTIVE" ? "Pause" : "Resume", icon: source.status === "ACTIVE" ? "pause" : "play", run: () => (source.status === "ACTIVE" ? handlePause(source.id) : handleResume(source.id)) },
+                                                            ] : []),
+                                                            ...(canUpdateSources && canDeleteSources ? ["divider"] : []),
+                                                            ...(canDeleteSources ? [{ label: "Delete", icon: "trash", tone: "danger", run: () => openDelete(source) }] : []),
+                                                        ]}
+                                                    />
+                                                )}
                                             </span>
                                         </td>
                                     </tr>
@@ -735,7 +755,7 @@ const LeadSourcesPage = () => {
                 </section>
             )}
 
-            {isMobile && (
+            {isMobile && canCreateSources && (
                 <MobileCreateFab
                     onClick={() => { setSuggestedType(null); setAddDialogOpen(true); }}
                     ariaLabel="Add Lead Source"

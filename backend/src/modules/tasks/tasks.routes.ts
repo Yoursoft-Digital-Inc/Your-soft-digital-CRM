@@ -49,11 +49,13 @@ router.post(
     tasksController.create.bind(tasksController)
 );
 
-router.use('/:id', requireAccessibleTask());
+// Permission first (403), then the record check (404 for records outside
+// the user's company or data scope).
 
 router.get(
     '/:id',
     requirePermission(PERMISSIONS.TASKS_VIEW),
+    requireAccessibleTask(),
     validate(taskIdSchema),
     tasksController.getById.bind(tasksController)
 );
@@ -61,6 +63,7 @@ router.get(
 router.put(
     '/:id',
     requirePermission(PERMISSIONS.TASKS_UPDATE),
+    requireAccessibleTask(),
     validate(taskIdSchema),
     validate(updateTaskSchema),
     tasksController.update.bind(tasksController)
@@ -69,6 +72,7 @@ router.put(
 router.patch(
     '/:id/status',
     requirePermission(PERMISSIONS.TASKS_UPDATE),
+    requireAccessibleTask(),
     validate(taskIdSchema),
     validate(taskStatusUpdateSchema),
     tasksController.updateStatus.bind(tasksController)
@@ -77,6 +81,7 @@ router.patch(
 router.patch(
     '/:id/assign',
     requirePermission(PERMISSIONS.TASKS_ASSIGN),
+    requireAccessibleTask(),
     validate(taskIdSchema),
     tasksController.assign.bind(tasksController)
 );
@@ -84,6 +89,7 @@ router.patch(
 router.delete(
     '/:id',
     requirePermission(PERMISSIONS.TASKS_DELETE),
+    requireAccessibleTask(),
     validate(taskIdSchema),
     tasksController.delete.bind(tasksController)
 );

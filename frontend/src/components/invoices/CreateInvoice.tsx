@@ -6,7 +6,7 @@ import { z } from "zod";
 import { CurrencySchema } from "@contracts/enums";
 import type { CreateInvoiceDto } from "@contracts/invoice";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { canadianProvinces, getInvoiceTaxDefaults, getRecordedInvoiceTaxRate } from "@/lib/invoice-tax";
+import { canadianProvinces, getInvoiceTaxDefaults, getRecordedInvoiceTaxRate, recordedInvoiceTaxFields } from "@/lib/invoice-tax";
 import { motion, AnimatePresence } from "framer-motion";
 // // import { Sidebar } from "@/components/Sidebar"; // Removed // Removed: global sidebar in App.tsx
 import { Button } from "@/components/ui/button";
@@ -109,7 +109,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { createInvoice, downloadInvoicePdf, getInvoiceById, sendInvoice, updateInvoice } from "@/services/invoiceService";
+import { createInvoice, downloadInvoicePdf, getInvoiceById, invoiceErrorMessage, sendInvoice, updateInvoice } from "@/services/invoiceService";
 import { printInvoiceDocument } from "@/features/invoices/utils/invoice-print";
 import { createClient, getClients } from "@/features/clients/services/clients-service";
 import { getProjectById, type ProjectEntity } from "@/features/projects/services/projects-service";
@@ -327,7 +327,8 @@ const lineItemSchema = z.object({
 });
 
 const invoiceSchema = z.object({
-  invoiceNumber: z.string().min(1, "Invoice number is required"),
+  // Blank on a new invoice: the server assigns the next number on save.
+  invoiceNumber: z.string().max(50),
   invoiceDate: z.string().min(1, "Invoice date is required"),
   dueDate: z.string().min(1, "Due date is required"),
   paymentTerms: z.string(),
@@ -388,13 +389,6 @@ const formatCurrency = (amount: number, currency = "CAD") => {
     currency: currency,
     minimumFractionDigits: 2,
   }).format(amount);
-};
-
-const generateInvoiceNumber = () => {
-  const date = new Date();
-  const year = date.getFullYear();
-  const random = Math.floor(Math.random() * 10000).toString().padStart(4, "0");
-  return `INV-${year}-${random}`;
 };
 
 const calculateDueDate = (invoiceDate: string, days: number) => {
@@ -1232,7 +1226,7 @@ const InvoicePreview = ({
       <div className="flex justify-between items-start mb-8">
         <div>
           <h1 className="text-3xl font-bold text-foreground">INVOICE</h1>
-          <p className="text-muted-foreground mt-1">{data.invoiceNumber}</p>
+          <p className="text-muted-foreground mt-1">{data.invoiceNumber || "Number assigned on save"}</p>
         </div>
         <div className="text-right">
           <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-md border border-[rgba(15,23,42,0.06)] bg-soft text-foreground font-bold text-xl">
@@ -1428,7 +1422,7 @@ const CreateInvoicePage = () => {
   const methods = useForm<InvoiceFormData>({
     resolver: zodResolver(invoiceSchema),
     defaultValues: {
-      invoiceNumber: generateInvoiceNumber(),
+      invoiceNumber: "",
       invoiceDate: new Date().toISOString().split("T")[0],
       dueDate: calculateDueDate(new Date().toISOString().split("T")[0], 30),
       paymentTerms: "net_30",
@@ -1562,7 +1556,10 @@ const CreateInvoicePage = () => {
   }, []);
 
   useEffect(() => {
-    if (!companyProfile || isEditMode || isProjectReviewMode) {
+    // Editing too: the invoice does not store the business block, so the
+    // company profile fills it (an unchanged save used to send an empty
+    // GST/HST number and province ON).
+    if (!companyProfile || isProjectReviewMode) {
       return;
     }
 
@@ -1581,6 +1578,8 @@ const CreateInvoicePage = () => {
     setValue("billedBy.postalCode", parsedAddress.postalCode || currentValues.postalCode || "");
     setValue("billedBy.country", parsedAddress.country || currentValues.country || "Canada");
     setValue("billedBy.gstNumber", companyProfile.taxId || currentValues.gstNumber || "");
+    // An existing invoice keeps its own dates, terms and tax.
+    if (isEditMode) return;
     if (Number.isFinite(paymentTermDays) && paymentTermDays >= 0) {
       setValue("paymentTerms", inferPaymentTerms(new Date().toISOString().split("T")[0], calculateDueDate(new Date().toISOString().split("T")[0], paymentTermDays)));
       setValue("dueDate", calculateDueDate(getValues("invoiceDate"), paymentTermDays));
@@ -1660,12 +1659,7 @@ const CreateInvoicePage = () => {
             readText(project.quote?.currency) ||
             currentValues.currency),
           clientProvince: provinceCode,
-          gstEnabled: Number(recordedTaxRate) > 0,
-          gstRate: recordedTaxRate ?? 0,
-          pstEnabled: false,
-          pstRate: 0,
-          hstEnabled: false,
-          hstRate: 0,
+          ...recordedInvoiceTaxFields(recordedTaxRate),
           billedBy: {
             ...currentValues.billedBy,
             province: getProvinceCode(currentValues.billedBy.province),
@@ -1728,7 +1722,12 @@ const CreateInvoicePage = () => {
         const businessAddress = invoice?.businessAddress && typeof invoice.businessAddress === "object" ? invoice.businessAddress : null;
         const invoiceDateValue = toDateInputValue(invoice?.issueDate || invoice?.invoiceDate);
         const dueDateValue = toDateInputValue(invoice?.dueDate);
-        const provinceCode = getProvinceCode(client?.province || currentValues.billedTo.province);
+        // The address this invoice was billed to is stored on the invoice;
+        // the client profile is only the fallback (#62).
+        const billing = invoice?.billingAddress && typeof invoice.billingAddress === "object"
+          ? invoice.billingAddress
+          : invoice?.clientAddress && typeof invoice.clientAddress === "object" ? invoice.clientAddress : null;
+        const provinceCode = getProvinceCode(billing?.province || client?.province || currentValues.billedTo.province);
         const recordedTaxRate = getRecordedInvoiceTaxRate(invoice);
         setUsesRecordedTax(true);
         setInvoiceTaxNeedsReview(recordedTaxRate === null);
@@ -1748,12 +1747,7 @@ const CreateInvoicePage = () => {
           paymentTerms: inferPaymentTerms(invoiceDateValue, dueDateValue),
           currency: CurrencySchema.parse(readText(invoice?.currency) || currentValues.currency),
           clientProvince: provinceCode,
-          gstEnabled: Number(recordedTaxRate) > 0,
-          gstRate: recordedTaxRate ?? 0,
-          pstEnabled: false,
-          pstRate: 0,
-          hstEnabled: false,
-          hstRate: 0,
+          ...recordedInvoiceTaxFields(recordedTaxRate),
           billedBy: {
             businessName: readText(invoice?.businessName) || currentValues.billedBy.businessName,
             email: readText(invoice?.businessEmail) || currentValues.billedBy.email,
@@ -1769,12 +1763,12 @@ const CreateInvoicePage = () => {
             businessName: readText(client?.clientName || client?.companyName) || currentValues.billedTo.businessName,
             email: contact.email || currentValues.billedTo.email,
             phone: contact.phone || currentValues.billedTo.phone,
-            address: readText(client?.streetAddress) || currentValues.billedTo.address,
-            city: readText(client?.city) || currentValues.billedTo.city,
+            address: readText(billing?.address) || readText(client?.streetAddress) || currentValues.billedTo.address,
+            city: readText(billing?.city) || readText(client?.city) || currentValues.billedTo.city,
             province: provinceCode,
-            postalCode: readText(client?.postalCode) || currentValues.billedTo.postalCode,
+            postalCode: readText(billing?.postalCode) || readText(client?.postalCode) || currentValues.billedTo.postalCode,
             country: readText(client?.country) || currentValues.billedTo.country,
-            gstNumber: currentValues.billedTo.gstNumber,
+            gstNumber: readText(invoice?.clientGstHstNumber) || currentValues.billedTo.gstNumber,
           },
           items: reviewItems.length > 0 ? reviewItems : currentValues.items,
           notes: readText(invoice?.notes) || currentValues.notes || "",
@@ -1989,7 +1983,7 @@ const CreateInvoicePage = () => {
   const buildInvoicePayload = (data: InvoiceFormData, clientId: string): CreateInvoiceDto => {
     const effectiveTaxRate = taxRates.hst > 0 ? taxRates.hst : taxRates.gst + taxRates.pst;
     return {
-      invoiceNumber: data.invoiceNumber,
+      invoiceNumber: data.invoiceNumber.trim() || undefined,
       invoiceDate: new Date(data.invoiceDate).toISOString(),
       dueDate: new Date(data.dueDate).toISOString(),
       currency: data.currency,
@@ -2060,6 +2054,7 @@ const CreateInvoicePage = () => {
         ? await updateInvoice(linkedInvoiceId, apiPayload)
         : await createInvoice(apiPayload);
       const savedInvoiceId = readText(savedInvoice?.id) || linkedInvoiceId;
+      const savedNumber = readText(savedInvoice?.invoiceNumber) || data.invoiceNumber;
 
       if (options?.send && savedInvoiceId) {
         await sendInvoice(savedInvoiceId, data.billedTo.email || undefined);
@@ -2068,10 +2063,10 @@ const CreateInvoicePage = () => {
       toast({
         title: options?.send ? "Invoice Sent!" : linkedInvoiceId ? "Invoice Updated!" : "Invoice Created!",
         description: options?.send
-          ? `Invoice ${data.invoiceNumber} was reviewed and sent successfully.`
+          ? `Invoice ${savedNumber} was reviewed and sent successfully.`
           : linkedInvoiceId
-            ? `Invoice ${data.invoiceNumber} has been updated successfully.`
-            : `Invoice ${data.invoiceNumber} has been saved successfully.`,
+            ? `Invoice ${savedNumber} has been updated successfully.`
+            : `Invoice ${savedNumber} has been saved successfully.`,
       });
 
       navigate(linkedProjectId ? `/projects/${linkedProjectId}` : "/invoice");
@@ -2079,7 +2074,7 @@ const CreateInvoicePage = () => {
       console.error("Save Error:", error);
       toast({
         title: "Error",
-        description: options?.send ? "Failed to send invoice. Please try again." : "Failed to save invoice. Please try again.",
+        description: invoiceErrorMessage(error, options?.send ? "Failed to send invoice. Please try again." : "Failed to save invoice. Please try again."),
         variant: "destructive",
       });
     } finally {
@@ -2147,7 +2142,7 @@ const CreateInvoicePage = () => {
       ];
 
       await printInvoiceDocument({
-        invoiceNumber: formValues.invoiceNumber,
+        invoiceNumber: formValues.invoiceNumber || "Draft",
         invoiceDate: formValues.invoiceDate,
         dueDate: formValues.dueDate,
         currency: formValues.currency,
@@ -2277,12 +2272,13 @@ const CreateInvoicePage = () => {
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                       {/* Invoice Number */}
                       <div className="space-y-1">
-                        <Label className="zf-label-row">Invoice Number *</Label>
+                        <Label className="zf-label-row">Invoice Number</Label>
                         <div className="relative">
                           <Hash size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-2" />
                           <Input
                             {...register("invoiceNumber")}
                             disabled={isProjectReviewMode}
+                            placeholder="Assigned on save"
                             className="h-10 pl-9 rounded-md border-[rgba(15,23,42,0.06)] text-sm font-medium"
                           />
                         </div>

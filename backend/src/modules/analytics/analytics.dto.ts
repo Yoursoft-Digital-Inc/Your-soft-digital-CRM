@@ -42,6 +42,8 @@ export interface LeadSourceStatDto {
     sourceName: string;
     count: number;
     converted: number;
+    /** Money received from this source's jobs/clients in the range. */
+    revenue?: number;
 }
 
 // ── Revenue Trends ────────────────────────────────────────────────────

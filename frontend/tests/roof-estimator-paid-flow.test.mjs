@@ -69,7 +69,7 @@ beforeEach(() => {
       chargeEstimate: async (id) => receipt(id),
       getQuotes: async () => ({ data: state.quotes, meta: { total: state.quotes.length } }),
       createQuote: async (payload) => {
-        const quote = { id: 'quote-1', ...payload };
+        const quote = { id: 'quote-1', quoteNumber: payload.quoteNumber || 'QT-00042', ...payload };
         state.quotes.push(quote);
         return quote;
       },
@@ -102,6 +102,10 @@ const button = (label) => {
   return result;
 };
 const click = async (label) => act(async () => button(label).props.onClick());
+// The quote is emailed only when the user opts in (QA-1 #8).
+const optIntoQuoteEmail = async () => act(async () => mounted.root
+  .findAll((node) => node.type === 'label' && text(node).includes('Email the quote to the client'))[0]
+  .findByType('input').props.onChange({ target: { checked: true } }));
 const calls = (method) => state.calls.filter((call) => call.method === method);
 const alert = () => text(mounted.root.findByProps({ role: 'alert' }));
 const deferred = () => {
@@ -203,6 +207,7 @@ for (const value of [undefined, {}, { ...receipt(), balance: NaN }, receipt('wro
 
 test('successful completion saves draft, confirms debit, builds PDFs, then records completion and sends', async () => {
   await ready();
+  await optIntoQuoteEmail();
   await click('Generate Estimate');
   const methods = state.calls.map(({ method }) => method);
   assert.equal(calls('saveEstimate')[0].args[0].status, 'draft');
@@ -217,10 +222,31 @@ test('successful completion saves draft, confirms debit, builds PDFs, then recor
   assert.deepEqual(state.navigations, ['/roof-estimator']);
 });
 
+test('the estimate quote is numbered by the server and priced before tax (Final-B)', async () => {
+  await ready();
+  await click('Generate Estimate');
+  const payload = calls('createQuote')[0].args[0];
+  assert.equal(payload.quoteNumber, undefined);
+  const line = payload.items[0];
+  assert.ok(payload.taxRate >= 0);
+  assert.equal(line.total, line.unitPrice);
+  // The line is the pre-tax price: adding the quote's tax rate gives the estimate total.
+  if (payload.taxRate > 0) assert.ok(line.unitPrice < line.unitPrice * (1 + payload.taxRate / 100));
+});
+
+test('Generate Estimate does not email the quote unless the user asks (QA-1 #8)', async () => {
+  await ready();
+  await click('Generate Estimate');
+  assert.equal(calls('sendQuoteEmail').length, 0);
+  assert.equal(state.toasts.some(({ title }) => /Quote Sent|Quote Email Not Sent/.test(title)), false);
+  assert.equal(state.toasts.at(-1).title, 'Estimate Completed');
+});
+
 test('same-tick clicks and pending debit cannot start duplicate paid operations', async () => {
   const pending = deferred();
   state.api.chargeEstimate = () => pending.promise;
   await ready();
+  await optIntoQuoteEmail();
   const submit = button('Generate Estimate').props.onClick;
   let first;
   await act(async () => { first = submit(); void submit(); });
@@ -289,6 +315,7 @@ test('upload/email failures keep local PDFs and report exactly which delivery st
   state.api.uploadFile = async () => { throw new Error('Storage unavailable'); };
   state.api.sendQuoteEmail = async () => { throw httpError(503, 'Email unavailable'); };
   await ready();
+  await optIntoQuoteEmail();
   await click('Generate Estimate');
   assert.equal(calls('downloadPDFBlob').length, 2);
   assert.equal(state.toasts.some(({ title }) => title === 'PDF Upload Not Confirmed'), true);

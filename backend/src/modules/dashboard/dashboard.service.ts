@@ -6,6 +6,8 @@ import {
 import { PERMISSIONS } from '../../common/constants/permissions';
 import { logger } from '../../common/utils/logger';
 import { prisma } from '../../config/database';
+import { getTenantTimezone } from '../../common/utils/tenant-time';
+import { paidRevenueSeries, startOfLocalDay, sumPaidRevenue, type PaidRevenueRange } from '../../common/utils/paid-revenue';
 import { clientsService } from '../clients/clients.service';
 import { leadsService } from '../leads/leads.service';
 import { invoicesService } from '../invoices/invoices.service';
@@ -70,8 +72,24 @@ export interface DashboardSummaryDto {
   projectsCount: number;
   clientsCount: number;
   pendingTasks: number;
+  /** Revenue (paid) in `paidRevenue.from`–`to`; same helper as Analytics and Reports. */
   totalEarnings: number;
+  paidRevenue: {
+    total: number;
+    from: string;
+    to: string;
+    /** Paid revenue per local day (tenant timezone), only days with payments. */
+    daily: Array<{ date: string; revenue: number }>;
+  } | null;
+  /** Every open (sent, viewed, partly paid, overdue) invoice's balance due, not just the newest 20. */
+  pendingPayments: {
+    total: number;
+    count: number;
+    invoices: Array<{ id: string; invoiceNumber: string; amountDue: number; total: number; dueDate: Date | null; status: string; client: { clientName: string | null } | null }>;
+  } | null;
 }
+
+const OPEN_INVOICE_STATUSES = ['SENT', 'VIEWED', 'PARTIALLY_PAID', 'OVERDUE'] as const;
 
 const EMPTY_LEADS_RESULT: LeadsListResult = {
   data: [],
@@ -252,6 +270,8 @@ export class DashboardService {
     permissions: string[];
     dataAccess?: DataAccessContext;
     includes?: DashboardSummaryIncludes;
+    /** Revenue range; defaults to the last 365 days. */
+    revenueRange?: PaidRevenueRange;
   }): Promise<DashboardSummaryDto> {
     const permissions = new Set(input.permissions);
     const includes = input.includes ?? {};
@@ -304,7 +324,24 @@ export class DashboardService {
       ? this.safeLoad('inspections', [], () => this.getRecentInspections(input.tenantId, input.dataAccess))
       : Promise.resolve([]);
 
-    const [leadsResult, invoicesResult, projectsResult, clientsResult, taskStats, quotesResult, inspections] =
+    // Revenue = payments received on invoices, from the shared helper, not a
+    // sum over the 20 newest invoices (#119).
+    const revenuePromise = this.shouldLoad(includes.includeInvoices, permissions, PERMISSIONS.INVOICES_VIEW)
+      ? this.safeLoad('paidRevenue', null, () => this.getPaidRevenue(input.tenantId, input.revenueRange))
+      : Promise.resolve(null);
+
+    // Job templates are stored as projects but are not jobs.
+    const templateCountPromise = this.shouldLoad(includes.includeProjects, permissions, PERMISSIONS.PROJECTS_VIEW)
+      ? this.safeLoad('jobTemplates', 0, () => prisma.project.count({
+          where: { tenantId: input.tenantId, deletedAt: null, customFields: { path: ['jobTemplate'], equals: true } },
+        }))
+      : Promise.resolve(0);
+
+    const pendingPromise = this.shouldLoad(includes.includeInvoices, permissions, PERMISSIONS.INVOICES_VIEW)
+      ? this.safeLoad('pendingPayments', null, () => this.getPendingPayments(input.tenantId))
+      : Promise.resolve(null);
+
+    const [leadsResult, invoicesResult, projectsResult, clientsResult, taskStats, quotesResult, inspections, paidRevenue, pendingPayments, templateCount] =
       await Promise.all([
         leadsPromise,
         invoicesPromise,
@@ -313,23 +350,62 @@ export class DashboardService {
         tasksPromise,
         quotesPromise,
         inspectionsPromise,
+        revenuePromise,
+        pendingPromise,
+        templateCountPromise,
       ]);
 
-    const totalEarnings = invoicesResult.data
-      .filter((invoice) => invoice.status === 'PAID')
-      .reduce((sum, invoice) => sum + Number(invoice.total || 0), 0);
+    const totalEarnings = paidRevenue?.total ?? 0;
 
     return {
       leads: leadsResult.data,
       invoices: invoicesResult.data,
-      projects: projectsResult.data,
+      projects: projectsResult.data.filter((project: any) => (project?.customFields as any)?.jobTemplate !== true),
       quotes: quotesResult.data,
       inspections,
       clients: clientsResult.data,
-      projectsCount: projectsResult.meta.total,
+      projectsCount: Math.max(0, projectsResult.meta.total - templateCount),
       clientsCount: clientsResult.meta.total,
       pendingTasks: taskStats.todo + taskStats.inProgress,
       totalEarnings,
+      paidRevenue,
+      pendingPayments,
+    };
+  }
+
+  async getPendingPayments(tenantId: string): Promise<NonNullable<DashboardSummaryDto['pendingPayments']>> {
+    const where = { tenantId, status: { in: [...OPEN_INVOICE_STATUSES] }, amountDue: { gt: 0 } };
+    const [aggregate, rows] = await Promise.all([
+      prisma.invoice.aggregate({ where, _sum: { amountDue: true }, _count: { _all: true } }),
+      prisma.invoice.findMany({
+        where,
+        orderBy: [{ dueDate: 'asc' }, { issueDate: 'desc' }],
+        take: 10,
+        select: { id: true, invoiceNumber: true, amountDue: true, total: true, dueDate: true, status: true, client: { select: { clientName: true } } },
+      }),
+    ]);
+    return {
+      total: Math.round(Number(aggregate._sum.amountDue || 0) * 100) / 100,
+      count: aggregate._count._all,
+      invoices: rows.map((row) => ({ ...row, amountDue: Number(row.amountDue), total: Number(row.total), status: String(row.status) })),
+    };
+  }
+
+  async getPaidRevenue(tenantId: string, range?: PaidRevenueRange): Promise<NonNullable<DashboardSummaryDto['paidRevenue']>> {
+    const timeZone = await getTenantTimezone(tenantId);
+    const now = new Date();
+    const resolved: PaidRevenueRange = range && (range.gte || range.lte)
+      ? range
+      : { gte: startOfLocalDay(new Date(now.getTime() - 365 * 86400000), timeZone), lte: now };
+    const [total, daily] = await Promise.all([
+      sumPaidRevenue(tenantId, resolved),
+      paidRevenueSeries(tenantId, resolved, 'day', timeZone),
+    ]);
+    return {
+      total,
+      from: (resolved.gte ?? new Date(0)).toISOString(),
+      to: (resolved.lte ?? now).toISOString(),
+      daily: daily.map((row) => ({ date: row.bucket, revenue: row.revenue })),
     };
   }
 }

@@ -78,6 +78,7 @@ export const PERMISSIONS = {
   CALENDAR_CREATE: 'calendar.create',
   CALENDAR_UPDATE: 'calendar.update',
   CALENDAR_DELETE: 'calendar.delete',
+  CALENDAR_MANAGE: 'calendar.manage',
 
   // Files
   FILES_VIEW: 'files.view',
@@ -313,6 +314,7 @@ export const PERMISSION_DEFINITIONS: PermissionDefinition[] = [
   { code: PERMISSIONS.CALENDAR_CREATE, name: 'Create Events', description: 'Create calendar events', module: 'calendar', action: 'create' },
   { code: PERMISSIONS.CALENDAR_UPDATE, name: 'Update Events', description: 'Edit calendar events', module: 'calendar', action: 'update' },
   { code: PERMISSIONS.CALENDAR_DELETE, name: 'Delete Events', description: 'Remove calendar events', module: 'calendar', action: 'delete' },
+  { code: PERMISSIONS.CALENDAR_MANAGE, name: 'Manage All Events', description: "Change or delete anyone's events, including private ones", module: 'calendar', action: 'manage' },
 
   // Files
   { code: PERMISSIONS.FILES_VIEW, name: 'View Files', description: 'View files', module: 'files', action: 'view' },

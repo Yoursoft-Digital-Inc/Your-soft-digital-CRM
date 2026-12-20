@@ -35,6 +35,7 @@ import {
 } from './tenant-onboarding.config';
 import { normalizeSignupPlan, type SignupPlan } from '../auth/signup-access';
 import { usersService } from '../users/users.service';
+import { resolveTenantPlanValue } from '../../common/utils/tenant-plan';
 
 type TenantRecord = Prisma.TenantGetPayload<{
     include: {
@@ -394,12 +395,7 @@ export class TenantsService {
         settings?: unknown;
         subscription?: { planType?: string | null } | null;
     }): SignupPlan {
-        const settings = asRecord(tenant.settings);
-        return normalizeSignupPlan(
-            settings.plan ||
-            tenant.subscription?.planType ||
-            tenant.subscriptionTier
-        );
+        return normalizeSignupPlan(resolveTenantPlanValue(tenant));
     }
 
     private deriveSelectedModules(plan: SignupPlan, settings: Record<string, any>): OnboardingModuleId[] {

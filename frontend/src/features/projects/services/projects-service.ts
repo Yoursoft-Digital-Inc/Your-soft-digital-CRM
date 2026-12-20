@@ -66,6 +66,7 @@ export interface ProjectEntity {
   projectManagerId?: string | null;
   salesRepId?: string | null;
   createdById?: string | null;
+  createdByName?: string | null;
   isCompleted?: boolean | null;
   jobSiteAddress?: string | null;
   jobSiteCity?: string | null;
@@ -325,7 +326,10 @@ function mapEmployeesToCrewOptions(
 }
 
 export async function getProjectStages(): Promise<ProjectStageOption[]> {
-  try {
+  // A failed request is an error for the caller to show — not a reason to
+  // present made-up stages. Only a workspace with no stages configured falls
+  // back to the status-based stages.
+  {
     const response = await api.get("/projects/stages");
     const rows = extractApiArray<Record<string, unknown>>(response.data);
     if (rows.length > 0) {
@@ -342,8 +346,6 @@ export async function getProjectStages(): Promise<ProjectStageOption[]> {
       const roofingStages = mapped.filter((stage) => ROOFING_STAGE_SLUGS.has(stage.slug || ""));
       return roofingStages.length > 0 ? roofingStages : mapped;
     }
-  } catch {
-    // Use local fallbacks when older deployments do not expose project stages yet.
   }
 
   return DEFAULT_STAGE_FALLBACKS.map((stage) => ({
@@ -371,75 +373,41 @@ export async function searchProjectClients(search: string): Promise<ProjectClien
   return mapClientRows(extractApiArray<Record<string, unknown>>(response.data));
 }
 
-export async function getProjectManagers(): Promise<ProjectUserOption[]> {
-  try {
-    const response = await api.get("/users", { params: { role: "PROJECT_MANAGER", page: 1, limit: 100 } });
-    const rows = extractApiArray<Record<string, unknown>>(response.data);
-    if (rows.length > 0) {
-      return rows
-        .map((row) => {
-          const roleRecord = row.role as Record<string, unknown> | undefined;
-          return {
-            id: safeString(row.id),
-            name: [safeString(row.firstName), safeString(row.lastName)].filter(Boolean).join(" ").trim() || safeString(row.email) || "User",
-            email: safeString(row.email) || null,
-            role: safeString(roleRecord?.name ?? row.role),
-          };
-        })
-        .filter((row) => row.id.length > 0);
-    }
-  } catch {
-    // fallback below
-  }
-
+// Job assignees (Project Manager, Sales Rep) are stored as Employee IDs and the
+// server rejects anything else ("employee not found"). /users returns login
+// (User) IDs, so both pickers read /employees and use the employee's own id.
+async function getAssignableEmployees(rolePattern: RegExp): Promise<ProjectUserOption[]> {
   const response = await api.get("/employees", { params: { page: 1, limit: 200 } });
-  return extractApiArray<Record<string, unknown>>(response.data)
+  const employees = extractApiArray<Record<string, unknown>>(response.data)
+    .filter((row) => row.isActive !== false)
     .map((row) => {
       const user = (row.user as Record<string, unknown> | undefined) || {};
       const position = safeString(row.position);
       const roleName = safeString((row.role as Record<string, unknown> | undefined)?.name);
       return {
-        id: safeString(user.id ?? row.userId ?? row.id),
-        name: [safeString(user.firstName), safeString(user.lastName)].filter(Boolean).join(" ").trim() || safeString(user.email) || "Employee",
-        email: safeString(user.email) || null,
+        id: safeString(row.id),
+        name:
+          [safeString(user.firstName ?? row.firstName), safeString(user.lastName ?? row.lastName)].filter(Boolean).join(" ").trim() ||
+          safeString(user.email ?? row.email) ||
+          "Employee",
+        email: safeString(user.email ?? row.email) || null,
         role: position || roleName || null,
       };
     })
-    .filter((row) => row.id.length > 0)
-    .filter((row) => /project|manager|pm/i.test(row.role || ""));
+    .filter((row) => row.id.length > 0);
+
+  const matching = employees.filter((row) => rolePattern.test(row.role || ""));
+  // A required picker must never be empty just because nobody has the exact
+  // title: fall back to every active employee.
+  return matching.length > 0 ? matching : employees;
+}
+
+export async function getProjectManagers(): Promise<ProjectUserOption[]> {
+  return getAssignableEmployees(/project|manager|pm/i);
 }
 
 export async function getSalesReps(): Promise<ProjectUserOption[]> {
-  try {
-    const response = await api.get("/users", { params: { role: "SALES_REP", page: 1, limit: 100 } });
-    return extractApiArray<Record<string, unknown>>(response.data)
-      .map((row) => {
-        const roleRecord = row.role as Record<string, unknown> | undefined;
-        return {
-          id: safeString(row.id),
-          name: [safeString(row.firstName), safeString(row.lastName)].filter(Boolean).join(" ").trim() || safeString(row.email) || "User",
-          email: safeString(row.email) || null,
-          role: safeString(roleRecord?.name ?? row.role),
-        };
-      })
-      .filter((row) => row.id.length > 0);
-  } catch {
-    const response = await api.get("/employees", { params: { page: 1, limit: 200 } });
-    return extractApiArray<Record<string, unknown>>(response.data)
-      .map((row) => {
-        const user = (row.user as Record<string, unknown> | undefined) || {};
-        const position = safeString(row.position);
-        const roleName = safeString((row.role as Record<string, unknown> | undefined)?.name);
-        return {
-          id: safeString(user.id ?? row.userId ?? row.id),
-          name: [safeString(user.firstName), safeString(user.lastName)].filter(Boolean).join(" ").trim() || safeString(user.email) || "Employee",
-          email: safeString(user.email) || null,
-          role: position || roleName || null,
-        };
-      })
-      .filter((row) => row.id.length > 0)
-      .filter((row) => /sales|rep|account/i.test(row.role || ""));
-  }
+  return getAssignableEmployees(/sales|rep|account/i);
 }
 
 export async function getCrews(params?: { startDate?: string; endDate?: string }): Promise<CrewOption[]> {

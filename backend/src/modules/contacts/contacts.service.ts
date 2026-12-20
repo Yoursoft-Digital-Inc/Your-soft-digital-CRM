@@ -13,12 +13,16 @@ import { ErrorCodes } from '../../common/errors/errorCodes';
 import { activityLogger } from '../../common/services/activity-logger.service';
 import { eventBus } from '../../common/events/event-bus';
 import { settingsManager } from '../settings/settings.manager';
+import type { DataAccessContext } from '../../common/access/data-access';
 
 export class ContactsService {
     /**
      * Create a new contact
      */
-    async create(tenantId: string, data: CreateContactDto): Promise<ContactResponseDto> {
+    async create(tenantId: string, data: CreateContactDto, dataAccess?: DataAccessContext): Promise<ContactResponseDto> {
+        if (data.companyId && !(await contactsRepository.canUseCompany(data.companyId, tenantId, dataAccess))) {
+            throw new NotFoundError('Client not found', ErrorCodes.RESOURCE_NOT_FOUND);
+        }
         await settingsManager.assertUsageWithinPlan(tenantId, 'contacts');
         const contact = await contactsRepository.create(tenantId, data);
         const dto = toContactResponseDto(contact);
@@ -43,8 +47,8 @@ export class ContactsService {
     /**
      * Get contact by ID
      */
-    async getById(id: string, tenantId: string): Promise<ContactResponseDto> {
-        const contact = await contactsRepository.findById(id, tenantId);
+    async getById(id: string, tenantId: string, dataAccess?: DataAccessContext): Promise<ContactResponseDto> {
+        const contact = await contactsRepository.findById(id, tenantId, dataAccess);
 
         if (!contact) {
             throw new NotFoundError('Contact not found', ErrorCodes.RESOURCE_NOT_FOUND);
@@ -56,8 +60,8 @@ export class ContactsService {
     /**
      * Get contacts with filters and pagination
      */
-    async getMany(tenantId: string, query: ContactQueryDto) {
-        const { data, total } = await contactsRepository.findMany(tenantId, query);
+    async getMany(tenantId: string, query: ContactQueryDto, dataAccess?: DataAccessContext) {
+        const { data, total } = await contactsRepository.findMany(tenantId, query, dataAccess);
         const page = query.page || 1;
         const limit = query.limit || 20;
         const totalPages = Math.ceil(total / limit);
@@ -78,10 +82,13 @@ export class ContactsService {
     /**
      * Update contact
      */
-    async update(id: string, tenantId: string, data: UpdateContactDto): Promise<ContactResponseDto> {
-        const existing = await contactsRepository.findById(id, tenantId);
+    async update(id: string, tenantId: string, data: UpdateContactDto, dataAccess?: DataAccessContext): Promise<ContactResponseDto> {
+        const existing = await contactsRepository.findById(id, tenantId, dataAccess);
         if (!existing) {
             throw new NotFoundError('Contact not found', ErrorCodes.RESOURCE_NOT_FOUND);
+        }
+        if (data.companyId && !(await contactsRepository.canUseCompany(data.companyId, tenantId, dataAccess))) {
+            throw new NotFoundError('Client not found', ErrorCodes.RESOURCE_NOT_FOUND);
         }
 
         const contact = await contactsRepository.update(id, tenantId, data);
@@ -107,8 +114,8 @@ export class ContactsService {
     /**
      * Delete contact
      */
-    async delete(id: string, tenantId: string): Promise<void> {
-        const existing = await contactsRepository.findById(id, tenantId);
+    async delete(id: string, tenantId: string, dataAccess?: DataAccessContext): Promise<void> {
+        const existing = await contactsRepository.findById(id, tenantId, dataAccess);
         if (!existing) {
             throw new NotFoundError('Contact not found', ErrorCodes.RESOURCE_NOT_FOUND);
         }

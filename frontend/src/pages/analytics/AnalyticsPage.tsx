@@ -5,6 +5,7 @@
 // through the section switcher. Every figure comes from the API (or, under
 // /demo, from the demo sample below).
 import { useState, useMemo, useEffect, useCallback, type CSSProperties, type ReactNode } from "react";
+import { localDateStamp } from "../reports/report-dates";
 import { useToast } from "@/hooks/use-toast";
 import { useCanPerformAction } from "@/hooks/usePermissionAccess";
 import { Clock, Zap, Eye, MousePointerClick, type LucideIcon } from "lucide-react";
@@ -42,6 +43,8 @@ import {
     getRevenueVsTarget,
     getActivityMetricsApi,
     getTeamPerformanceApi,
+    getTopDeals,
+    type AnalyticsDateRange,
 } from "@/features/analytics";
 import { Link, useLocation } from "react-router-dom";
 import { isDemoPath } from "@/features/demo/DemoContext";
@@ -58,8 +61,8 @@ const TAB_ICONS: Record<AnalyticsTab, string> = {
     forecasting: "trend",
 };
 const KPI_LOOK = [
-    { icon: "dollar", color: "var(--accent)", note: "Completed job revenue" },
-    { icon: "briefcase", color: "var(--green)", note: "Jobs won" },
+    { icon: "dollar", color: "var(--accent)", note: "Payments received on invoices" },
+    { icon: "briefcase", color: "var(--green)", note: "Completed jobs" },
     { icon: "target", color: "var(--pink)", note: "Leads that became jobs" },
     { icon: "trend", color: "var(--amber)", note: "Average job value" },
 ];
@@ -83,6 +86,34 @@ const DATE_RANGES = [
     { value: "custom", label: "Custom Range" },
 ];
 
+/** The picker's choice as local-day bounds, sent to the API as ISO timestamps. */
+function analyticsRange(value: string, customFrom: string, customTo: string): AnalyticsDateRange | undefined {
+    const dayStart = (d: Date) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
+    const dayEnd = (d: Date) => { const x = new Date(d); x.setHours(23, 59, 59, 999); return x; };
+    const parse = (v: string) => {
+        const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+        return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
+    };
+    const now = new Date();
+    let from: Date | null = null;
+    let to: Date | null = now;
+    if (value === "last_7_days") { from = new Date(now); from.setDate(now.getDate() - 6); }
+    else if (value === "last_30_days") { from = new Date(now); from.setDate(now.getDate() - 29); }
+    else if (value === "last_90_days") { from = new Date(now); from.setDate(now.getDate() - 89); }
+    else if (value === "last_12_months") { from = new Date(now); from.setFullYear(now.getFullYear() - 1); }
+    else if (value === "ytd") { from = new Date(now.getFullYear(), 0, 1); }
+    else if (value === "custom") {
+        from = parse(customFrom);
+        to = parse(customTo);
+        if (from && to && from > to) [from, to] = [to, from];
+    }
+    if (!from && !to) return undefined;
+    return {
+        ...(from && { startDate: dayStart(from).toISOString() }),
+        ...(to && { endDate: dayEnd(to).toISOString() }),
+    };
+}
+
 /** Chart labels are React keys: make repeats unique without changing the first one. */
 const uniqueKeys = (labels: string[]) => labels.map((label, i) => (labels.indexOf(label) === i ? label : `${label} ${i + 1}`));
 const k$ = (v: number) => compact(toNumber(v));
@@ -93,6 +124,9 @@ export default function AnalyticsPage() {
     const canExportAnalytics = useCanPerformAction("analytics", "export");
     const [activeTab, setActiveTab] = useState<AnalyticsTab>("overview");
     const [dateRange, setDateRange] = useState("last_12_months");
+    const [customFrom, setCustomFrom] = useState("");
+    const [customTo, setCustomTo] = useState("");
+    const range = useMemo(() => analyticsRange(dateRange, customFrom, customTo), [dateRange, customFrom, customTo]);
     const { toast } = useToast();
     const [loading, setLoading] = useState(true);
     const [hideTarget, setHideTarget] = useState(false);
@@ -108,6 +142,8 @@ export default function AnalyticsPage() {
     const [leadSources, setLeadSources] = useState<LeadSource[]>(demoMode ? defaultLeadSources : []);
     const [activityMetrics, setActivityMetrics] = useState<ActivityMetric[]>(demoMode ? defaultActivityMetrics : []);
     const [forecastData, setForecastData] = useState<ForecastQuarter[]>(demoMode ? defaultForecastData : []);
+    /** Deals won / lost in the period, from the shared deals-won definition (#119). */
+    const [wonLost, setWonLost] = useState<{ won: number; lost: number } | null>(null);
 
     // Fetch from backend
     const fetchAnalytics = useCallback(async () => {
@@ -156,16 +192,18 @@ export default function AnalyticsPage() {
             setLeadSources([]);
             setActivityMetrics([]);
             setForecastData([]);
-            const [kpis, , pipeline, leads, revTrend, overviewKpis, revTarget, actMetrics, teamPerf] = await Promise.allSettled([
+            setWonLost(null);
+            const [kpis, , pipeline, leads, revTrend, overviewKpis, revTarget, actMetrics, teamPerf, topDealRows] = await Promise.allSettled([
                 getDashboardKPIs(),       // 0: object { leads, clients, revenue, ... }
                 getRevenueReport(),       // 1: object { total, thisMonth, lastMonth, outstanding, growth }
-                getPipelineHealth(),      // 2: object { total, stages: [...] }
-                getLeadSourcesReport(),   // 3: array of { sourceId, sourceName, count }
+                getPipelineHealth(range), // 2: object { total, stages: [...] }
+                getLeadSourcesReport(range), // 3: array of { sourceId, sourceName, count }
                 getRevenueTrend(),        // 4: array of { month, revenue }
-                getOverviewKPIs(),        // 5: object { totalRevenue, dealsWon, dealsLost, conversionRate, avgDealSize, ... }
+                getOverviewKPIs(range),   // 5: object { totalRevenue, dealsWon, dealsLost, conversionRate, avgDealSize, ... }
                 getRevenueVsTarget(),     // 6: array of { month, revenue, target, deals }
                 getActivityMetricsApi(),  // 7: array of { label, icon, today, thisWeek, thisMonth }
-                getTeamPerformanceApi(),  // 8: array of team members
+                getTeamPerformanceApi(range), // 8: array of team members
+                getTopDeals(10),          // 9: largest open jobs by contract value
             ]);
 
             const fmt = (v: number) => v >= 1000000 ? `$${(v/1000000).toFixed(1)}M` : v >= 1000 ? `$${(v/1000).toFixed(0)}K` : `$${v}`;
@@ -176,10 +214,11 @@ export default function AnalyticsPage() {
                 const ok = overviewKpis.value as any;
                 const dashData = kpis.status === 'fulfilled' ? kpis.value as any : null;
                 const revenueGrowth = dashData?.revenue?.growth ?? 0;
+                setWonLost({ won: Number(ok.dealsWon) || 0, lost: Number(ok.dealsLost) || 0 });
 
                 setKpiCards(emptyKpiCards.map((card, i) => {
                     if (i === 0) return { ...card, value: fmt(ok.totalRevenue || 0), change: `${revenueGrowth >= 0 ? '+' : ''}${revenueGrowth}%`, trend: revenueGrowth >= 0 ? 'up' as const : 'down' as const };
-                    if (i === 1) return { ...card, value: String(ok.dealsWon || 0) };
+                    if (i === 1) return { ...card, value: String(ok.dealsWon || 0), note: `${fmt(ok.dealsWonValue || 0)} · won or signed in this period` };
                     if (i === 2) return { ...card, value: `${ok.conversionRate || 0}%` };
                     if (i === 3) return { ...card, value: fmt(ok.avgDealSize || 0) };
                     return card;
@@ -249,10 +288,25 @@ export default function AnalyticsPage() {
                         name: s.sourceName || s.source || s.name || 'Unknown',
                         leads: s.count || s.leads || 0,
                         converted: s.converted || 0,
-                        revenue: s.revenue || '$0',
+                        // Money received from this source's jobs in the period.
+                        revenue: typeof s.revenue === 'number' ? fmt(s.revenue) : (s.revenue || '—'),
                         color: `var(--c${(i % 6) + 1})`,
                     })));
                 }
+            }
+
+            // ─── Top Deals (largest open jobs) ──────────────────────────
+            if (topDealRows.status === 'fulfilled' && Array.isArray(topDealRows.value)) {
+                setTopDeals((topDealRows.value as any[]).map((d) => ({
+                    id: String(d.id),
+                    name: d.name || 'Untitled job',
+                    company: d.company || '—',
+                    value: fmt(Number(d.value) || 0),
+                    stage: d.stage || '—',
+                    probability: Number(d.probability) || 0,
+                    owner: d.owner || '—',
+                    closeDate: d.closeDate ? new Date(d.closeDate).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '—',
+                })));
             }
 
             // ─── Activity Metrics ───────────────────────────────────────
@@ -297,8 +351,10 @@ export default function AnalyticsPage() {
                     return {
                         quarter: `${q} ${year}`,
                         committed: Math.round(rev),
-                        bestCase: Math.round(rev * 1.15),
-                        pipeline: Math.round(tgt * 1.5),
+                        // No forecast model exists: best case and pipeline
+                        // are not invented from multipliers of other figures.
+                        bestCase: 0,
+                        pipeline: 0,
                         target: Math.round(tgt),
                     };
                 });
@@ -309,7 +365,7 @@ export default function AnalyticsPage() {
         } finally {
             setLoading(false);
         }
-    }, [dateRange, demoMode, emptyKpiCards]);
+    }, [range, demoMode, emptyKpiCards]);
 
     useEffect(() => { fetchAnalytics(); }, [fetchAnalytics]);
 
@@ -321,7 +377,7 @@ export default function AnalyticsPage() {
         const rows: Array<Array<string | number>> = [["Section", "Name", "Value", "Detail"]];
         const include = (section: string) => type === "analytics" || type === section;
         if (include("revenue") || include("revenue-trend")) {
-            revenueData.forEach((point) => rows.push(["Revenue", point.month, point.revenue, `Target: ${point.target}; Deals: ${point.deals}`]));
+            revenueData.forEach((point) => rows.push(["Revenue (paid)", point.month, point.revenue, `Target: ${point.target}; Deals: ${point.deals}`]));
         }
         if (include("pipeline")) {
             pipelineStages.forEach((stage) => rows.push(["Pipeline", stage.name, stage.count, `Value: ${stage.value}; Conversion: ${stage.conversion}%`]));
@@ -336,7 +392,7 @@ export default function AnalyticsPage() {
             teamPerformance.forEach((member) => rows.push(["Team Performance", member.name, member.revenue, `Deals won: ${member.dealsWon}; Win rate: ${member.winRate}%`]));
         }
         if (include("forecast")) {
-            forecastData.forEach((quarter) => rows.push(["Forecast", quarter.quarter, quarter.committed, `Target: ${quarter.target}; Best case: ${quarter.bestCase}`]));
+            forecastData.forEach((quarter) => rows.push(["Forecast", quarter.quarter, quarter.committed, `Target: ${quarter.target}`]));
         }
         if (include("analytics")) {
             kpiCards.forEach((card) => rows.push(["Overview", card.label, card.value, card.change]));
@@ -355,7 +411,7 @@ export default function AnalyticsPage() {
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
         link.href = url;
-        link.download = `analytics-${type}-${new Date().toISOString().slice(0, 10)}.csv`;
+        link.download = `analytics-${type}-${localDateStamp()}.csv`;
         document.body.appendChild(link);
         link.click();
         link.remove();
@@ -395,7 +451,7 @@ export default function AnalyticsPage() {
     const jobsTotal = revenueData.reduce((s, d) => s + toNumber(d.deals), 0);
     const bestMonth = revenueData.length ? revenueData.reduce((best, d) => (d.revenue > best.revenue ? d : best)).month : "—";
     const revSeries = [
-        { name: "Revenue", values: revenueValues, color: "var(--accent)", fill: true },
+        { name: "Revenue (paid)", values: revenueValues, color: "var(--accent)", fill: true },
         ...(hasTarget && !hideTarget ? [{ name: "Target", values: targetValues, color: "var(--green)", dashed: true }] : []),
     ];
     const totalLeads = leadSources.reduce((s, l) => s + l.leads, 0);
@@ -416,15 +472,19 @@ export default function AnalyticsPage() {
     }, [pipelineStages]);
 
     const winLoss = useMemo(() => {
-        const totalPipeline = pipelineStages.reduce((s, st) => s + st.count, 0) || 1;
-        const wonCount = pipelineStages.find(s => s.name === 'Closed Won')?.count || 0;
-        const lostCount = pipelineStages.find(s => s.name === 'Closed Lost')?.count || 0;
-        const openCount = totalPipeline - wonCount - lostCount;
+        // Won/lost come from the shared deals-won figure (same as the Deals
+        // Won card and Reports); open = leads still in an open stage.
+        const stageWon = pipelineStages.find(s => s.name === 'Closed Won')?.count || 0;
+        const stageLost = pipelineStages.find(s => s.name === 'Closed Lost')?.count || 0;
+        const openCount = Math.max(0, pipelineStages.reduce((s, st) => s + st.count, 0) - stageWon - stageLost);
+        const wonCount = wonLost ? wonLost.won : stageWon;
+        const lostCount = wonLost ? wonLost.lost : stageLost;
+        const totalPipeline = wonCount + lostCount + openCount || 1;
         const winPct = Math.round((wonCount / totalPipeline) * 1000) / 10;
         const lossPct = Math.round((lostCount / totalPipeline) * 1000) / 10;
         const openPct = Math.round((openCount / totalPipeline) * 1000) / 10;
         return { totalPipeline, wonCount, lostCount, openCount, winPct, lossPct, openPct };
-    }, [pipelineStages]);
+    }, [pipelineStages, wonLost]);
 
     const forecastInsights = forecastData
         .filter((q) => q.target > 0)
@@ -452,7 +512,7 @@ export default function AnalyticsPage() {
 
     const revenueCard = (
         <Card className="an-rev" d={320}>
-            <CardHead title="Revenue vs Target" sub="Monthly revenue performance against targets">
+            <CardHead title="Revenue (paid) vs Target" sub="Payments received each month against targets">
                 <div className="legend">
                     <span><i className="sw" style={{ background: "var(--accent)" }} /> Revenue</span>
                     {hasTarget ? (
@@ -521,7 +581,7 @@ export default function AnalyticsPage() {
                         icon={KPI_LOOK[i % KPI_LOOK.length].icon}
                         color={KPI_LOOK[i % KPI_LOOK.length].color}
                         badge={<TrendChip change={kpi.change} trend={kpi.trend} />}
-                        note={kpi.change ? `${KPI_LOOK[i % KPI_LOOK.length].note} · vs last period` : KPI_LOOK[i % KPI_LOOK.length].note}
+                        note={kpi.note ?? (kpi.change ? `${KPI_LOOK[i % KPI_LOOK.length].note} · vs last period` : KPI_LOOK[i % KPI_LOOK.length].note)}
                         d={140 + i * 80}
                     />
                 ))}
@@ -644,7 +704,7 @@ export default function AnalyticsPage() {
                     )}
                 </Card>
                 <Card d={300}>
-                    <CardHead title="Win/Loss Analysis" sub={`${winLoss.wonCount} won · ${winLoss.lostCount} lost of ${pipelineStages.length ? winLoss.totalPipeline : 0}`} />
+                    <CardHead title="Win/Loss Analysis" sub={`Deals won ${winLoss.wonCount} · lost ${winLoss.lostCount} in this period · ${winLoss.openCount} open leads`} />
                     <div className="an-split">
                         {[
                             { label: "Win Rate", value: winLoss.winPct, desc: "Deals won vs total", color: "var(--green)" },
@@ -694,7 +754,7 @@ export default function AnalyticsPage() {
 
     const pipelineSection = (
         <>
-            {funnelCard("Pipeline Funnel", "Deal progression through pipeline stages", 140, exportBtn("pipeline"))}
+            {funnelCard("Pipeline Funnel", "Leads created in this period, by their current stage", 140, exportBtn("pipeline"))}
             {pipelineStages.length ? (
                 <div className="an-tiles">
                     {pipelineStages.map((stage, i) => (
@@ -728,7 +788,7 @@ export default function AnalyticsPage() {
                         name: member.name,
                         value: member.revenue,
                         rate: toNumber(member.winRate),
-                        cells: [`${member.dealsWon}/${member.dealsClosed}`, `${member.quota}%`, member.activities.toLocaleString("en-US")],
+                        cells: [`${member.dealsWon}/${member.dealsClosed}`, member.quota ? `${member.quota}%` : "—", member.activities.toLocaleString("en-US")],
                     }))}
                     extra={[{ label: "Deals Won" }, { label: "Quota %", hide: true }, { label: "Activities", hide: true }]}
                 />
@@ -746,14 +806,18 @@ export default function AnalyticsPage() {
                                         <strong>{member.name}</strong>
                                         <small>{member.revenue} revenue</small>
                                     </div>
-                                    <Ring value={Math.min(quota, 100) / 100} size={44} stroke={5} color={color} delay={i * 60}>
-                                        <b style={{ fontSize: 11 }}>{quota}%</b>
-                                    </Ring>
+                                    {quota > 0 ? (
+                                        <Ring value={Math.min(quota, 100) / 100} size={44} stroke={5} color={color} delay={i * 60}>
+                                            <b style={{ fontSize: 11 }}>{quota}%</b>
+                                        </Ring>
+                                    ) : null}
                                 </div>
-                                <div className="an-split-row" style={{ "--sc": color } as CSSProperties}>
-                                    <div><span>Quota Attainment</span><b>{quota}%</b></div>
-                                    <Progress value={Math.min(quota, 100)} color={color} thin />
-                                </div>
+                                {quota > 0 ? (
+                                    <div className="an-split-row" style={{ "--sc": color } as CSSProperties}>
+                                        <div><span>Quota Attainment</span><b>{quota}%</b></div>
+                                        <Progress value={Math.min(quota, 100)} color={color} thin />
+                                    </div>
+                                ) : null}
                                 <div className="an-tile-foot">
                                     <span>Win Rate: <b>{member.winRate}%</b></span>
                                     <span>Activities: <b>{member.activities}</b></span>
@@ -773,7 +837,7 @@ export default function AnalyticsPage() {
                 sub="Quarterly revenue projections by confidence level"
                 d={140}
                 head={exportBtn("forecast")}
-                columns={[{ label: "Quarter" }, { label: "Target", num: true }, { label: "Committed", num: true }, { label: "Best Case", num: true, hide: true }, { label: "Pipeline", num: true, hide: true }, { label: "Attainment" }]}
+                columns={[{ label: "Quarter" }, { label: "Target", num: true }, { label: "Committed", num: true }, { label: "Attainment" }]}
                 rows={forecastData.map((q) => {
                     const attainment = q.target > 0 ? Math.round((q.committed / q.target) * 100) : null;
                     const color = attainment == null ? "var(--muted)" : attainment >= 90 ? "var(--green)" : attainment >= 60 ? "var(--amber)" : "var(--red)";
@@ -783,8 +847,6 @@ export default function AnalyticsPage() {
                             q.quarter,
                             k$(q.target),
                             <span style={{ color: "var(--green)" }}>{k$(q.committed)}</span>,
-                            k$(q.bestCase),
-                            k$(q.pipeline),
                             <span className="lb-att"><Progress value={Math.min(attainment ?? 0, 100)} color={color} thin /><b>{attainment == null ? "—" : `${attainment}%`}</b></span>,
                         ],
                     };
@@ -793,11 +855,9 @@ export default function AnalyticsPage() {
             />
 
             <Card d={220}>
-                <CardHead title="Quarterly Forecast Breakdown" sub="Committed, best case, pipeline and target by quarter">
+                <CardHead title="Quarterly Forecast Breakdown" sub="Committed revenue and target by quarter">
                     <div className="legend">
                         <span><i className="sw" style={{ background: "var(--green)" }} /> Committed</span>
-                        <span><i className="sw" style={{ background: "var(--amber)" }} /> Best Case</span>
-                        <span><i className="sw" style={{ background: "var(--accent)" }} /> Pipeline</span>
                         <span><i className="sw dash" style={{ color: "var(--muted)" }} /> Target</span>
                     </div>
                 </CardHead>
@@ -806,8 +866,6 @@ export default function AnalyticsPage() {
                         labels={forecastData.map((q) => q.quarter)}
                         series={[
                             { name: "Committed", values: forecastData.map((q) => q.committed), color: "var(--green)", fill: true },
-                            { name: "Best Case", values: forecastData.map((q) => q.bestCase), color: "var(--amber)" },
-                            { name: "Pipeline", values: forecastData.map((q) => q.pipeline), color: "var(--accent)" },
                             { name: "Target", values: forecastData.map((q) => q.target), color: "var(--muted)", dashed: true },
                         ]}
                         height={240}
@@ -863,6 +921,21 @@ export default function AnalyticsPage() {
                         <Icon name="download" size={17} /> Export
                     </button>
                 </PageHead>
+
+                {dateRange === "custom" ? (
+                    <Card className="an-range-card" d={60}>
+                        <div className="an-range form">
+                            <label className="field">
+                                <span className="field-label">From</span>
+                                <input type="date" className="input" value={customFrom} max={customTo || undefined} onChange={(e) => setCustomFrom(e.target.value)} aria-label="From date" />
+                            </label>
+                            <label className="field">
+                                <span className="field-label">To</span>
+                                <input type="date" className="input" value={customTo} min={customFrom || undefined} onChange={(e) => setCustomTo(e.target.value)} aria-label="To date" />
+                            </label>
+                        </div>
+                    </Card>
+                ) : null}
 
                 <div className="toolbar an-tabs rv" style={{ "--i": 0 } as CSSProperties}>
                     <Segmented

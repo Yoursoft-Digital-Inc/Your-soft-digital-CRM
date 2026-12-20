@@ -8,6 +8,7 @@
     "build": "vite build && node scripts/generate-public-shells.mjs",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
+    "typecheck:strict": "node scripts/check-strict.mjs",
     "test:notifications": "node --test tests/notification-support.test.mjs",
     "test:chat": "node --test tests/chat-staff-access.test.mjs",
     "test:guidance": "node --test tests/guidance.test.mjs",

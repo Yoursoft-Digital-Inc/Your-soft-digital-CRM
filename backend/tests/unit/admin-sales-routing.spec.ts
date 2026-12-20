@@ -2,6 +2,10 @@ jest.mock('../../src/config', () => ({ config: { admin: {
   jwtSecret: 'admin-routing-test-only',
   sales: { apiUrl: 'https://salesapi.zodo.ca/api/v1/admin', email: 'bridge@example.test', password: 'test-only' },
 } } }));
+// adminAuthenticate checks that the admin account is still active.
+jest.mock('../../src/config/database', () => ({ prisma: { superAdmin: {
+  findUnique: jest.fn().mockResolvedValue({ isActive: true, role: 'SUPER_ADMIN' }),
+} } }));
 jest.mock('../../src/modules/super-admin/admin-auth.service', () => ({ adminAuthService: {
   getProfile: jest.fn(), logAction: jest.fn(), login: jest.fn(),
 } }));

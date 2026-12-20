@@ -56,6 +56,7 @@ import { useCanPerformAction } from "@/hooks/usePermissionAccess";
 import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import api from "@/lib/axios";
+import { askLeadStatusReason, type LeadStatusReason } from "@/features/leads/utils/lead-status-reason";
 import { ComposeEmailSheet } from "@/features/emails/components/ComposeEmailSheet";
 import { MobileCreateFab, SwipeActionCard } from "@/features/clients/components/responsive-helpers";
 import {
@@ -113,6 +114,8 @@ interface PipelineStage {
   color: string;
   bgColor: string;
   leads: Lead[];
+  /** Leads in this column on the server (the column shows the newest ones). */
+  total?: number;
 }
 
 type LeadFormLead = React.ComponentProps<typeof LeadFormDialog>["lead"];
@@ -129,11 +132,16 @@ const pipelineStageConfig: Omit<PipelineStage, "leads">[] = [
   { id: "negotiation", name: "Negotiation", color: "var(--pink)", bgColor: "var(--pink-bg)" },
   { id: "won", name: "Won", color: "var(--green)", bgColor: "var(--green-bg)" },
   { id: "lost", name: "Lost", color: "var(--red)", bgColor: "var(--red-bg)" },
+  // Unqualified, duplicate, no response, out of area, future follow-up and dormant proposals.
+  { id: "inactive", name: "Inactive", color: "var(--muted-foreground)", bgColor: "var(--surface-2, #F1F5F9)" },
 ];
 
 const statusToStageId: Record<string, string> = {
   NEW: "new", CONTACTED: "contacted", QUALIFIED: "qualified",
   PROPOSAL: "proposal", NEGOTIATION: "negotiation", WON: "won", LOST: "lost",
+  DUPLICATE: "inactive", UNQUALIFIED: "inactive", NO_RESPONSE: "inactive",
+  OUT_OF_SERVICE_AREA: "inactive", FUTURE_FOLLOW_UP: "inactive", DORMANT_PROPOSAL: "inactive",
+  INACTIVE: "inactive",
 };
 
 const stageIdToStatus = new Map<string, LeadStatus>([
@@ -499,7 +507,7 @@ const PipelineColumn = ({
         <span className="lane-name">
           <i />
           {stage.name}
-          <em>{stage.leads.length}</em>
+          <em title={stage.total && stage.total > stage.leads.length ? `Showing the newest ${stage.leads.length} of ${stage.total}` : undefined}>{stage.total ?? stage.leads.length}</em>
         </span>
         <b>{formatCurrency(totalValue)}</b>
       </header>
@@ -684,7 +692,7 @@ const Pipeline = () => {
   const [locSuggestions, setLocSuggestions] = useState<Array<{ description: string; placeId: string }>>([]);
   const [showLocSuggestions, setShowLocSuggestions] = useState(false);
   const locAutocompleteRef = useRef<HTMLDivElement>(null);
-  const locDebounceTimer = useRef<NodeJS.Timeout | null>(null);
+  const locDebounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Close location autocomplete on outside click
   useEffect(() => {
@@ -733,16 +741,16 @@ const Pipeline = () => {
       }
       setLoadError(false);
 
-      const apiLeads = await getLeads();
+      // One request: every column with its newest leads and its full count (not every lead).
+      const response = await api.get("/leads/pipeline");
+      const columns: Array<{ status: string; count: number; leads: LeadEntity[] }> = Array.isArray(response.data?.data) ? response.data.data : [];
       const stages = buildEmptyPipeline();
-      const leads: Lead[] = Array.isArray(apiLeads) ? apiLeads.map(mapApiLeadToPipeline) : [];
 
-      leads.forEach((lead) => {
-        const stageId = statusToStageId[(lead.status || "new").toUpperCase()] || "new";
-        const stage = stages.find((item) => item.id === stageId);
-        if (stage) {
-          stage.leads.push(lead);
-        }
+      columns.forEach((column) => {
+        const stage = stages.find((item) => item.id === (statusToStageId[String(column.status).toUpperCase()] || "new"));
+        if (!stage) return;
+        stage.total = (stage.total || 0) + (Number(column.count) || 0);
+        (column.leads || []).map(mapApiLeadToPipeline).forEach((lead) => stage.leads.push(lead));
       });
 
       setPipeline(stages);
@@ -1054,7 +1062,27 @@ const Pipeline = () => {
 
     try {
       const apiData = await buildLeadMutationPayload(data, { requestedStageId: pendingAddStageId });
-      const responseData = await createLead(apiData);
+      let responseData;
+      try {
+        responseData = await createLead(apiData);
+      } catch (error: any) {
+        // Same override as All Leads: show the possible duplicates and let the user create anyway.
+        if (error?.response?.status !== 409 || error?.response?.data?.error !== "DUPLICATE_LEAD_DETECTED") throw error;
+        const matches: any[] = error.response.data.duplicates || [];
+        const summary = matches
+          .slice(0, 3)
+          .map((match) => {
+            const name = match?.leadName || [match?.lead?.firstName, match?.lead?.lastName].filter(Boolean).join(" ") || "Lead";
+            const fields = Array.isArray(match?.matchedFields) && match.matchedFields.length ? ` (same ${match.matchedFields.join(", ")})` : "";
+            return `- ${name}${fields}`;
+          })
+          .join("\n");
+        const confirmed = window.confirm(
+          `This lead may already exist:\n${summary || "- a matching lead"}\n\nCreate it anyway?`
+        );
+        if (!confirmed) return false;
+        responseData = await createLead({ ...apiData, skipDuplicateCheck: true });
+      }
       const newLead = mapApiLeadToPipeline(responseData);
       await loadPipeline({ showSpinner: false });
       const targetStageId = statusToStageId[(newLead.status || "new").toUpperCase()] || "new";
@@ -1156,7 +1184,23 @@ const Pipeline = () => {
     if (!movedLead || sourceStageId === targetStageId) return;
 
     const newStatus = stageIdToStatus.get(targetStageId);
-    if (!newStatus) return;
+    if (!newStatus) {
+      if (targetStageId === "inactive") {
+        toast({ title: "Pick a status", description: "Open the lead and choose the inactive status (unqualified, no response...) with its details." });
+      }
+      return;
+    }
+
+    // Lost needs a reason before the move.
+    let reason: LeadStatusReason | undefined;
+    if (targetStageId === "lost") {
+      const result = await askLeadStatusReason("LOST");
+      if (!result.ok) {
+        if (result.message) toast({ title: "Not moved", description: result.message, variant: "destructive" });
+        return;
+      }
+      reason = result.reason;
+    }
 
     // ── Special handling: dropping into "Won" triggers conversion dialog ──
     if (targetStageId === "won") {
@@ -1202,7 +1246,7 @@ const Pipeline = () => {
 
     // Call backend to update status
     try {
-      await updateLeadStatus(leadId, newStatus);
+      await updateLeadStatus(leadId, newStatus, reason);
       const targetStageName = pipelineStageConfig.find((s) => s.id === targetStageId)?.name || targetStageId;
       toast({
         title: "Lead Moved",
@@ -1477,7 +1521,7 @@ const Pipeline = () => {
                 <span className="pl-pipe-flow-stage" style={{ "--sc": stage.color, "--sb": stage.bgColor } as React.CSSProperties}>
                   <i />
                   {stage.name}
-                  <em>{stage.leads.length}</em>
+                  <em>{stage.total ?? stage.leads.length}</em>
                 </span>
                 {index < displayedPipeline.length - 1 ? (
                   <TplIcon name="chevRight" size={15} className="pl-pipe-flow-arrow" />

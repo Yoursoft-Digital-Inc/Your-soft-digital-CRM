@@ -1,4 +1,5 @@
 import { Prisma } from '@prisma/client';
+import { NotFoundError } from '../../common/errors/HttpErrors';
 import { UploadFileDto, UpdateFileDto, FileQueryDto } from './files.dto';
 import { v4 as uuidv4 } from 'uuid';
 import { prisma } from '../../config/database';
@@ -40,7 +41,13 @@ export class FilesRepository {
         return prisma.file.findFirst({ where: { id, tenantId }, include: fileInclude });
     }
 
-    async findMany(tenantId: string, query: FileQueryDto) {
+    /** True when the file (live or trashed) exists in the tenant and passes the caller's data-scope rule. */
+    async isAccessible(id: string, tenantId: string, accessWhere: Prisma.FileWhereInput = {}) {
+        const found = await prisma.file.findFirst({ where: { AND: [{ id, tenantId }, accessWhere] }, select: { id: true } });
+        return Boolean(found);
+    }
+
+    async findMany(tenantId: string, query: FileQueryDto, accessWhere: Prisma.FileWhereInput = {}) {
         const {
             page = 1,
             limit = 20,
@@ -55,7 +62,7 @@ export class FilesRepository {
             sortBy = 'createdAt',
             sortOrder = 'desc',
         } = query;
-        const where: Prisma.FileWhereInput = {
+        const filters: Prisma.FileWhereInput = {
             tenantId,
             deletedAt: null,
             ...(folderId !== undefined && { folderId: folderId || null }),
@@ -67,6 +74,7 @@ export class FilesRepository {
             ...(search && { name: { contains: search, mode: 'insensitive' as const } }),
             ...(tag && { tags: { some: { tag: { name: { equals: tag, mode: 'insensitive' as const } } } } }),
         };
+        const where: Prisma.FileWhereInput = { AND: [filters, accessWhere] };
         const [data, total] = await Promise.all([
             prisma.file.findMany({ where, include: fileInclude, orderBy: { [sortBy]: sortOrder }, skip: (page - 1) * limit, take: limit }),
             prisma.file.count({ where }),
@@ -74,26 +82,26 @@ export class FilesRepository {
         return { data, total };
     }
 
-    async findRecent(tenantId: string, limit: number = 20) {
+    async findRecent(tenantId: string, limit: number = 20, accessWhere: Prisma.FileWhereInput = {}) {
         return prisma.file.findMany({
-            where: { tenantId, deletedAt: null },
+            where: { AND: [{ tenantId, deletedAt: null }, accessWhere] },
             include: fileInclude,
             orderBy: { updatedAt: 'desc' },
             take: limit,
         });
     }
 
-    async findStarred(tenantId: string) {
+    async findStarred(tenantId: string, accessWhere: Prisma.FileWhereInput = {}) {
         return prisma.file.findMany({
-            where: { tenantId, deletedAt: null, isStarred: true },
+            where: { AND: [{ tenantId, deletedAt: null, isStarred: true }, accessWhere] },
             include: fileInclude,
             orderBy: { updatedAt: 'desc' },
         });
     }
 
-    async findTrashed(tenantId: string) {
+    async findTrashed(tenantId: string, accessWhere: Prisma.FileWhereInput = {}) {
         return prisma.file.findMany({
-            where: { tenantId, deletedAt: { not: null } },
+            where: { AND: [{ tenantId, deletedAt: { not: null } }, accessWhere] },
             include: fileInclude,
             orderBy: { deletedAt: 'desc' },
         });
@@ -109,14 +117,14 @@ export class FilesRepository {
     // ── UPDATE ──
     async update(id: string, tenantId: string, data: UpdateFileDto) {
         const existing = await prisma.file.findFirst({ where: { id, tenantId, deletedAt: null } });
-        if (!existing) throw new Error('File not found or access denied');
+        if (!existing) throw new NotFoundError('File not found or access denied');
 
         const updateData: Prisma.FileUpdateInput = {};
         if (data.name !== undefined) updateData.name = data.name;
         if (data.folderId !== undefined) {
             if (data.folderId) {
                 const folder = await prisma.folder.findFirst({ where: { id: data.folderId, tenantId, deletedAt: null } });
-                if (!folder) throw new Error('Target folder not found or access denied');
+                if (!folder) throw new NotFoundError('Target folder not found or access denied');
             }
             updateData.folder = data.folderId ? { connect: { id: data.folderId } } : { disconnect: true };
         }
@@ -129,7 +137,7 @@ export class FilesRepository {
 
     async toggleStar(id: string, tenantId: string) {
         const existing = await prisma.file.findFirst({ where: { id, tenantId, deletedAt: null } });
-        if (!existing) throw new Error('File not found or access denied');
+        if (!existing) throw new NotFoundError('File not found or access denied');
         return prisma.file.update({
             where: { id_tenantId: { id, tenantId } },
             data: { isStarred: !existing.isStarred },
@@ -139,12 +147,12 @@ export class FilesRepository {
 
     async moveToFolder(id: string, tenantId: string, folderId: string | null) {
         const existing = await prisma.file.findFirst({ where: { id, tenantId, deletedAt: null } });
-        if (!existing) throw new Error('File not found or access denied');
+        if (!existing) throw new NotFoundError('File not found or access denied');
 
         // Validate target folder belongs to same tenant
         if (folderId) {
             const folder = await prisma.folder.findFirst({ where: { id: folderId, tenantId, deletedAt: null } });
-            if (!folder) throw new Error('Target folder not found or access denied');
+            if (!folder) throw new NotFoundError('Target folder not found or access denied');
         }
 
         return prisma.file.update({
@@ -156,7 +164,7 @@ export class FilesRepository {
 
     async createShareLink(id: string, tenantId: string, expiresInHours?: number) {
         const existing = await prisma.file.findFirst({ where: { id, tenantId, deletedAt: null } });
-        if (!existing) throw new Error('File not found or access denied');
+        if (!existing) throw new NotFoundError('File not found or access denied');
 
         const shareLink = uuidv4();
         const shareExpiresAt = expiresInHours
@@ -172,7 +180,7 @@ export class FilesRepository {
 
     async removeShareLink(id: string, tenantId: string) {
         const existing = await prisma.file.findFirst({ where: { id, tenantId, deletedAt: null } });
-        if (!existing) throw new Error('File not found or access denied');
+        if (!existing) throw new NotFoundError('File not found or access denied');
         return prisma.file.update({
             where: { id_tenantId: { id, tenantId } },
             data: { isShared: false, shareLink: null, shareExpiresAt: null },
@@ -183,7 +191,7 @@ export class FilesRepository {
     // ── DELETE / RESTORE ──
     async softDelete(id: string, tenantId: string) {
         const existing = await prisma.file.findFirst({ where: { id, tenantId, deletedAt: null } });
-        if (!existing) throw new Error('File not found or access denied');
+        if (!existing) throw new NotFoundError('File not found or access denied');
         return prisma.file.update({
             where: { id_tenantId: { id, tenantId } },
             data: { deletedAt: new Date() },
@@ -192,7 +200,7 @@ export class FilesRepository {
 
     async restore(id: string, tenantId: string) {
         const existing = await prisma.file.findFirst({ where: { id, tenantId, deletedAt: { not: null } } });
-        if (!existing) throw new Error('File not found in trash');
+        if (!existing) throw new NotFoundError('File not found in trash');
         return prisma.file.update({
             where: { id_tenantId: { id, tenantId } },
             data: { deletedAt: null },
@@ -202,26 +210,26 @@ export class FilesRepository {
 
     async permanentDelete(id: string, tenantId: string) {
         const existing = await prisma.file.findFirst({ where: { id, tenantId } });
-        if (!existing) throw new Error('File not found or access denied');
+        if (!existing) throw new NotFoundError('File not found or access denied');
         return prisma.file.delete({ where: { id_tenantId: { id, tenantId } } });
     }
 
     // ── BULK ──
-    async bulkSoftDelete(ids: string[], tenantId: string) {
+    async bulkSoftDelete(ids: string[], tenantId: string, accessWhere: Prisma.FileWhereInput = {}) {
         return prisma.file.updateMany({
-            where: { id: { in: ids }, tenantId, deletedAt: null },
+            where: { AND: [{ id: { in: ids }, tenantId, deletedAt: null }, accessWhere] },
             data: { deletedAt: new Date() },
         });
     }
 
-    async bulkMove(ids: string[], tenantId: string, folderId: string | null) {
+    async bulkMove(ids: string[], tenantId: string, folderId: string | null, accessWhere: Prisma.FileWhereInput = {}) {
         // Validate target folder
         if (folderId) {
             const folder = await prisma.folder.findFirst({ where: { id: folderId, tenantId, deletedAt: null } });
-            if (!folder) throw new Error('Target folder not found or access denied');
+            if (!folder) throw new NotFoundError('Target folder not found or access denied');
         }
         return prisma.file.updateMany({
-            where: { id: { in: ids }, tenantId, deletedAt: null },
+            where: { AND: [{ id: { in: ids }, tenantId, deletedAt: null }, accessWhere] },
             data: { folderId },
         });
     }

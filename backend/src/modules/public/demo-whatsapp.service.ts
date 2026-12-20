@@ -1,3 +1,4 @@
+import { withAdvisoryLock } from '../../common/utils/advisory-lock';
 import { DemoRequest } from '@prisma/client';
 import { config } from '../../config';
 import { prisma } from '../../config/database';
@@ -273,7 +274,8 @@ class DemoWhatsAppScheduler {
     if (this.processing) return;
     this.processing = true;
     try {
-      await demoWhatsAppService.processDueNotifications();
+      // One process sends each reminder even when several API processes run.
+      await withAdvisoryLock('demo-whatsapp-reminders', () => demoWhatsAppService.processDueNotifications(), { timeoutMs: 5 * 60 * 1000 });
     } catch (error) {
       logger.error('[DemoWhatsApp] Reminder scheduler failed', {
         error: error instanceof Error ? error.message : String(error),

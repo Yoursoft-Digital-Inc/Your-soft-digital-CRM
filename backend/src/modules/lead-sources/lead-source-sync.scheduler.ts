@@ -1,4 +1,5 @@
 import { logger } from '../../common/utils/logger';
+import { withAdvisoryLock } from '../../common/utils/advisory-lock';
 import { leadSourceSyncService } from './lead-source-sync.service';
 
 export class LeadSourceSyncScheduler {
@@ -43,8 +44,13 @@ export class LeadSourceSyncScheduler {
     if (this.isRunning) return;
     this.isRunning = true;
     try {
-      const summary = await leadSourceSyncService.syncConnectedSources();
-      logger.info('[LeadSourceSyncScheduler] Sync cycle complete', summary);
+      // Only one API process syncs per tick; the others skip it.
+      const { acquired, result: summary } = await withAdvisoryLock(
+        'lead-source-sync',
+        () => leadSourceSyncService.syncConnectedSources(),
+        { timeoutMs: 10 * 60 * 1000 },
+      );
+      if (acquired) logger.info('[LeadSourceSyncScheduler] Sync cycle complete', summary);
     } catch (error) {
       logger.error('[LeadSourceSyncScheduler] Sync cycle failed', {
         error: (error as Error)?.message || String(error),

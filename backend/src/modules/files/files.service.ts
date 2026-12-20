@@ -7,6 +7,8 @@ import { eventBus } from '../../common/events/event-bus';
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
+import { DataAccessContext, buildFileAccessWhere, buildClientAccessWhere, buildProjectAccessWhere, buildLeadAccessWhere } from '../../common/access/data-access';
+import { prisma } from '../../config/database';
 
 // Default storage limit: 10GB per tenant
 const DEFAULT_STORAGE_LIMIT = 10 * 1024 * 1024 * 1024;
@@ -17,7 +19,10 @@ export class FilesService {
         tenantId: string,
         file: Express.Multer.File,
         opts?: { folderId?: string; projectId?: string; clientId?: string; leadId?: string; quoteId?: string },
+        dataAccess?: DataAccessContext,
     ) {
+        await this.assertCanAttach(tenantId, opts, dataAccess);
+
         // Compute checksum
         const fileBuffer = fs.readFileSync(file.path);
         const checksum = crypto.createHash('sha256').update(fileBuffer).digest('hex');
@@ -64,8 +69,8 @@ export class FilesService {
         return toFileResponseDto(file);
     }
 
-    async getMany(tenantId: string, query: FileQueryDto) {
-        const { data, total } = await filesRepository.findMany(tenantId, query);
+    async getMany(tenantId: string, query: FileQueryDto, dataAccess?: DataAccessContext) {
+        const { data, total } = await filesRepository.findMany(tenantId, query, buildFileAccessWhere(dataAccess));
         const page = query.page || 1, limit = query.limit || 20;
         return {
             data: data.map(toFileResponseDto),
@@ -73,18 +78,18 @@ export class FilesService {
         };
     }
 
-    async getRecent(tenantId: string) {
-        const files = await filesRepository.findRecent(tenantId, 30);
+    async getRecent(tenantId: string, dataAccess?: DataAccessContext) {
+        const files = await filesRepository.findRecent(tenantId, 30, buildFileAccessWhere(dataAccess));
         return files.map(toFileResponseDto);
     }
 
-    async getStarred(tenantId: string) {
-        const files = await filesRepository.findStarred(tenantId);
+    async getStarred(tenantId: string, dataAccess?: DataAccessContext) {
+        const files = await filesRepository.findStarred(tenantId, buildFileAccessWhere(dataAccess));
         return files.map(toFileResponseDto);
     }
 
-    async getTrash(tenantId: string) {
-        const files = await filesRepository.findTrashed(tenantId);
+    async getTrash(tenantId: string, dataAccess?: DataAccessContext) {
+        const files = await filesRepository.findTrashed(tenantId, buildFileAccessWhere(dataAccess));
         return files.map(toFileResponseDto);
     }
 
@@ -255,8 +260,8 @@ export class FilesService {
     }
 
     // ── BULK ──
-    async bulkDelete(tenantId: string, fileIds: string[]) {
-        const result = await filesRepository.bulkSoftDelete(fileIds, tenantId);
+    async bulkDelete(tenantId: string, fileIds: string[], dataAccess?: DataAccessContext) {
+        const result = await filesRepository.bulkSoftDelete(fileIds, tenantId, buildFileAccessWhere(dataAccess));
 
         activityLogger.log({
             tenantId, entityType: 'File', entityId: fileIds[0],
@@ -267,9 +272,33 @@ export class FilesService {
         return { count: result.count };
     }
 
-    async bulkMove(tenantId: string, fileIds: string[], folderId: string | null) {
-        const result = await filesRepository.bulkMove(fileIds, tenantId, folderId);
+    async bulkMove(tenantId: string, fileIds: string[], folderId: string | null, dataAccess?: DataAccessContext) {
+        const result = await filesRepository.bulkMove(fileIds, tenantId, folderId, buildFileAccessWhere(dataAccess));
         return { count: result.count };
+    }
+
+    /** 404 unless the file exists in the tenant and the caller may see it (own-records rule). */
+    async assertFileAccess(id: string, tenantId: string, dataAccess?: DataAccessContext) {
+        if (!(await filesRepository.isAccessible(id, tenantId, buildFileAccessWhere(dataAccess)))) {
+            throw new NotFoundError('File not found', ErrorCodes.RESOURCE_NOT_FOUND);
+        }
+    }
+
+    /** A file can only be attached to a client, project or lead the caller can open. */
+    private async assertCanAttach(
+        tenantId: string,
+        opts: { projectId?: string; clientId?: string; leadId?: string } | undefined,
+        dataAccess?: DataAccessContext,
+    ) {
+        if (!opts || !dataAccess || dataAccess.hasFullAccess) return;
+        const checks: Promise<unknown>[] = [];
+        if (opts.clientId) checks.push(prisma.client.findFirst({ where: { AND: [{ id: opts.clientId, tenantId }, buildClientAccessWhere(dataAccess)] }, select: { id: true } }));
+        if (opts.projectId) checks.push(prisma.project.findFirst({ where: { AND: [{ id: opts.projectId, tenantId }, buildProjectAccessWhere(dataAccess)] }, select: { id: true } }));
+        if (opts.leadId) checks.push(prisma.lead.findFirst({ where: { AND: [{ id: opts.leadId, tenantId }, buildLeadAccessWhere(dataAccess)] }, select: { id: true } }));
+        const results = await Promise.all(checks);
+        if (results.some((found) => !found)) {
+            throw new ForbiddenError('You do not have access to the record this file is attached to');
+        }
     }
 
     // ── STORAGE ANALYTICS ──

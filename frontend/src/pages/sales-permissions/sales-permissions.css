@@ -507,3 +507,23 @@
     flex-direction: column;
   }
 }
+/* Phones: keep everything inside the screen; wide tables scroll on their own. */
+@media (max-width: 650px) {
+  .sp-topbar {
+    padding: 12px 14px;
+  }
+  .sp-heading p {
+    white-space: normal;
+  }
+  .sp-panel-heading {
+    flex-wrap: wrap;
+  }
+  .sp-kpis > *,
+  .sp-lower-grid > *,
+  .sp-table-panel {
+    min-width: 0;
+  }
+  .sp-table-wrap {
+    max-width: 100%;
+  }
+}

@@ -61,7 +61,7 @@ export default function InvoiceList() {
   // --- ACTIONS ---
 
   const handleDownload = (invoice: Invoice) => {
-    downloadInvoicePdf(invoice.id).catch((error) => {
+    downloadInvoicePdf(invoice.id, invoice.invoiceNumber ? `${invoice.invoiceNumber}.pdf` : undefined).catch((error) => {
       console.error("Download error", error);
     });
   };

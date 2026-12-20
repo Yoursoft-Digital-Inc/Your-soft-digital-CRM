@@ -7,14 +7,16 @@ import { logger } from '../../common/utils/logger';
 import { tenantMailerService } from '../../common/services/tenant-mailer.service';
 import { smsService } from '../../common/services/sms.service';
 import { communicationLogService } from '../communication-logs/communication-log.service';
-import { clientsService } from '../clients/clients.service';
+import { leadsService } from '../leads/leads.service';
 import { projectsService } from '../projects/projects.service';
-import { invoicesService } from '../invoices/invoices.service';
+import { autoInvoiceService } from '../projects/auto-invoice.service';
+import { getTenantInvoiceDefaults } from '../invoices/invoice-defaults';
 import { tasksService } from '../tasks/tasks.service';
 import { calendarService } from '../calendar/calendar.service';
 import { notificationsService } from '../notifications/notifications.service';
 import { activityLogger } from '../../common/services/activity-logger.service';
 import { proposalReminderService } from './proposal-reminder.service';
+import { tenantSlot } from '../../common/utils/tenant-time';
 
 const APP_BASE_URL = process.env.APP_BASE_URL || process.env.FRONTEND_URL || '';
 
@@ -23,6 +25,12 @@ const APP_BASE_URL = process.env.APP_BASE_URL || process.env.FRONTEND_URL || '';
 //
 // Listens to:
 //   proposal.accepted → All 9 automations
+//
+// This service is the ONLY converter for proposal.accepted. Conversion, the
+// job and the deposit invoice all go through idempotent owners (lead
+// conversion lock, project pipeline lookup, one deposit per job), so a
+// repeated or concurrent acceptance never creates a second client, job or
+// invoice.
 //
 // Automations:
 //   1. Convert Lead → Client
@@ -95,36 +103,46 @@ export class Stage5ConversionWorkflowService {
             logger.error('[Stage5] Lead → Client conversion failed', { err: err.message, leadId: event.leadId });
         }
 
-        // ── Steps 2–9: Run in parallel (with graceful failures) ─────────
+        // ── Step 3: The job for this deal (created once by the pipeline) ─
+
+        let projectId: string | undefined;
+        let projectReused = false;
+        try {
+            const quoteId = proposal?.quoteId || event.quoteId || undefined;
+            projectReused = Boolean(clientId && await projectsService.findDealProject(event.tenantId, { quoteId, leadId: event.leadId }).catch(() => null));
+            projectId = await this.createProject(event, lead, proposal, clientId);
+            await this.markQuoteAccepted(event.tenantId, quoteId, clientId);
+        } catch (err: any) {
+            logger.error('[Stage5] Project creation failed', { err: err.message, leadId: event.leadId });
+        }
+
+        // ── Steps 2, 4–9: Run in parallel (with graceful failures) ──────
 
         const results = await Promise.allSettled([
             // Auto 2: Create signed contract record
             this.createContractRecord(event, clientId),
 
-            // Auto 3: Create project
-            this.createProject(event, lead, proposal, clientId),
-
-            // Auto 4: Create deposit invoice
-            clientId ? this.createDepositInvoice(event, proposal, clientId) : Promise.resolve(),
+            // Auto 4: Create deposit invoice (one per job)
+            clientId && projectId ? this.createDepositInvoice(event, clientId, projectId) : Promise.resolve(),
 
             // Auto 5: Create project tasks
-            this.createProjectTasks(event, lead),
+            this.createProjectTasks(event, lead, projectId, clientId),
 
             // Auto 6: Create calendar events
-            this.createCalendarEvents(event, lead),
+            this.createCalendarEvents(event, lead, clientId),
 
             // Auto 7: Create client folder structure
             clientId ? this.createFileStructure(event, clientId) : Promise.resolve(),
 
             // Auto 8: Send emails + notifications
-            this.sendNotifications(event, lead, clientId),
+            this.sendNotifications(event, lead, clientId, projectReused),
 
             // Auto 9: Cancel reminder sequence
             this.cancelReminders(event),
         ]);
 
         const names = [
-            'Contract', 'Project', 'Invoice', 'Tasks',
+            'Contract', 'Invoice', 'Tasks',
             'Calendar', 'Folders', 'Notifications', 'CancelReminders',
         ];
         results.forEach((result, idx) => {
@@ -150,38 +168,40 @@ export class Stage5ConversionWorkflowService {
     ): Promise<string> {
         logger.info('[Stage5] Converting lead → client', { leadId: event.leadId });
 
-        const client = await clientsService.create(event.tenantId, {
-            clientName: `${lead.firstName} ${lead.lastName}`,
-            primaryEmail: lead.email || '',
-            primaryPhone: lead.phone || '',
-            clientType: 'INDIVIDUAL',
-            streetAddress: lead.propertyAddress || undefined,
-            city: lead.city || undefined,
-            province: lead.state || undefined,
-            postalCode: lead.zipCode || undefined,
-            internalNotes: lead.notes || undefined,
-            leadSource: lead.leadSource?.name || undefined,
-            propertyType: lead.propertyType || undefined,
-            serviceType: lead.serviceType || undefined,
-            preferredContactMethod: lead.preferredContactMethod || undefined,
-            bestTimeToContact: lead.bestTimeToContact || undefined,
-            isInsuranceClaim: lead.isInsuranceClaim || undefined,
-            insuranceCompanyName: lead.insuranceCompanyName || undefined,
-            urgencyLevel: lead.urgencyLevel || undefined,
-            isHOA: lead.isHOA || undefined,
-            hoaRestrictions: lead.hoaRestrictions || undefined,
-            contactName: `${lead.firstName} ${lead.lastName}`,
-            assignedOwner: lead.assignedToId || undefined,
-        }, event.salesRepId);
+        // Already converted (e.g. the lead was converted by hand, or this
+        // acceptance is being processed twice): reuse that client.
+        if (lead.convertedToClientId) {
+            logger.info('[Stage5] Lead already converted, reusing client', {
+                leadId: event.leadId,
+                clientId: lead.convertedToClientId,
+            });
+            return lead.convertedToClientId;
+        }
 
-        // Mark lead as converted
+        // leadsService.convertToClient locks the lead row, so concurrent
+        // conversions cannot both create a client.
+        let clientId: string;
+        try {
+            const conversion = await leadsService.convertToClient(
+                event.leadId,
+                event.tenantId,
+                { clientType: lead.companyName ? 'COMPANY' : 'INDIVIDUAL', createContact: true },
+                event.salesRepId,
+            );
+            clientId = conversion.clientId;
+        } catch (err) {
+            const refreshed = await prisma.lead.findFirst({
+                where: { id: event.leadId, tenantId: event.tenantId },
+                select: { convertedToClientId: true },
+            });
+            if (!refreshed?.convertedToClientId) throw err;
+            return refreshed.convertedToClientId;
+        }
+        const client = { id: clientId };
+
         await prisma.lead.update({
             where: { id: event.leadId },
-            data: {
-                convertedAt: new Date(),
-                convertedToClientId: client.id,
-                lifecycleStage: 'OPPORTUNITY',
-            },
+            data: { lifecycleStage: 'OPPORTUNITY' },
         });
 
         // Link SignedContract to client
@@ -197,8 +217,7 @@ export class Stage5ConversionWorkflowService {
             action: 'UPDATE',
             module: 'stage5-conversion',
             description: `Lead "${event.leadName}" converted to Client (${client.id})`,
-            userId: event.salesRepId,
-            metadata: { clientId: client.id, trigger: 'proposal.accepted' },
+            metadata: { clientId: client.id, trigger: 'proposal.accepted', salesRepId: event.salesRepId },
         });
 
         logger.info('[Stage5] Lead converted to client', { leadId: event.leadId, clientId: client.id });
@@ -233,96 +252,55 @@ export class Stage5ConversionWorkflowService {
         lead: any,
         proposal: any,
         clientId?: string,
-    ): Promise<void> {
-        const quoteItems = proposal?.quote?.items || [];
-        const projectValue = event.total;
+    ): Promise<string | undefined> {
+        if (!clientId) return undefined;
 
-        // Find "CONTRACT SIGNED" stage for Kanban
-        const contractSignedStage = await (prisma as any).projectStage.findFirst({
-            where: {
-                tenantId: event.tenantId,
-                name: { contains: 'CONTRACT', mode: 'insensitive' },
-            },
-        });
-
-        const project = await projectsService.create(event.tenantId, {
-            name: `Roofing Project – ${event.leadName}`,
-            description: [
-                `Project created from proposal ${event.quoteNumber}.`,
-                '',
-                `Client: ${event.leadName}`,
-                `Address: ${lead.propertyAddress || 'N/A'}`,
-                `Total Value: $${projectValue.toLocaleString()}`,
-                '',
-                `Line Items:`,
-                ...quoteItems.map((item: any) =>
-                    `  • ${item.description} — Qty: ${Number(item.quantity)}, $${Number(item.unitPrice).toLocaleString()}`
-                ),
-            ].join('\n'),
-            clientId: clientId || undefined,
-            quoteId: proposal?.quoteId || undefined,
+        // One job per deal: reuse the job the pipeline already keeps for this
+        // quote/lead/client (usually created when the estimate was made).
+        const project = await projectsService.ensureProjectForAcceptedQuote(event.tenantId, {
+            quoteId: proposal?.quoteId || event.quoteId || undefined,
+            clientId,
             leadId: event.leadId,
-            contractValue: projectValue,
-            budget: projectValue,
-            status: 'PLANNING',
-            priority: 'HIGH',
-            projectType: 'REPLACEMENT',
-            stageId: contractSignedStage?.id || undefined,
-            salesRepId: event.salesRepId || undefined,
-            jobSiteAddress: lead.propertyAddress || undefined,
-            jobSiteCity: lead.city || undefined,
-            jobSiteState: lead.state || undefined,
-            jobSiteZip: lead.zipCode || undefined,
-            isInsuranceJob: lead.isInsuranceClaim === 'Yes',
-            insuranceCompany: lead.insuranceCompanyName || undefined,
-            claimNumber: lead.claimNumber || undefined,
+            total: event.total,
         }, event.salesRepId);
 
-        logger.info('[Stage5] Project created', {
-            projectId: project.id,
-            projectName: project.name,
+        logger.info('[Stage5] Project ensured', {
+            projectId: (project as any)?.id,
+            projectName: (project as any)?.name,
+            leadAddress: lead?.propertyAddress,
         });
+        return (project as any)?.id;
+    }
+
+    /**
+     * The accepted proposal's quote is accepted too (it stayed Draft and
+     * unlinked). No quote.statusChanged is emitted: the deal-won chain for
+     * this deal is already running here.
+     */
+    private async markQuoteAccepted(tenantId: string, quoteId?: string, clientId?: string): Promise<void> {
+        if (!quoteId) return;
+        await prisma.quote.updateMany({
+            where: { id: quoteId, tenantId, status: { notIn: ['ACCEPTED', 'SIGNED'] } },
+            data: { status: 'ACCEPTED', acceptedAt: new Date() },
+        });
+        if (clientId) {
+            await prisma.quote.updateMany({ where: { id: quoteId, tenantId, clientId: null }, data: { clientId } });
+        }
     }
 
     // ── Automation 4: Deposit Invoice ───────────────────────────────────
 
     private async createDepositInvoice(
         event: ProposalAcceptedEvent,
-        proposal: any,
         clientId: string,
+        projectId: string,
     ): Promise<void> {
-        const depositPercent = 0.33;
-        const depositAmount = Math.round(event.total * depositPercent * 100) / 100;
-
-        // Generate invoice number
-        const year = new Date().getFullYear();
-        const count = await (prisma as any).invoice.count({
-            where: { tenantId: event.tenantId },
-        });
-        const invoiceNumber = `INV-${year}-${String(count + 1).padStart(4, '0')}`;
-
-        const dueDate = new Date();
-        dueDate.setDate(dueDate.getDate() + 7); // Due in 7 days
-
-        await invoicesService.create(event.tenantId, {
-            invoiceNumber,
+        await autoInvoiceService.createDepositInvoice({
+            tenantId: event.tenantId,
+            projectId,
+            projectName: `Roofing Project for ${event.leadName}`,
             clientId,
-            dueDate: dueDate.toISOString() as any,
-            taxRate: null,
-            notes: `Deposit invoice for proposal ${event.quoteNumber}. 33% of total project value ($${event.total.toLocaleString()}).`,
-            terms: 'Due upon receipt. Balance will be invoiced upon project completion.',
-            items: [{
-                description: `Deposit (33%) – Roofing Project for ${event.leadName}`,
-                quantity: 1,
-                unitPrice: depositAmount,
-                amount: depositAmount,
-            }],
-        });
-
-        logger.info('[Stage5] Deposit invoice created', {
-            invoiceNumber,
-            depositAmount,
-            clientId,
+            contractValue: event.total,
         });
     }
 
@@ -331,6 +309,8 @@ export class Stage5ConversionWorkflowService {
     private async createProjectTasks(
         event: ProposalAcceptedEvent,
         lead: any,
+        projectId?: string,
+        clientId?: string,
     ): Promise<void> {
         const tasks = [
             { title: 'Collect deposit', daysOffset: 1, priority: 'URGENT' as const },
@@ -349,16 +329,30 @@ export class Stage5ConversionWorkflowService {
             { title: 'Request customer review', daysOffset: 20, priority: 'LOW' as const },
         ];
 
+        const existingTitles = new Set(
+            (await prisma.task.findMany({
+                where: projectId
+                    ? { tenantId: event.tenantId, projectId }
+                    : { tenantId: event.tenantId, title: { endsWith: ` – ${event.leadName}` } },
+                select: { title: true },
+            })).map((t) => t.title),
+        );
+
         for (const task of tasks) {
+            const title = `${task.title} – ${event.leadName}`;
+            if (existingTitles.has(title)) continue;
             const dueDate = new Date();
             dueDate.setDate(dueDate.getDate() + task.daysOffset);
 
             await tasksService.create(event.tenantId, {
-                title: `${task.title} – ${event.leadName}`,
+                title,
                 description: `Project task for ${event.leadName}. Proposal: ${event.quoteNumber}`,
                 priority: task.priority,
                 assignedToId: event.salesRepId || lead.assignedToId || undefined,
                 dueDate: dueDate.toISOString(),
+                projectId: projectId || undefined,
+                leadId: event.leadId,
+                ...(clientId && { clientId }),
             });
         }
 
@@ -373,6 +367,7 @@ export class Stage5ConversionWorkflowService {
     private async createCalendarEvents(
         event: ProposalAcceptedEvent,
         lead: any,
+        clientId?: string,
     ): Promise<void> {
         const events = [
             { title: 'Material Delivery', daysOffset: 7, type: 'TASK' as const, duration: 120 },
@@ -383,9 +378,8 @@ export class Stage5ConversionWorkflowService {
         ];
 
         for (const ev of events) {
-            const startDate = new Date();
-            startDate.setDate(startDate.getDate() + ev.daysOffset);
-            startDate.setHours(9, 0, 0, 0);
+            // 9 AM in the workspace's timezone, on a weekday.
+            const startDate = await tenantSlot(event.tenantId, ev.daysOffset, 9);
 
             const endDate = new Date(startDate);
             endDate.setMinutes(endDate.getMinutes() + ev.duration);
@@ -400,6 +394,8 @@ export class Stage5ConversionWorkflowService {
                 reminderMinutes: 30,
                 priority: 'high',
                 attendeeIds: event.salesRepId ? [event.salesRepId] : [],
+                leadId: event.leadId,
+                ...(clientId && { clientId }),
             });
         }
 
@@ -468,6 +464,7 @@ export class Stage5ConversionWorkflowService {
         event: ProposalAcceptedEvent,
         lead: any,
         clientId?: string,
+        projectReused = false,
     ): Promise<void> {
         const firstName = event.leadName.split(' ')[0];
 
@@ -525,13 +522,16 @@ export class Stage5ConversionWorkflowService {
             select: { userId: true },
         });
 
+        const { depositPercent } = await getTenantInvoiceDefaults(event.tenantId);
         for (const admin of admins) {
             // Project Manager notification
             await notificationsService.create({
                 tenantId: event.tenantId,
                 userId: admin.userId,
-                title: '📋 New Project Created',
-                message: `New roofing project for ${event.leadName}. Contract value: $${event.total.toLocaleString()}.`,
+                title: projectReused ? '📋 Project Won' : '📋 New Project Created',
+                message: projectReused
+                    ? `The existing roofing job for ${event.leadName} is now under contract. Contract value: $${event.total.toLocaleString()}.`
+                    : `New roofing project for ${event.leadName}. Contract value: $${event.total.toLocaleString()}.`,
                 type: 'INFO',
                 metadata: { clientId, proposalId: event.proposalId },
             });
@@ -541,7 +541,7 @@ export class Stage5ConversionWorkflowService {
                 tenantId: event.tenantId,
                 userId: admin.userId,
                 title: '💰 Deposit Invoice Ready',
-                message: `Deposit invoice for ${event.leadName} is ready for review. Amount: $${Math.round(event.total * 0.33).toLocaleString()}.`,
+                message: `Deposit invoice for ${event.leadName} is ready for review. Amount: $${(Math.round(event.total * depositPercent) / 100).toLocaleString()}.`,
                 type: 'INFO',
                 metadata: { clientId, proposalId: event.proposalId },
             });
@@ -557,7 +557,7 @@ export class Stage5ConversionWorkflowService {
     // ── Automation 9: Cancel Reminder Sequence ──────────────────────────
 
     private async cancelReminders(event: ProposalAcceptedEvent): Promise<void> {
-        proposalReminderService.cancelReminders(event.proposalId);
+        await proposalReminderService.cancelReminders(event.tenantId, event.proposalId);
 
         logger.info('[Stage5] Reminder sequence cancelled', {
             proposalId: event.proposalId,

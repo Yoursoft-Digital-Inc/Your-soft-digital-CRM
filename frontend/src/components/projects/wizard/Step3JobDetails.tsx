@@ -82,7 +82,7 @@ export function Step3JobDetails({ shingleProductOptions }: Step3JobDetailsProps)
     <div className="space-y-4">
       <Card className="border-[rgba(15,23,42,0.08)]">
         <CardHeader className="pb-3">
-          <CardTitle className="text-sm font-semibold text-foreground">Step 3: Job Details</CardTitle>
+          <CardTitle className="text-sm font-semibold text-foreground">Job Details</CardTitle>
         </CardHeader>
         <CardContent className="space-y-5">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">

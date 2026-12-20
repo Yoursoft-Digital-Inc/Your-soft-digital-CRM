@@ -289,12 +289,12 @@ html:not([data-ui="legacy"]) .zodo-reference-sidebar .zodo-sidebar-demo-cta a:la
     --primary: 194 99% 45%; /* blue-500 */
     --primary-foreground: 196 97% 15%; /* blue-950 */
     --primary-soft: 201 91% 96%; /* blue-50 */
-    --primary-ink: 195 89% 33%; /* blue-700: the primary hue as readable text */
+    --primary-ink: 196 91% 29%; /* #076b8e (blue-700 darkened): readable primary text, AA on soft greys too */
 
     --secondary: 207 39% 95%; /* neutral-100 */
     --secondary-foreground: 205 35% 10%; /* neutral-900 */
     --muted: 207 39% 95%; /* neutral-100 */
-    --muted-foreground: 205 7% 45%; /* neutral-500 */
+    --muted-foreground: 205 9% 39%; /* #5b656c: AA on muted/soft greys, not only white (#127) */
 
     --accent: 201 91% 96%; /* blue-50 */
     --accent-foreground: 205 35% 10%; /* neutral-900 */
@@ -306,7 +306,7 @@ html:not([data-ui="legacy"]) .zodo-reference-sidebar .zodo-sidebar-demo-cta a:la
     --success-foreground: 107 66% 14%; /* green-950 */
     --warning: 43 94% 44%; /* yellow-600 */
     --warning-soft: 40 84% 95%; /* yellow-50 */
-    --warning-ink: 39 97% 29%; /* yellow-800 */
+    --warning-ink: 39 97% 26%; /* yellow-800 darkened: AA on the page grey */
     --warning-foreground: 205 35% 10%; /* neutral-900 */
     --destructive: 358 63% 50%; /* red-600 */
     --destructive-soft: 7 100% 96%; /* red-50 */
@@ -314,7 +314,7 @@ html:not([data-ui="legacy"]) .zodo-reference-sidebar .zodo-sidebar-demo-cta a:la
     --destructive-foreground: 0 0% 100%; /* #ffffff */
     --info: 195 94% 39%; /* blue-600 */
     --info-soft: 201 91% 96%; /* blue-50 */
-    --info-ink: 195 89% 33%; /* blue-700 */
+    --info-ink: 196 91% 29%; /* #076b8e */
     --pink: 30 99% 49%; /* orange-500 */
     --pink-soft: 23 100% 96%; /* orange-50 */
     --teal: 166 58% 44%; /* #2fb091 */

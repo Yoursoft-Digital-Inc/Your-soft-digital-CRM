@@ -896,7 +896,8 @@ const AddClientPage = () => {
                         options={[
                           { value: "Active", label: "Active" },
                           { value: "Inactive", label: "Inactive" },
-                          { value: "Pending", label: "Pending" },
+                          // No "Pending": clients are only Active or Inactive on the server,
+                          // so Pending was silently saved as Active.
                         ]}
                       />
 

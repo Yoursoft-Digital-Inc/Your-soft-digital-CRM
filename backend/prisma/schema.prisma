@@ -1731,6 +1731,7 @@ model ClientGroup {
   name                String
   description         String?
   color               String?     // For UI display
+  type                String      @default("custom") // segment | tier | industry | region | custom
   
   // Auto-update rules (stored as JSON)
   autoUpdateEnabled   Boolean     @default(false)
@@ -1851,6 +1852,9 @@ model Task {
   clientId        String?
   client          Client?       @relation(fields: [clientId], references: [id], onDelete: SetNull)
   
+  // Lead the task follows up on (optional; no FK, like other soft links)
+  leadId          String?
+  
   // Tenant relation
   tenantId        String
   tenant          Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
@@ -1872,6 +1876,7 @@ model Task {
   @@index([assignedToId])
   @@index([projectId])
   @@index([dueDate])
+  @@index([leadId])
   @@unique([id, tenantId])
 }
 
@@ -3316,6 +3321,9 @@ model Invoice {
   notes             String?         @db.Text
   terms             String?         @db.Text
   
+  // Billing address for this invoice (street, suite, city, province, postalCode, country)
+  billingAddress    Json?
+  
   // Linked quote (which quote generated this invoice)
   quoteId           String?
   quote             Quote?          @relation(fields: [quoteId], references: [id], onDelete: SetNull)
@@ -4312,9 +4320,9 @@ model RoofEstimate {
   measurementSource   String?             // 'ai_satellite', 'ai_photo', 'eagleview', 'manual'
 
   // Pricing
-  pricePerSqft        Float     @default(0)
+  pricePerSqft        Decimal @db.Decimal(12, 4) @default(0)
   manualAdjustment    Float     @default(0) // percentage adjustment
-  totalEstimate       Float     @default(0)
+  totalEstimate       Decimal @db.Decimal(12, 2) @default(0)
 
   // Flags
   snowMode            Boolean   @default(false)
@@ -4345,30 +4353,30 @@ model RoofEstimate {
 
   // Step 2: Material Pricing
   shingleType         String?
-  shinglePricePerSq   Float?
-  underlaymentCost    Float?
-  iceWaterShieldCost  Float?
-  ridgeCapCost        Float?
-  starterStripCost    Float?
-  flashingCostWizard  Float?
-  ventCostWizard      Float?
-  nailsAccessoriesCost Float?
-  totalMaterialCost   Float?
+  shinglePricePerSq   Decimal? @db.Decimal(12, 2)
+  underlaymentCost    Decimal? @db.Decimal(12, 2)
+  iceWaterShieldCost  Decimal? @db.Decimal(12, 2)
+  ridgeCapCost        Decimal? @db.Decimal(12, 2)
+  starterStripCost    Decimal? @db.Decimal(12, 2)
+  flashingCostWizard  Decimal? @db.Decimal(12, 2)
+  ventCostWizard      Decimal? @db.Decimal(12, 2)
+  nailsAccessoriesCost Decimal? @db.Decimal(12, 2)
+  totalMaterialCost   Decimal? @db.Decimal(12, 2)
 
   // Step 3: Labor
-  laborCostPerSquare  Float?
+  laborCostPerSquare  Decimal? @db.Decimal(12, 2)
   numberOfLaborers    Int?
   daysRequired        Int?
-  laborRatePerWorker  Float?
-  totalLaborCost      Float?
+  laborRatePerWorker  Decimal? @db.Decimal(12, 2)
+  totalLaborCost      Decimal? @db.Decimal(12, 2)
 
   // Step 4: Equipment / Extras
-  dumpsterCost        Float?
-  permitCost          Float?
-  deliveryFee         Float?
-  equipmentRentalCost Float?
-  disposalFee         Float?
-  totalEquipmentCost  Float?
+  dumpsterCost        Decimal? @db.Decimal(12, 2)
+  permitCost          Decimal? @db.Decimal(12, 2)
+  deliveryFee         Decimal? @db.Decimal(12, 2)
+  equipmentRentalCost Decimal? @db.Decimal(12, 2)
+  disposalFee         Decimal? @db.Decimal(12, 2)
+  totalEquipmentCost  Decimal? @db.Decimal(12, 2)
 
   // Step 5: Profit & Overhead
   overheadPercent     Float?
@@ -4376,10 +4384,10 @@ model RoofEstimate {
   taxPercent          Float?
 
   // Step 6: Final calculations
-  overheadAmount      Float?
-  profitAmount        Float?
-  taxAmount           Float?
-  finalEstimatePrice  Float?
+  overheadAmount      Decimal? @db.Decimal(12, 2)
+  profitAmount        Decimal? @db.Decimal(12, 2)
+  taxAmount           Decimal? @db.Decimal(12, 2)
+  finalEstimatePrice  Decimal? @db.Decimal(12, 2)
 
   // Relations
   tenantId            String
@@ -4415,7 +4423,7 @@ model RoofEstimateSettings {
   tenantId          String    @unique
   tenant            Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
-  defaultPricePerSqft Float   @default(5.50)
+  defaultPricePerSqft Decimal @db.Decimal(12, 4) @default(5.50)
   currency          String    @default("CAD")
   snowModeDefault   Boolean   @default(true)
   companyName       String?   // For PDF branding
@@ -4437,7 +4445,7 @@ model RoofMaterial {
   category        String                    // shingles, underlayment, starter, cap, drip_edge, flashing, ice_shield, vent, nails
   unit            String                    // "bundle", "roll", "linear_ft", "each", "box"
   coveragePerUnit Float                     // e.g. 33.3 sqft per bundle
-  defaultPrice    Float                     // unit price
+  defaultPrice    Decimal @db.Decimal(12, 4) // unit price
   supplier        String?
   sku             String?
   isActive        Boolean   @default(true)
@@ -4471,18 +4479,18 @@ model RoofTakeoff {
   adjustedAreaSqft  Float?                           // after waste
 
   // Cost Breakdown
-  laborRatePerSqft  Float?
+  laborRatePerSqft  Decimal? @db.Decimal(12, 4)
   laborHours        Float?
-  laborCost         Float?    @default(0)
-  materialCost      Float?    @default(0)
-  accessoryCost     Float?    @default(0)
-  tearOffCost       Float?    @default(0)
-  subtotal          Float?    @default(0)
+  laborCost         Decimal? @db.Decimal(12, 2) @default(0)
+  materialCost      Decimal? @db.Decimal(12, 2) @default(0)
+  accessoryCost     Decimal? @db.Decimal(12, 2) @default(0)
+  tearOffCost       Decimal? @db.Decimal(12, 2) @default(0)
+  subtotal          Decimal? @db.Decimal(12, 2) @default(0)
 
   // Markup & Profit
   markupPercent     Float?    @default(20)
-  profit            Float?    @default(0)
-  totalPrice        Float?    @default(0)
+  profit            Decimal? @db.Decimal(12, 2) @default(0)
+  totalPrice        Decimal? @db.Decimal(12, 2) @default(0)
 
   tenantId          String
   tenant            Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
@@ -4509,11 +4517,11 @@ model RoofTakeoffItem {
   category        String                // shingles, underlayment, starter, cap, drip_edge, ice_shield, flashing, vent, nails, boot, snow_guard
   quantity        Float
   unit            String
-  unitPrice       Float
+  unitPrice       Decimal @db.Decimal(12, 4)
   wasteFactor     Float     @default(10)
   wasteQuantity   Float                 // quantity added for waste
   totalQuantity   Float                 // quantity + wasteQuantity
-  totalPrice      Float
+  totalPrice      Decimal @db.Decimal(12, 2)
   sortOrder       Int       @default(0)
 
   @@index([takeoffId])
@@ -4526,7 +4534,7 @@ model RoofLaborRate {
   id              String    @id @default(uuid())
   description     String                    // "Standard Install", "Steep Pitch Surcharge", "2nd Story Surcharge"
   rateType        String                    // "per_sqft", "per_hour", "flat"
-  rate            Float
+  rate            Decimal @db.Decimal(12, 4)
   condition       String?                   // e.g. "pitch > 8/12", "stories >= 2", "tear_off"
   isActive        Boolean   @default(true)
 
@@ -4549,7 +4557,7 @@ model Wallet {
   tenantId        String    @unique
   tenant          Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
-  balance         Float     @default(0)
+  balance         Decimal @db.Decimal(12, 2) @default(0)
   currency        String    @default("CAD")
 
   createdAt       DateTime  @default(now())
@@ -4567,9 +4575,9 @@ model WalletTransaction {
   wallet          Wallet    @relation(fields: [walletId], references: [id], onDelete: Cascade)
 
   type            String                    // "credit" | "debit"
-  amount          Float
+  amount          Decimal @db.Decimal(12, 2)
   description     String
-  balanceAfter    Float
+  balanceAfter    Decimal @db.Decimal(12, 2)
 
   referenceType   String?                   // "estimate" | "manual" | "topup"
   referenceId     String?                   // estimate ID if applicable
@@ -5605,4 +5613,34 @@ model DemoRequest {
   @@index([scheduledStart, smsConsent])
   @@index([phone, whatsappConsent])
   @@index([scheduledStart, whatsappConsent])
+}
+
+// ============================================================================
+// SCHEDULED JOBS (database-backed queue for per-record reminders)
+// ============================================================================
+
+enum ScheduledJobStatus {
+  PENDING
+  RUNNING
+  DONE
+  FAILED
+  CANCELLED
+}
+
+model ScheduledJob {
+  id        String             @id @default(uuid())
+  tenantId  String
+  type      String
+  payload   Json
+  runAt     DateTime
+  status    ScheduledJobStatus @default(PENDING)
+  attempts  Int                @default(0)
+  lastError String?            @db.Text
+  lockedAt  DateTime?
+  lockedBy  String?
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+
+  @@index([status, runAt])
+  @@index([tenantId])
 }

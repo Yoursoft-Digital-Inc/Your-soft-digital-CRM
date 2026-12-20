@@ -194,6 +194,7 @@ export const BulkAssignLeadsSchema = z.object({
 export const BulkUpdateLeadStatusSchema = z.object({
   leadIds: z.array(z.string().uuid()).min(1),
   status: LeadStatusSchema,
+  closureReason: z.string().trim().max(1000).optional(),
 });
 
 export const MarkLeadContactedSchema = z

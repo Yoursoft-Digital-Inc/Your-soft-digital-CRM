@@ -1,12 +1,14 @@
-import { PrismaClient, Prisma } from '@prisma/client';
+import { Prisma } from '@prisma/client';
+import { NotFoundError } from '../../common/errors/HttpErrors';
+import { prisma } from '../../config/database';
 import {
     CreateEstimateDto, UpdateEstimateDto, EstimateQueryDto, UpdateSettingsDto,
     CreateMaterialDto, UpdateMaterialDto,
     CreateLaborRateDto, UpdateLaborRateDto,
 } from './roof-estimator.dto';
+import { decimalsToNumbers } from '../../common/utils/decimal';
 import { planAreaToTrueArea, pitchToDegrees, estimateRidgeLength, estimateHipLength, estimateValleyLength, estimateEaveLength, estimateRakeLength } from './roof-calculator.utils';
 
-const prisma = new PrismaClient();
 
 const estimateInclude = {
     client: {
@@ -46,7 +48,7 @@ export class RoofEstimatorRepository {
         const trueSurface = planAreaToTrueArea(data.roofAreaSqft, data.pitch);
         const pitchDeg = pitchToDegrees(data.pitch);
 
-        return prisma.roofEstimate.create({
+        return decimalsToNumbers(await prisma.roofEstimate.create({
             data: {
                 tenantId,
                 address: data.address,
@@ -117,11 +119,11 @@ export class RoofEstimatorRepository {
                 finalEstimatePrice: data.finalEstimatePrice ?? null,
             },
             include: estimateInclude,
-        });
+        }));
     }
 
     async findById(id: string, tenantId: string) {
-        return prisma.roofEstimate.findFirst({
+        return decimalsToNumbers(await prisma.roofEstimate.findFirst({
             where: { id, tenantId },
             include: {
                 ...estimateInclude,
@@ -130,7 +132,7 @@ export class RoofEstimatorRepository {
                     orderBy: { createdAt: 'desc' },
                 },
             },
-        });
+        }));
     }
 
     async findMany(tenantId: string, query: EstimateQueryDto) {
@@ -164,12 +166,12 @@ export class RoofEstimatorRepository {
             prisma.roofEstimate.count({ where }),
         ]);
 
-        return { data, total };
+        return { data: decimalsToNumbers(data), total };
     }
 
     async update(id: string, tenantId: string, data: UpdateEstimateDto) {
         const existing = await prisma.roofEstimate.findFirst({ where: { id, tenantId } });
-        if (!existing) throw new Error('Estimate not found or access denied');
+        if (!existing) throw new NotFoundError('Estimate not found');
 
         // Recalculate true area if pitch or area changes
         const newPitch = data.pitch !== undefined ? data.pitch : existing.pitch;
@@ -177,7 +179,7 @@ export class RoofEstimatorRepository {
         const newArea = data.roofAreaSqft !== undefined ? data.roofAreaSqft : existing.roofAreaSqft;
         const trueSurface = newPitch ? planAreaToTrueArea(newArea, newPitch) : existing.trueSurfaceAreaSqft;
 
-        return prisma.roofEstimate.update({
+        return decimalsToNumbers(await prisma.roofEstimate.update({
             where: { id },
             data: {
                 ...(data.address !== undefined && { address: data.address }),
@@ -246,25 +248,25 @@ export class RoofEstimatorRepository {
                 ...(data.finalEstimatePrice !== undefined && { finalEstimatePrice: data.finalEstimatePrice }),
             },
             include: estimateInclude,
-        });
+        }));
     }
 
     async delete(id: string, tenantId: string) {
         const existing = await prisma.roofEstimate.findFirst({ where: { id, tenantId } });
-        if (!existing) throw new Error('Estimate not found or access denied');
-        return prisma.roofEstimate.delete({ where: { id } });
+        if (!existing) throw new NotFoundError('Estimate not found');
+        return decimalsToNumbers(await prisma.roofEstimate.delete({ where: { id } }));
     }
 
     // ── Settings ──────────────────────────────────────────────────────────
 
     async getSettings(tenantId: string) {
-        return prisma.roofEstimateSettings.findUnique({
+        return decimalsToNumbers(await prisma.roofEstimateSettings.findUnique({
             where: { tenantId },
-        });
+        }));
     }
 
     async upsertSettings(tenantId: string, data: UpdateSettingsDto) {
-        return prisma.roofEstimateSettings.upsert({
+        return decimalsToNumbers(await prisma.roofEstimateSettings.upsert({
             where: { tenantId },
             create: {
                 tenantId,
@@ -289,7 +291,7 @@ export class RoofEstimatorRepository {
                 ...(data.companyAddress !== undefined && { companyAddress: data.companyAddress }),
                 ...(data.pdfFooterText !== undefined && { pdfFooterText: data.pdfFooterText }),
             },
-        });
+        }));
     }
 
     // ── Statistics ─────────────────────────────────────────────────────────
@@ -313,7 +315,7 @@ export class RoofEstimatorRepository {
 
         return {
             totalEstimates: total,
-            totalRevenue: totalRevenue._sum.totalEstimate || 0,
+            totalRevenue: Number(totalRevenue._sum.totalEstimate ?? 0),
             avgRoofArea: Math.round(avgArea._avg.roofAreaSqft || 0),
             avgConfidence: Math.round((avgConfidence._avg.confidence || 0) * 10) / 10,
         };
@@ -322,7 +324,7 @@ export class RoofEstimatorRepository {
     // ── Material CRUD ─────────────────────────────────────────────────────
 
     async createMaterial(tenantId: string, data: CreateMaterialDto) {
-        return prisma.roofMaterial.create({
+        return decimalsToNumbers(await prisma.roofMaterial.create({
             data: {
                 tenantId,
                 name: data.name,
@@ -333,25 +335,25 @@ export class RoofEstimatorRepository {
                 supplier: data.supplier || null,
                 sku: data.sku || null,
             },
-        });
+        }));
     }
 
     async findMaterials(tenantId: string, category?: string) {
-        return prisma.roofMaterial.findMany({
+        return decimalsToNumbers(await prisma.roofMaterial.findMany({
             where: {
                 tenantId,
                 ...(category && { category }),
                 isActive: true,
             },
             orderBy: { category: 'asc' },
-        });
+        }));
     }
 
     async updateMaterial(id: string, tenantId: string, data: UpdateMaterialDto) {
         const existing = await prisma.roofMaterial.findFirst({ where: { id, tenantId } });
-        if (!existing) throw new Error('Material not found');
+        if (!existing) throw new NotFoundError('Material not found');
 
-        return prisma.roofMaterial.update({
+        return decimalsToNumbers(await prisma.roofMaterial.update({
             where: { id },
             data: {
                 ...(data.name !== undefined && { name: data.name }),
@@ -363,19 +365,19 @@ export class RoofEstimatorRepository {
                 ...(data.sku !== undefined && { sku: data.sku }),
                 ...(data.isActive !== undefined && { isActive: data.isActive }),
             },
-        });
+        }));
     }
 
     async deleteMaterial(id: string, tenantId: string) {
         const existing = await prisma.roofMaterial.findFirst({ where: { id, tenantId } });
-        if (!existing) throw new Error('Material not found');
-        return prisma.roofMaterial.delete({ where: { id } });
+        if (!existing) throw new NotFoundError('Material not found');
+        return decimalsToNumbers(await prisma.roofMaterial.delete({ where: { id } }));
     }
 
     // ── Labor Rate CRUD ───────────────────────────────────────────────────
 
     async createLaborRate(tenantId: string, data: CreateLaborRateDto) {
-        return prisma.roofLaborRate.create({
+        return decimalsToNumbers(await prisma.roofLaborRate.create({
             data: {
                 tenantId,
                 description: data.description,
@@ -383,21 +385,21 @@ export class RoofEstimatorRepository {
                 rate: data.rate,
                 condition: data.condition || null,
             },
-        });
+        }));
     }
 
     async findLaborRates(tenantId: string) {
-        return prisma.roofLaborRate.findMany({
+        return decimalsToNumbers(await prisma.roofLaborRate.findMany({
             where: { tenantId, isActive: true },
             orderBy: { createdAt: 'asc' },
-        });
+        }));
     }
 
     async updateLaborRate(id: string, tenantId: string, data: UpdateLaborRateDto) {
         const existing = await prisma.roofLaborRate.findFirst({ where: { id, tenantId } });
-        if (!existing) throw new Error('Labor rate not found');
+        if (!existing) throw new NotFoundError('Labor rate not found');
 
-        return prisma.roofLaborRate.update({
+        return decimalsToNumbers(await prisma.roofLaborRate.update({
             where: { id },
             data: {
                 ...(data.description !== undefined && { description: data.description }),
@@ -406,13 +408,13 @@ export class RoofEstimatorRepository {
                 ...(data.condition !== undefined && { condition: data.condition }),
                 ...(data.isActive !== undefined && { isActive: data.isActive }),
             },
-        });
+        }));
     }
 
     async deleteLaborRate(id: string, tenantId: string) {
         const existing = await prisma.roofLaborRate.findFirst({ where: { id, tenantId } });
-        if (!existing) throw new Error('Labor rate not found');
-        return prisma.roofLaborRate.delete({ where: { id } });
+        if (!existing) throw new NotFoundError('Labor rate not found');
+        return decimalsToNumbers(await prisma.roofLaborRate.delete({ where: { id } }));
     }
 }
 

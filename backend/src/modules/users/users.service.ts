@@ -20,6 +20,8 @@ import {
 } from './users.dto';
 import { usersRepository } from './users.repository';
 
+const ONLINE_WINDOW_MS = 15 * 60 * 1000;
+
 function interpolateTemplate(template: string, variables: Record<string, string>): string {
   return Object.entries(variables).reduce(
     (output, [key, value]) => output.replace(new RegExp(`{{${key}}}`, 'g'), value),
@@ -180,8 +182,14 @@ export class UsersService {
     const limit = query.limit || 20;
     const totalPages = Math.ceil(total / limit);
 
+    const activity = await this.getActivity(data.map((user) => user.id), tenantId);
+
     return {
-      data: data.map(toUserResponseDto),
+      data: data.map((user) => ({
+        ...toUserResponseDto(user),
+        loginCount: activity.loginCounts.get(user.id) || 0,
+        isOnline: activity.online.has(user.id),
+      })),
       meta: {
         page,
         limit,
@@ -191,6 +199,35 @@ export class UsersService {
         hasPrevPage: page > 1,
       },
     };
+  }
+
+  /** Sign-in counts (audit LOGIN entries) and who has a session seen in the last 15 minutes. */
+  private async getActivity(userIds: string[], tenantId: string) {
+    const loginCounts = new Map<string, number>();
+    const online = new Set<string>();
+    if (userIds.length === 0) return { loginCounts, online };
+
+    const now = new Date();
+    const [logins, liveSessions] = await Promise.all([
+      prisma.auditLog.groupBy({
+        by: ['userId'],
+        where: { tenantId, action: 'LOGIN', userId: { in: userIds } },
+        _count: { _all: true },
+      }),
+      prisma.refreshToken.findMany({
+        where: {
+          userId: { in: userIds },
+          revokedAt: null,
+          forceLogoutAt: null,
+          expiresAt: { gt: now },
+          lastSeenAt: { gte: new Date(now.getTime() - ONLINE_WINDOW_MS) },
+        },
+        select: { userId: true },
+      }),
+    ]);
+    for (const row of logins) if (row.userId) loginCounts.set(row.userId, row._count._all);
+    for (const row of liveSessions) online.add(row.userId);
+    return { loginCounts, online };
   }
 
   async update(id: string, tenantId: string, data: UpdateUserDto): Promise<UserResponseDto> {

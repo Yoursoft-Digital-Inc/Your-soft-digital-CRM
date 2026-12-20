@@ -126,9 +126,9 @@ export class ProposalsController {
                 res.status(400).json({ success: false, message: 'signedByName is required' });
                 return;
             }
-            const ipAddress = (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim()
-                || req.socket?.remoteAddress
-                || 'unknown';
+            // req.ip honours the app's trust-proxy setting; a client-sent
+            // X-Forwarded-For header must not decide the recorded signer IP.
+            const ipAddress = req.ip || req.socket?.remoteAddress || 'unknown';
             const result = await proposalsService.signProposal(req.params.token, {
                 signedByName,
                 signatureData,

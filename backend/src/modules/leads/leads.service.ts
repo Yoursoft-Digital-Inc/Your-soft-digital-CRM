@@ -1,4 +1,5 @@
 import { leadsRepository } from './leads.repository';
+import { leadAutomationService } from './lead-automation.service';
 import {
   LeadResponseDto,
   LeadListResponseDto,
@@ -31,6 +32,7 @@ import {
   LeadSourceRequestMetadata,
 } from './lead-source-detector';
 import { duplicateDetectionService } from './duplicate-detection.service';
+import { getTenantWorkflowSettings } from '../tenants/tenant-preferences';
 
 // Custom error class for duplicate detection
 export class DuplicateLeadError extends Error {
@@ -68,6 +70,33 @@ const REASON_REQUIRED_STATUSES: LeadStatus[] = ['LOST', 'DUPLICATE'];
 // Statuses that require reactivateAt date
 const REACTIVATION_REQUIRED_STATUSES: LeadStatus[] = ['FUTURE_FOLLOW_UP'];
 
+/** LOST/DUPLICATE need a reason, DUPLICATE the original lead, FUTURE_FOLLOW_UP a reactivation date. */
+export function assertStatusReason(
+  status: LeadStatus,
+  payload: { closureReason?: string | null; duplicateOfLeadId?: string | null; reactivateAt?: string | null },
+): void {
+  if (REASON_REQUIRED_STATUSES.includes(status) && !payload.closureReason?.trim()) {
+    throw new BadRequestError(
+      `A closure reason is required when setting status to ${status}`,
+      ErrorCodes.VALIDATION_FAILED
+    );
+  }
+
+  if (status === 'DUPLICATE' && !payload.duplicateOfLeadId) {
+    throw new BadRequestError(
+      'duplicateOfLeadId is required when marking a lead as DUPLICATE',
+      ErrorCodes.VALIDATION_FAILED
+    );
+  }
+
+  if (REACTIVATION_REQUIRED_STATUSES.includes(status) && !payload.reactivateAt) {
+    throw new BadRequestError(
+      'reactivateAt date is required for FUTURE_FOLLOW_UP status',
+      ErrorCodes.VALIDATION_FAILED
+    );
+  }
+}
+
 export class LeadsService {
   // ── CREATE ──────────────────────────────────────────────────────────────
 
@@ -79,7 +108,8 @@ export class LeadsService {
     data: CreateLeadDto,
     createdById?: string,
     requestMetadata?: LeadSourceRequestMetadata,
-    options?: { skipDuplicateCheck?: boolean }
+    /** skipAutomation: no lead.created event, so no new-lead task, calendar event, SMS or email (CSV import). */
+    options?: { skipDuplicateCheck?: boolean; skipAutomation?: boolean }
   ): Promise<LeadResponseDto> {
     // Validate assigned employee
     if (data.assignedToId) {
@@ -188,8 +218,8 @@ export class LeadsService {
       source: dto.leadSource?.name || detectedSourceName,
     });
 
-    // ▸ Domain event: lead created
-    eventBus.emit('lead.created', {
+    // ▸ Domain event: lead created (drives the new-lead automation and the owner's "New Lead Assigned")
+    if (!options?.skipAutomation) eventBus.emit('lead.created', {
       tenantId,
       leadId: dto.id,
       leadName: dto.fullName,
@@ -213,6 +243,9 @@ export class LeadsService {
     });
 
     logger.debug('[LeadsService] Lead created', { leadId: dto.id, tenantId });
+
+    // Lead score (1-10) from completeness and qualification signals (#42).
+    await leadAutomationService.scoreAndSave(tenantId, dto.id);
 
     return dto;
   }
@@ -274,6 +307,15 @@ export class LeadsService {
       throw new NotFoundError('Lead not found', ErrorCodes.RESOURCE_NOT_FOUND);
     }
 
+    // A status change through the general edit needs the same reason as the status menu.
+    if (data.status && data.status !== existing.status) {
+      assertStatusReason(data.status as LeadStatus, {
+        closureReason: data.closureReason,
+        duplicateOfLeadId: data.duplicateOfLeadId,
+        reactivateAt: data.reactivateAt,
+      });
+    }
+
     // Validate assigned employee
     if (data.assignedToId) {
       const exists = await leadsRepository.employeeExists(data.assignedToId, tenantId);
@@ -300,6 +342,23 @@ export class LeadsService {
 
     const lead = await leadsRepository.update(id, tenantId, data as any);
     const dto = toLeadResponseDto(lead);
+    await leadAutomationService.scoreAndSave(tenantId, id);
+
+    // ▸ Event: a status change made through the edit form runs the same automations, once.
+    if (data.status && data.status !== existing.status) {
+      eventBus.emit('lead.statusChanged', {
+        tenantId,
+        leadId: id,
+        leadName: dto.fullName,
+        oldStatus: existing.status,
+        newStatus: dto.status,
+        ownerId: dto.assignedTo?.id || undefined,
+        ownerUserId: dto.assignedTo?.userId,
+        email: dto.email,
+        companyName: dto.companyName,
+      });
+      if (dto.status === 'WON') await this.autoConvertWonLead(tenantId, id);
+    }
 
     // ▸ Timeline: log field changes
     const changedFields = this.detectChangedFields(existing, data);
@@ -391,18 +450,21 @@ export class LeadsService {
       { oldStatus, newStatus: status, oldLifecycle, newLifecycle: updateData.lifecycleStage }
     );
 
-    // ▸ Event: emit for automation engine
-    eventBus.emit('lead.statusChanged', {
-      tenantId,
-      leadId: id,
-      leadName: `${existing.firstName} ${existing.lastName}`,
-      oldStatus,
-      newStatus: status,
-      ownerId: existing.assignedToId || undefined,
-      ownerUserId: dto.assignedTo?.userId,
-      email: dto.email,
-      companyName: dto.companyName,
-    });
+    // ▸ Event: emit for automation engine, only for a real change (re-saving the same status is a no-op)
+    if (oldStatus !== status) {
+      eventBus.emit('lead.statusChanged', {
+        tenantId,
+        leadId: id,
+        leadName: `${existing.firstName} ${existing.lastName}`,
+        oldStatus,
+        newStatus: status,
+        ownerId: existing.assignedToId || undefined,
+        ownerUserId: dto.assignedTo?.userId,
+        email: dto.email,
+        companyName: dto.companyName,
+      });
+      if (status === 'WON') await this.autoConvertWonLead(tenantId, id);
+    }
 
     // ▸ Audit: centralized audit trail
     activityLogger.log({
@@ -439,27 +501,7 @@ export class LeadsService {
   ): Promise<LeadResponseDto> {
     const { status, closureReason, duplicateOfLeadId, reactivateAt } = payload;
 
-    // ── Validate mandatory fields for specific statuses ──────────────────
-    if (REASON_REQUIRED_STATUSES.includes(status) && !closureReason) {
-      throw new BadRequestError(
-        `A closure reason is required when setting status to ${status}`,
-        ErrorCodes.VALIDATION_FAILED
-      );
-    }
-
-    if (status === 'DUPLICATE' && !duplicateOfLeadId) {
-      throw new BadRequestError(
-        'duplicateOfLeadId is required when marking a lead as DUPLICATE',
-        ErrorCodes.VALIDATION_FAILED
-      );
-    }
-
-    if (REACTIVATION_REQUIRED_STATUSES.includes(status) && !reactivateAt) {
-      throw new BadRequestError(
-        'reactivateAt date is required for FUTURE_FOLLOW_UP status',
-        ErrorCodes.VALIDATION_FAILED
-      );
-    }
+    assertStatusReason(status, { closureReason, duplicateOfLeadId, reactivateAt });
 
     const existing = await leadsRepository.findById(id, tenantId);
     if (!existing) {
@@ -512,18 +554,21 @@ export class LeadsService {
       { oldStatus, newStatus: status, closureReason, duplicateOfLeadId, reactivateAt }
     );
 
-    // ▸ Event: emit for automation engine
-    eventBus.emit('lead.statusChanged', {
-      tenantId,
-      leadId: id,
-      leadName: `${existing.firstName} ${existing.lastName}`,
-      oldStatus,
-      newStatus: status,
-      ownerId: existing.assignedToId || undefined,
-      ownerUserId: dto.assignedTo?.userId,
-      email: dto.email,
-      companyName: dto.companyName,
-    });
+    // ▸ Event: emit for automation engine, only for a real change (re-saving the same status is a no-op)
+    if (oldStatus !== status) {
+      eventBus.emit('lead.statusChanged', {
+        tenantId,
+        leadId: id,
+        leadName: `${existing.firstName} ${existing.lastName}`,
+        oldStatus,
+        newStatus: status,
+        ownerId: existing.assignedToId || undefined,
+        ownerUserId: dto.assignedTo?.userId,
+        email: dto.email,
+        companyName: dto.companyName,
+      });
+      if (status === 'WON') await this.autoConvertWonLead(tenantId, id);
+    }
 
     // ▸ Audit
     activityLogger.log({
@@ -562,6 +607,12 @@ export class LeadsService {
       throw new BadRequestError(
         `Lead must be at QUALIFIED stage or beyond to set estimation method. Current status: ${existing.status}`
       );
+    }
+
+    // Onboarding "Inspection required before estimate": an AI estimate alone also books the inspection.
+    if (estimationMethod === 'AI_ESTIMATION') {
+      const workflow = await getTenantWorkflowSettings(tenantId);
+      if (workflow.requireInspectionBeforeEstimate) estimationMethod = 'BOTH';
     }
 
     // Update estimation method
@@ -697,33 +748,56 @@ export class LeadsService {
   async bulkUpdateStatus(
     leadIds: string[],
     tenantId: string,
-    status: LeadStatus
+    status: LeadStatus,
+    closureReason?: string
   ): Promise<number> {
+    if (status === 'DUPLICATE' || REACTIVATION_REQUIRED_STATUSES.includes(status)) {
+      throw new BadRequestError(
+        `Set ${status} on each lead from its status menu; it needs details that differ per lead`,
+        ErrorCodes.VALIDATION_FAILED
+      );
+    }
+    assertStatusReason(status, { closureReason });
+
     // ▸ Lifecycle: compute lifecycle stage for the new status
     const newLifecycle = STATUS_TO_LIFECYCLE[status];
-    const updateData: any = { status };
+    const updateData: any = { status, ...(closureReason ? { closureReason } : {}) };
     if (newLifecycle) {
       updateData.lifecycleStage = newLifecycle;
     }
 
-    const result = await prisma.lead.updateMany({
+    // Read the leads first so events carry the name, owner and real old status.
+    const before = await prisma.lead.findMany({
       where: { id: { in: leadIds }, tenantId },
+      select: {
+        id: true, firstName: true, lastName: true, status: true, email: true, companyName: true,
+        assignedToId: true, assignedTo: { select: { userId: true } },
+      },
+    });
+
+    const result = await prisma.lead.updateMany({
+      where: { id: { in: before.map((lead) => lead.id) }, tenantId },
       data: updateData,
     });
 
-    // ▸ Events + Timeline: emit for each lead
-    for (const leadId of leadIds) {
+    // ▸ Events + Timeline: only for leads whose status actually changed
+    for (const lead of before) {
+      if (lead.status === status) continue;
       eventBus.emit('lead.statusChanged', {
         tenantId,
-        leadId,
-        leadName: '',  // bulk ops don't have individual names easily
-        oldStatus: 'UNKNOWN',
+        leadId: lead.id,
+        leadName: `${lead.firstName} ${lead.lastName}`.trim(),
+        oldStatus: lead.status,
         newStatus: status,
+        ownerId: lead.assignedToId || undefined,
+        ownerUserId: lead.assignedTo?.userId || undefined,
+        email: lead.email || undefined,
+        companyName: lead.companyName || undefined,
       });
 
-      await this.logActivity(tenantId, leadId, 'STATUS_CHANGE',
-        `Bulk status change → ${status}${newLifecycle ? ` (lifecycle → ${newLifecycle})` : ''}`,
-        { newStatus: status, newLifecycle, bulkOperation: true }
+      await this.logActivity(tenantId, lead.id, 'STATUS_CHANGE',
+        `Bulk status change: ${lead.status} → ${status}${newLifecycle ? ` (lifecycle → ${newLifecycle})` : ''}`,
+        { oldStatus: lead.status, newStatus: status, newLifecycle, bulkOperation: true }
       );
     }
 
@@ -819,6 +893,30 @@ export class LeadsService {
    * Transactional: client create + optional contact create + lead status update
    * are committed atomically. Domain side effects fire AFTER commit.
    */
+  /**
+   * Onboarding "Won lead creates client": when a lead is marked Won by hand, create its client.
+   * Never fails the status change; an already-converted lead is left alone.
+   */
+  private async autoConvertWonLead(tenantId: string, leadId: string): Promise<void> {
+    try {
+      const workflow = await getTenantWorkflowSettings(tenantId);
+      if (!workflow.autoCreateClientFromWonLead) return;
+      const lead = await prisma.lead.findFirst({
+        where: { id: leadId, tenantId },
+        select: { convertedToClientId: true, companyName: true },
+      });
+      if (!lead || lead.convertedToClientId) return;
+      await this.convertToClient(leadId, tenantId, {
+        clientType: lead.companyName ? 'COMPANY' : 'INDIVIDUAL',
+        createContact: true,
+      });
+    } catch (err) {
+      logger.warn('[LeadsService] Won lead could not be converted to a client automatically', {
+        tenantId, leadId, error: err instanceof Error ? err.message : String(err),
+      });
+    }
+  }
+
   async convertToClient(
     leadId: string,
     tenantId: string,

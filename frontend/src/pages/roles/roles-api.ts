@@ -66,7 +66,7 @@ async function fetchAllPages<T extends { id: string }>(path: string, signal?: Ab
         }
         total = meta.total;
         pageSize = meta.limit;
-        if (data.length > meta.limit || data.length !== Math.min(meta.limit, total - rows.length)) {
+        if (data.length > meta.limit || data.length !== Math.min(meta.limit, meta.total - rows.length)) {
             throw new Error("Incomplete pagination response. Reload the data.");
         }
         for (const row of data) {

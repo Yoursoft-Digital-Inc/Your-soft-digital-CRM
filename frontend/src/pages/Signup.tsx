@@ -349,12 +349,12 @@ export default function SignupPage() {
                 </Field>
                 <Field label="Password" error={wizard.fieldError("password")}>
                   <div className="zodo-signup-password">
-                  <input className="zodo-field-input" type={wizard.showPassword ? "text" : "password"} value={wizard.form.password} onBlur={() => wizard.markTouched(["password"])} onChange={(event) => wizard.setField("password", event.target.value)} placeholder="Minimum 6 characters" />
+                  <input className="zodo-field-input" type={wizard.showPassword ? "text" : "password"} value={wizard.form.password} onBlur={() => wizard.markTouched(["password"])} onChange={(event) => wizard.setField("password", event.target.value)} placeholder="Minimum 8 characters" />
                     <button type="button" aria-label={wizard.showPassword ? "Hide password" : "Show password"} aria-pressed={wizard.showPassword} onClick={() => wizard.setShowPassword(!wizard.showPassword)}>
                       {wizard.showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                     </button>
                   </div>
-                  <p className="zodo-signup-hint">At least 6 characters. Both passwords must match.</p>
+                  <p className="zodo-signup-hint">At least 8 characters with upper and lower case, a number and a special character. Both passwords must match.</p>
                 </Field>
                 <Field label="Confirm password" error={wizard.fieldError("confirmPassword")}>
                   <div className="zodo-signup-password">
@@ -468,7 +468,7 @@ export default function SignupPage() {
       </main>
 
       <footer className="zodo-site-footer">
-        <p className="zodo-footer-copy">© 2024 ZODO CRM. All rights reserved.</p>
+        <p className="zodo-footer-copy">© {new Date().getFullYear()} ZODO CRM. All rights reserved.</p>
         <nav className="zodo-footer-nav" aria-label="Legal links">
           <Link to="/privacy-policy" className="zodo-footer-link">Privacy Policy</Link>
           <span className="zodo-footer-dot">•</span>

@@ -74,6 +74,8 @@ const CompareRoofrPage = lazy(() => import("./pages/CompareRoofrPage"));
 const CompareJobProgressPage = lazy(() => import("./pages/CompareJobProgressPage"));
 const CompareLeapPage = lazy(() => import("./pages/CompareLeapPage"));
 const PublicQuoteView = lazy(() => import("./pages/PublicQuoteView"));
+const PublicProposalView = lazy(() => import("./pages/PublicProposalView"));
+const ProposalsPage = lazy(() => import("./pages/Proposals"));
 const StaticLandingPage = lazy(() => import("./pages/StaticLandingPage"));
 const DemoBookingRedirect = lazy(() => import("./pages/RoofingDemoBookingRedirect"));
 const BlogArticlePage = lazy(() => import("./pages/BlogArticlePage"));
@@ -88,7 +90,6 @@ const LeadSourceDetail = lazy(() => import("./pages/LeadSources/LeadSourceDetail
 const CalendarPage = lazy(() => import("./pages/Calendar"));
 const CRMPage = lazy(() => import("./pages/CRMPage"));
 const ClientDetailPage = lazy(() => import("./pages/ClientDetail"));
-const InvoiceList = lazy(() => import("./components/invoices/InvoiceList"));
 const CreateInvoice = lazy(() => import("./components/invoices/CreateInvoice"));
 const Index = lazy(() => import("./pages/Index"));
 const NotFound = lazy(() => import("./pages/NotFound"));
@@ -112,7 +113,6 @@ const InvoicePage = lazy(() => import("./pages/Invoice"));
 const InvoiceDetailPage = lazy(() => import("./pages/InvoiceDetail"));
 const PaymentsPage = lazy(() => import("./pages/Payments"));
 const ChatPage = lazy(() => import("./pages/Chat"));
-const TimeTrackingPage = lazy(() => import("./pages/TimeTracking"));
 const AllEmployeesPage = lazy(() => import("./pages/employees/AllEmployees"));
 const DepartmentsPage = lazy(() => import("./pages/employees/Departments"));
 const AttendancePage = lazy(() => import("./pages/employees/Attendance"));
@@ -138,7 +138,6 @@ const QuotesPage = lazy(() => import("./pages/Quotes"));
 const ProfilePage = lazy(() => import("./pages/Profile"));
 const NotificationsPage = lazy(() => import("./pages/Notifications"));
 const SupportPage = lazy(() => import("./pages/Support"));
-const DocumentsPage = lazy(() => import("./pages/Documents"));
 const RolesPage = lazy(() => import("./pages/roles/RolesPage"));
 const SalesPermissionsPage = lazy(() => import("./pages/sales-permissions/SalesPermissionsPage"));
 
@@ -321,6 +320,9 @@ const isPublicPath = (pathname: string): boolean => {
     return true;
   }
   if (pathname.startsWith("/estimate/sign/")) {
+    return true;
+  }
+  if (pathname.startsWith("/proposal-view/")) {
     return true;
   }
   return false;
@@ -703,6 +705,7 @@ const AppRoutes = () => {
         <Route path="/auth/callback" element={<AuthCallbackPage />} />
         <Route path="/quote/:token" element={<PublicQuoteView />} />
         <Route path="/estimate/sign/:token" element={<PublicQuoteView />} />
+        <Route path="/proposal-view/:id" element={<PublicProposalView />} />
         <Route path="/demo/*" element={<DemoWorkspace />} />
         {UiGallery ? <Route path="/dev/ui" element={<UiGallery />} /> : null}
 
@@ -957,15 +960,9 @@ const AppRoutes = () => {
           }
         />
 
-        {/* ✅ Time Tracking Route */}
-        <Route
-          path="/time-tracking"
-          element={
-            <FeatureGuard featureId="timeTracking">
-              <TimeTrackingPage />
-            </FeatureGuard>
-          }
-        />
+        {/* Time Tracking was a mock page (hard-coded totals, nothing saved).
+            Real hours are recorded by the Attendance clock-in/out. */}
+        <Route path="/time-tracking" element={<Navigate to="/employees/attendance" replace />} />
 
         {/* ========== FINANCE ROUTES ========== */}
         <Route
@@ -1001,6 +998,16 @@ const AppRoutes = () => {
             </FeatureGuard>
           }
         /> */}
+
+        {/* ========== PROPOSALS ROUTE ========== */}
+        <Route
+          path="/proposals"
+          element={
+            <AccessGuard featureId="finance" permissionModule="quotes" action="view">
+              <ProposalsPage />
+            </AccessGuard>
+          }
+        />
 
         {/* ========== QUOTES ROUTE ========== */}
         <Route
@@ -1049,25 +1056,14 @@ const AppRoutes = () => {
         />
 
         {/* ========== DOCUMENTS ROUTE ========== */}
-        <Route
-          path="/documents"
-          element={
-            <AccessGuard featureId="files" permissionModule="files" action="view">
-              <DocumentsPage />
-            </AccessGuard>
-          }
-        />
+        {/* The old Documents page showed hard-coded sample files; the real,
+            server-backed document library is the File Manager. */}
+        <Route path="/documents" element={<Navigate to="/filemanager" replace />} />
 
         {/* Invoice routes using Layout wrapper */}
         <Route element={<Layout />}>
-          <Route
-            path="/invoice/list"
-            element={
-              <AccessGuard featureId="finance" permissionModule="invoices" action="view">
-                <InvoiceList />
-              </AccessGuard>
-            }
-          />
+          {/* Legacy list (showed "?" clients and "Invalid Date"): the invoices page replaces it. */}
+          <Route path="/invoice/list" element={<Navigate to="/invoice" replace />} />
           <Route
             path="/invoice/create"
             element={
@@ -1109,10 +1105,12 @@ const AppRoutes = () => {
               </AccessGuard>
             }
           />
+          {/* Attendance and Leave Requests: every employee clocks in and requests
+              leave here (no employees.view needed); the team view inside is admin-only. */}
           <Route
             path="/employees/attendance"
             element={
-              <AccessGuard featureId="team" permissionModule="employees" action="view">
+              <AccessGuard featureId="team">
                 <AttendancePage />
               </AccessGuard>
             }
@@ -1120,7 +1118,7 @@ const AppRoutes = () => {
           <Route
             path="/employees/leave-requests"
             element={
-              <AccessGuard featureId="team" permissionModule="employees" action="view">
+              <AccessGuard featureId="team">
                 <LeaveRequestsPage />
               </AccessGuard>
             }
@@ -1279,7 +1277,7 @@ const AppRoutes = () => {
         <Route path="/help" element={<HelpCenterPage />} />
 
         {/* ========== INTEGRATIONS ========== */}
-        <Route path="/workspace/integrations" element={<WorkspaceIntegrationsPage />} />
+        <Route path="/workspace/integrations" element={<AccessGuard anyOf={["settings.view", "settings.manage-integrations"]}><WorkspaceIntegrationsPage /></AccessGuard>} />
         <Route path="/workspace/integrations/stripe" element={<AccessGuard anyOf={["settings.view"]}><StripeIntegrationPage /></AccessGuard>} />
 
         {/* ========== ANALYTICS ========== */}

@@ -36,7 +36,6 @@ export function AddInvoiceDialog({ onSuccess }: Props) {
     if (!clientId) return alert("Select client");
 
     await createInvoice({
-      invoiceNumber: `INV-${Date.now()}`,
       clientId,
       invoiceDate: new Date().toISOString(),
       dueDate: new Date().toISOString(),

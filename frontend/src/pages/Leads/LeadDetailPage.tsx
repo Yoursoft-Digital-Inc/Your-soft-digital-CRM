@@ -20,14 +20,14 @@ import {
 } from "@/components/ui/dialog";
 import { FormAside } from "@/components/forms/FormShell";
 import { useToast } from "@/hooks/use-toast";
-import { getLeadById, updateLead, convertLead, getInspectionsByLeadId, deleteInspection, getInsuranceClaimsByLeadId, createInsuranceClaim, updateInsuranceClaim, deleteInsuranceClaim, type LeadEntity } from "@/features/leads";
+import { canPerformAction } from "@/lib/access-control";
+import { getLeadById, updateLead, convertLead, setLeadEstimationMethod, getInspectionsByLeadId, deleteInspection, getInsuranceClaimsByLeadId, createInsuranceClaim, updateInsuranceClaim, deleteInsuranceClaim, type LeadEntity } from "@/features/leads";
 import { getFiles, downloadFile, type FileResponse } from "@/features/files/services/files-service";
 import { getProjects } from "@/features/projects/services/projects-service";
 import { getTasks } from "@/features/tasks/services/tasks-service";
 import { getQuotes } from "@/features/quotes/services/quotes-service";
 import { getEmails } from "@/features/emails/services/emails-service";
 import { ComposeEmailSheet } from "@/features/emails/components/ComposeEmailSheet";
-import { WhatsAppActionButton } from "@/features/whatsapp/components/WhatsAppActionButton";
 import { ActivityTimeline } from "@/components/ActivityTimeline";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import {
@@ -505,6 +505,22 @@ const LeadDetailPage = () => {
 
     useEffect(() => { fetchLead(); }, [fetchLead]);
 
+    // Starts the lead's estimation workflow (AI estimate from the property address).
+    const [startingEstimate, setStartingEstimate] = useState(false);
+    const handleStartAiEstimate = async () => {
+        if (!id) return;
+        setStartingEstimate(true);
+        try {
+            const updated = await setLeadEstimationMethod(id, "AI_ESTIMATION");
+            if (updated) applyLeadState(updated as LeadData);
+            toast({ title: "AI estimate started", description: "The estimate runs in the background; you'll be notified when it's ready." });
+        } catch (error: any) {
+            toast({ title: "Could not start the estimate", description: error?.response?.data?.message || "Please try again.", variant: "destructive" });
+        } finally {
+            setStartingEstimate(false);
+        }
+    };
+
     // ── Inspections CRUD ─────────────────────────────────────────────────
     const fetchInspections = useCallback(async () => {
         if (!id) return;
@@ -732,6 +748,7 @@ const LeadDetailPage = () => {
     const TempIcon = tempCfg.icon;
     const isConverted = lead.status === "WON" && !!lead.convertedToClientId;
     const canConvert = lead.status !== "WON" && lead.status !== "LOST";
+    const canStartEstimate = ["QUALIFIED", "PROPOSAL", "NEGOTIATION"].includes(String(lead.status));
     const ownerName = lead.assignedTo
         ? `${lead.assignedTo.user.firstName} ${lead.assignedTo.user.lastName}`
         : "Unassigned";
@@ -795,12 +812,8 @@ const LeadDetailPage = () => {
                     <div className="flex items-center gap-2 flex-shrink-0">
                         {lead.phone && <a href={`tel:${lead.phone}`} className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-border text-xs font-medium text-ink-2 hover:bg-soft transition-all"><Phone size={14} className="text-primary" />Call</a>}
                         {lead.email && <button type="button" onClick={() => setShowComposeEmail(true)} className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-border text-xs font-medium text-ink-2 hover:bg-soft transition-all"><Mail size={14} className="text-primary" />Email</button>}
-                        <WhatsAppActionButton
-                            contactName={fullName}
-                            phoneNumber={lead.phone}
-                            className="hidden sm:inline-flex h-auto px-3 py-2"
-                        />
                         {isConverted && <Link to={`/client-list/${lead.convertedToClientId}`}><Button variant="outline" size="sm" className="gap-1.5 text-green-600 border-green-200 hover:bg-green-50 text-xs"><ExternalLink size={14} />View Client</Button></Link>}
+                        {canStartEstimate && <Button variant="outline" size="sm" onClick={() => void handleStartAiEstimate()} disabled={startingEstimate} className="gap-1.5 text-xs">{startingEstimate ? <Loader2 size={14} className="animate-spin" /> : <Zap size={14} />}Start AI estimate</Button>}
                         {canConvert && <Button data-guidance="convert-lead" size="sm" onClick={() => setShowConvertDialog(true)} className="bg-green-600 hover:bg-green-700 text-white gap-1.5 text-xs shadow-sm"><ArrowRightLeft size={14} />Convert</Button>}
                     </div>
                 </div>
@@ -1129,7 +1142,7 @@ const LeadDetailPage = () => {
                         </div>
                         <div className="bg-soft p-3 rounded-lg mb-3 border border-border">
                             <Textarea placeholder="Type your note here..." className="resize-none min-h-[60px] bg-card text-sm" value={newNote} onChange={(e) => setNewNote(e.target.value)} />
-                            <div className="flex justify-end mt-2"><Button size="sm" className="bg-primary text-primary-foreground hover:bg-teal text-xs" onClick={handleAddNote} disabled={!newNote.trim() || isSavingNote}>{isSavingNote && <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" />}Save Note</Button></div>
+                            <div className="flex justify-end mt-2"><Button size="sm" className="bg-primary text-primary-foreground hover:bg-teal text-xs" onClick={handleAddNote} disabled={!newNote.trim() || isSavingNote || !canPerformAction("leads", "update")} title={canPerformAction("leads", "update") ? undefined : "You don't have permission to edit this lead."}>{isSavingNote && <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" />}Save Note</Button></div>
                         </div>
                         {notes.length === 0 ? <p className="text-center text-xs text-muted-foreground py-4">No notes yet</p> :
                             <div className="space-y-2 max-h-[200px] overflow-y-auto">{notes.map(note => (

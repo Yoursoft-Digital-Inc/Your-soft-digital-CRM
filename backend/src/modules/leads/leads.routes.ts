@@ -23,6 +23,7 @@ import {
   setEstimationMethodSchema,
   checkDuplicatesSchema,
   mergeLeadsSchema,
+  importLeadsSchema,
 } from './leads.validators';
 import { inspectionsController } from './inspections.controller';
 import {
@@ -220,6 +221,7 @@ router.post(
 router.post(
   '/import',
   requirePermission(PERMISSIONS.LEADS_IMPORT),
+  validate(importLeadsSchema),
   leadsController.import.bind(leadsController)
 );
 

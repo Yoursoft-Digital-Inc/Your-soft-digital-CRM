@@ -45,6 +45,7 @@ export interface DashboardProject {
   status: string;
   progress: number;
   budget?: number | string | null;
+  contractValue?: number | string | null;
   startDate?: string | null;
   endDate?: string | null;
   client?: { companyName?: string; firstName?: string; lastName?: string } | null;
@@ -132,6 +133,10 @@ export interface DashboardPayload {
   clientsCount: number;
   pendingTasks: number;
   totalEarnings: number;
+  /** Revenue (paid) per local day from the server; null when not provided. */
+  paidRevenue?: { total: number; daily: Array<{ date: string; revenue: number }> } | null;
+  /** All open invoices' balance due, computed on the server. */
+  pendingPayments?: { total: number; count: number; invoices: DashboardInvoice[] } | null;
 }
 
 export interface DashboardAccessOptions {
@@ -194,6 +199,19 @@ function normalizeDashboardPayload(payload: unknown): DashboardPayload {
     clientsCount: toNumberValue(data.clientsCount),
     pendingTasks: toNumberValue(data.pendingTasks),
     totalEarnings: toNumberValue(data.totalEarnings),
+    paidRevenue: data.paidRevenue && Array.isArray(data.paidRevenue.daily)
+      ? {
+          total: toNumberValue(data.paidRevenue.total),
+          daily: data.paidRevenue.daily.map((point) => ({ date: String(point.date), revenue: toNumberValue(point.revenue) })),
+        }
+      : null,
+    pendingPayments: data.pendingPayments && Array.isArray(data.pendingPayments.invoices)
+      ? {
+          total: toNumberValue(data.pendingPayments.total),
+          count: toNumberValue(data.pendingPayments.count),
+          invoices: data.pendingPayments.invoices,
+        }
+      : null,
   };
 }
 

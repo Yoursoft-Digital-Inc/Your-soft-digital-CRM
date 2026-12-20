@@ -194,14 +194,17 @@ export default function ConstructionEstimator() {
     ts.map(t => ({ ...t, totalCost: t.numberOfTrips * t.costPerTrip }));
 
   /* ── summary calcs ── */
-  const totalMat = useMemo(() => materials.reduce((s,m) => s + (m.quantity * m.ratePerUnit), 0), [materials]);
+  const baseMat = useMemo(() => materials.reduce((s,m) => s + (m.quantity * m.ratePerUnit), 0), [materials]);
+  // Wastage is bought and billed, so it is part of the material cost (matches the server).
+  const totalMat = baseMat * (1 + wastagePct / 100);
   const totalLab = useMemo(() => labour.reduce((s,l) => s + (l.numberOfWorkers * l.workingDays * l.ratePerDay) + (l.numberOfWorkers * l.overtimeHours * l.overtimeRate), 0), [labour]);
   const totalEquip = useMemo(() => equipment.reduce((s,e) => s + (e.numberOfUnits * e.durationDays * e.costPerDay), 0), [equipment]);
   const totalTrans = useMemo(() => transport.reduce((s,t) => s + (t.numberOfTrips * t.costPerTrip), 0), [transport]);
   const subtotal = totalMat + totalLab + totalEquip + totalTrans;
-  const taxAmt = subtotal * (taxPct / 100);
   const overheadAmt = subtotal * (overheadPct / 100);
   const profitAmt = subtotal * (profitPct / 100);
+  // Tax applies to the selling price: costs, overhead, profit and extras.
+  const taxAmt = (subtotal + overheadAmt + profitAmt + miscCost + safetyCost + contingency) * (taxPct / 100);
   const grandTotal = subtotal + taxAmt + overheadAmt + profitAmt + miscCost + safetyCost + contingency;
 
   /* ── address autocomplete ── */
@@ -266,6 +269,18 @@ export default function ConstructionEstimator() {
     } catch (e: any) {
       toast({ title: "Error", description: e?.response?.data?.message || "Save failed", variant: "destructive" });
     } finally { setSaving(false); }
+  };
+
+  /* ── delete ── */
+  const handleDeleteEstimate = async (e: ConstructionEstimate) => {
+    if (!window.confirm(`Delete estimate "${e.projectName}"? This cannot be undone.`)) return;
+    try {
+      await deleteEstimate(e.id);
+      setEstimates(prev => prev.filter(x => x.id !== e.id));
+      toast({ title: "Deleted", description: `Estimate "${e.projectName}" deleted` });
+    } catch (err: any) {
+      toast({ title: "Error", description: err?.response?.data?.message || "Delete failed", variant: "destructive" });
+    }
   };
 
   /* ── print PDF ── */
@@ -417,6 +432,11 @@ export default function ConstructionEstimator() {
                 <div className="co-foot">
                   <strong>{fmt(e.grandTotal, e.currency)}</strong>
                   <span className="fw-meta">{new Date(e.updatedAt).toLocaleDateString()}</span>
+                  <button type="button" className="btn ghost sm" aria-label={`Delete ${e.projectName}`}
+                    onClick={ev => { ev.stopPropagation(); void handleDeleteEstimate(e); }}
+                    onKeyDown={ev => ev.stopPropagation()}>
+                    <Icon name="trash" size={14} />
+                  </button>
                 </div>
               </div>
             ))}

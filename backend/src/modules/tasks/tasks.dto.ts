@@ -33,6 +33,7 @@ export interface CreateTaskDto {
     startDate?: Date | string | null;
     projectId?: string | null;
     clientId?: string | null;
+    leadId?: string | null;
     estimatedHours?: number | null;
     actualMinutes?: number | null;
     category?: string | null;
@@ -53,6 +54,7 @@ export interface TaskQueryDto {
     assignedToId?: string;
     projectId?: string;
     clientId?: string;
+    leadId?: string;
     sortBy?: 'title' | 'createdAt' | 'dueDate' | 'priority';
     sortOrder?: 'asc' | 'desc';
 }
@@ -72,6 +74,7 @@ export interface TaskResponseDto {
     actualTime: number | null;
     project: { id: string; name: string } | null;
     client: { id: string; clientName: string } | null;
+    leadId: string | null;
     category: string | null;
     tags: string[];
     subtasks: TaskSubtaskDto[];
@@ -224,6 +227,7 @@ export function toTaskResponseDto(t: TaskWithRelations): TaskResponseDto {
         actualTime: t.actualTime,
         project: t.project || null,
         client: t.client || null,
+        leadId: t.leadId ?? null,
         category: tagState.category,
         tags: tagState.tags,
         subtasks: (t.subtasks || []).map((subtask) => ({

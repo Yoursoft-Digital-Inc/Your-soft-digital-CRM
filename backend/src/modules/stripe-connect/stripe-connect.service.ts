@@ -135,7 +135,7 @@ class StripeConnectService {
         const nonce = randomBytes(32).toString('base64url');
         const state = `${nonce}.${stateSignature(nonce, context, settings.mode)}`;
         await prisma.$transaction(async tx => {
-            await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`stripe-connect:${context.tenantId}`}, 0))`;
+            await tx.$queryRaw`SELECT 1 AS locked FROM pg_advisory_xact_lock(hashtextextended(${`stripe-connect:${context.tenantId}`}, 0))`;
             const connection = await tx.stripeConnection.findUnique({ where: { tenantId: context.tenantId } });
             if (connection && connection.status !== 'DISCONNECTED') throw new ConflictError('Disconnect the existing Stripe account before connecting another');
             await tx.stripeOAuthState.updateMany({
@@ -185,7 +185,7 @@ class StripeConnectService {
         }
         try {
             await prisma.$transaction(async tx => {
-                await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`stripe-connect:${context.tenantId}`}, 0))`;
+                await tx.$queryRaw`SELECT 1 AS locked FROM pg_advisory_xact_lock(hashtextextended(${`stripe-connect:${context.tenantId}`}, 0))`;
                 const stillValid = await tx.stripeOAuthState.findFirst({ where: {
                     tokenHash: tokenHash(input.state), tenantId: context.tenantId, userId, expiresAt: { gt: new Date() },
                 } });
@@ -209,7 +209,7 @@ class StripeConnectService {
         // Stop issuing new links even if remote revocation fails or times out.
         const connection = await prisma.$transaction(async tx => {
             await lockStripeKey(tx, `tenant:${context.tenantId}`);
-            await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`stripe-connect:${context.tenantId}`}, 0))`;
+            await tx.$queryRaw`SELECT 1 AS locked FROM pg_advisory_xact_lock(hashtextextended(${`stripe-connect:${context.tenantId}`}, 0))`;
             const current = await tx.stripeConnection.findUnique({ where: { tenantId: context.tenantId } });
             const pending = await tx.stripeCheckout.findFirst({ where: {
                 tenantId: context.tenantId, kind: 'INVOICE', status: { in: ['PENDING', 'OPEN', 'RECONCILIATION_REQUIRED', 'DISPUTED'] },

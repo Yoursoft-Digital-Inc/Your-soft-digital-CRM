@@ -29,6 +29,9 @@ installDemoFetchGuard();
 initializeUserLocalization();
 applyAppearancePrefs();
 
+// WhatsApp is not available yet; drop the browser-only fake connections an earlier build saved.
+try { window.localStorage.removeItem("zodo.whatsapp.integrations.v1"); } catch { /* storage blocked */ }
+
 const CURRENT_ENTRY_PATH = new URL(import.meta.url).pathname;
 // The page itself just loaded the newest build, so the first check waits a full
 // interval; returning to the tab also checks.

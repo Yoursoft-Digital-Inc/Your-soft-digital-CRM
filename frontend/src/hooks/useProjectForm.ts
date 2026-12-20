@@ -71,6 +71,10 @@ const STEP_FIELDS: Record<ProjectWizardStepId, Array<keyof ProjectWizardFormValu
     "shingleManufacturer",
     "permitRequired",
     "permitStatus",
+    // Checked on this step, so the date error shows on the field (it used to
+    // surface only at the final Create with nothing highlighted).
+    "permitPulledDate",
+    "permitApprovedDate",
   ],
   insurance: ["isInsuranceJob", "insuranceCompany", "policyNumber", "claimNumber", "dateOfLoss"],
   financial: [
@@ -508,6 +512,23 @@ export function useProjectForm(editId?: string, templateId?: string) {
     staleTime: 60_000,
   });
 
+  // Templates saved before assignees were employee IDs may still hold a login
+  // (User) ID that the server rejects; clear any value that is not an option.
+  useEffect(() => {
+    if (editId) return;
+    const checks: Array<["projectManagerId" | "salesRepId", { id: string }[] | undefined]> = [
+      ["projectManagerId", managersQuery.data],
+      ["salesRepId", salesRepsQuery.data],
+    ];
+    for (const [field, options] of checks) {
+      if (!options) continue;
+      const current = form.getValues(field);
+      if (current && !options.some((option) => option.id === current)) {
+        form.setValue(field, "" as any, { shouldDirty: false });
+      }
+    }
+  }, [editId, form, managersQuery.data, salesRepsQuery.data]);
+
   const crewsQuery = useQuery({
     queryKey: ["project-wizard-crews", watchedValues.estimatedStartDate, watchedValues.estimatedEndDate],
     queryFn: () =>
@@ -690,6 +711,10 @@ export function useProjectForm(editId?: string, templateId?: string) {
   const submitProject = useCallback(async () => {
     const valid = await form.trigger(undefined, { shouldFocus: true });
     if (!valid) {
+      // Open the first step that has an error, so the highlighted field is on screen.
+      const errors = form.formState.errors as Record<string, unknown>;
+      const stepWithError = visibleSteps.find((step) => (STEP_FIELDS[step.id] || []).some((field) => errors[field as string]));
+      if (stepWithError) setCurrentStepId(stepWithError.id);
       toast({ title: "Validation failed", description: "Please review the highlighted fields.", variant: "destructive" });
       return null;
     }
@@ -707,7 +732,7 @@ export function useProjectForm(editId?: string, templateId?: string) {
       });
       return null;
     }
-  }, [form, submitMutation, toast]);
+  }, [form, submitMutation, toast, visibleSteps]);
 
   return {
     form,
@@ -719,6 +744,7 @@ export function useProjectForm(editId?: string, templateId?: string) {
 
     stageOptions: stageQuery.data || [],
     isStagesLoading: stageQuery.isLoading,
+    stagesError: stageQuery.isError,
 
     clientSearch,
     setClientSearch,

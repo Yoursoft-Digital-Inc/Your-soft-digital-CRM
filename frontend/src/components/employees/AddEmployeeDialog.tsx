@@ -69,9 +69,10 @@ const employeeFormSchema = z.object({
   firstName: z.string().trim().min(2, 'First name must be at least 2 characters').refine(isValidPersonName, `First name ${PERSON_NAME_VALIDATION_MESSAGE}`),
   lastName: z.string().trim().min(2, 'Last name must be at least 2 characters').refine(isValidPersonName, `Last name ${PERSON_NAME_VALIDATION_MESSAGE}`),
   email: z.string().trim().refine(isValidEmailAddress, EMAIL_VALIDATION_MESSAGE),
-  phone: z.string().trim().refine(isValidCanadianPhoneNumber, CANADIAN_PHONE_VALIDATION_MESSAGE),
+  phone: z.string().trim().refine((value) => !value || isValidCanadianPhoneNumber(value), CANADIAN_PHONE_VALIDATION_MESSAGE),
   position: z.string().min(2, 'Position is required'),
-  departmentId: z.string().min(1, 'Department is required'),
+  // Optional: a new company has no departments yet and must still be able to add its first employee.
+  departmentId: z.string().optional().default(''),
   employmentType: z.enum(['full-time', 'part-time', 'contract', 'intern']),
   status: z.enum(['active', 'inactive', 'on-leave', 'probation']),
   joinDate: z.string().min(1, 'Join date is required'),
@@ -88,14 +89,20 @@ const employeeFormSchema = z.object({
   portalEmail: z.string().optional().refine(
     (val) => !val || isValidEmailAddress(val),
     { message: EMAIL_VALIDATION_MESSAGE }
-  ).refine(
-    (val) => !val || val.endsWith('@zodo.ca'),
-    { message: 'Portal email must end with @zodo.ca' }
   ),
   portalPassword: z.string().optional().refine(
     (val) => !val || val.length >= 8,
     { message: 'Password must be at least 8 characters' }
   ),
+});
+
+// My Profile: position, department, hire date and salary are managed by an admin,
+// so the employee neither sees nor has to fill them in.
+const selfServiceFormSchema = employeeFormSchema.extend({
+  position: z.string().optional().default(''),
+  departmentId: z.string().optional().default(''),
+  joinDate: z.string().optional().default(''),
+  salary: z.string().optional().default(''),
 });
 
 type EmployeeFormValues = z.infer<typeof employeeFormSchema>;
@@ -104,6 +111,7 @@ type EmployeeFormStep = 'basic' | 'employment' | 'address' | 'emergency' | 'port
 
 const EMPLOYEE_FORM_STEPS: EmployeeFormStep[] = ['basic', 'employment', 'address', 'emergency', 'portal'];
 const EDIT_EMPLOYEE_FORM_STEPS: EmployeeFormStep[] = ['basic', 'employment', 'address', 'emergency'];
+const SELF_SERVICE_FORM_STEPS: EmployeeFormStep[] = ['basic', 'address', 'emergency'];
 
 const STEP_FIELDS: Record<EmployeeFormStep, Array<keyof EmployeeFormValues>> = {
   basic: ['firstName', 'lastName', 'email', 'phone'],
@@ -120,6 +128,8 @@ interface AddEmployeeDialogProps {
   onSubmit: (data: EmployeeFormValues) => boolean | Promise<boolean>;
   editingEmployee?: EditableEmployee;
   onEmployeeUpdated?: (employee: EditableEmployee) => void;
+  /** Employee editing their own profile: hides the admin-managed Employment step. */
+  selfService?: boolean;
 }
 
 export const AddEmployeeDialog: React.FC<AddEmployeeDialogProps> = ({
@@ -129,6 +139,7 @@ export const AddEmployeeDialog: React.FC<AddEmployeeDialogProps> = ({
   onSubmit,
   editingEmployee,
   onEmployeeUpdated,
+  selfService = false,
 }) => {
   const [showPortalPassword, setShowPortalPassword] = useState(false);
   const [activeStep, setActiveStep] = useState<EmployeeFormStep>('basic');
@@ -136,9 +147,11 @@ export const AddEmployeeDialog: React.FC<AddEmployeeDialogProps> = ({
   const [isAvatarUploading, setIsAvatarUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const submitIntentRef = useRef(false);
-  const formSteps = editingEmployee ? EDIT_EMPLOYEE_FORM_STEPS : EMPLOYEE_FORM_STEPS;
+  const formSteps = selfService
+    ? SELF_SERVICE_FORM_STEPS
+    : editingEmployee ? EDIT_EMPLOYEE_FORM_STEPS : EMPLOYEE_FORM_STEPS;
   const form = useForm<EmployeeFormValues>({
-    resolver: zodResolver(employeeFormSchema),
+    resolver: zodResolver(selfService ? selfServiceFormSchema : employeeFormSchema),
     defaultValues: {
       firstName: editingEmployee?.firstName || '',
       lastName: editingEmployee?.lastName || '',
@@ -273,10 +286,10 @@ export const AddEmployeeDialog: React.FC<AddEmployeeDialogProps> = ({
     if (!editingEmployee) {
       let hasPortalErrors = false;
 
-      if (!data.portalEmail?.trim()) {
+      if (!data.portalEmail?.trim() && !data.email?.trim()) {
         form.setError('portalEmail', {
           type: 'manual',
-          message: 'Portal email is required to create a new employee.',
+          message: 'Enter a portal email or an email on Basic Info.',
         });
         hasPortalErrors = true;
       }
@@ -396,9 +409,9 @@ export const AddEmployeeDialog: React.FC<AddEmployeeDialogProps> = ({
           >
             <div className="zf-body">
             <Tabs value={activeStep} onValueChange={(value) => { void goToStep(value as EmployeeFormStep); }} className="w-full">
-              <TabsList className={`grid h-auto w-full grid-cols-2 ${editingEmployee ? 'sm:grid-cols-4' : 'sm:grid-cols-5'}`}>
+              <TabsList className={`grid h-auto w-full grid-cols-2 ${selfService ? 'sm:grid-cols-3' : editingEmployee ? 'sm:grid-cols-4' : 'sm:grid-cols-5'}`}>
                 <TabsTrigger value="basic">Basic Info</TabsTrigger>
-                <TabsTrigger value="employment">Employment</TabsTrigger>
+                {!selfService ? <TabsTrigger value="employment">Employment</TabsTrigger> : null}
                 <TabsTrigger value="address">Address</TabsTrigger>
                 <TabsTrigger value="emergency">Emergency</TabsTrigger>
                 {!editingEmployee ? <TabsTrigger value="portal">Crew Portal</TabsTrigger> : null}
@@ -419,7 +432,7 @@ export const AddEmployeeDialog: React.FC<AddEmployeeDialogProps> = ({
                     <input
                       ref={fileInputRef}
                       type="file"
-                      accept="image/png,image/jpeg,image/jpg,image/webp,image/svg+xml"
+                      accept="image/png,image/jpeg,image/webp"
                       className="hidden"
                       onChange={handleAvatarUpload}
                     />
@@ -437,7 +450,7 @@ export const AddEmployeeDialog: React.FC<AddEmployeeDialogProps> = ({
                   </div>
                 </div>
                 <p className="text-center text-xs text-muted-foreground">
-                  {editingEmployee ? 'PNG, JPG, WEBP, or SVG. Maximum 2MB.' : 'Employee photo can be uploaded after the employee record is created.'}
+                  {editingEmployee ? 'PNG, JPG or WEBP. Maximum 2MB.' : 'Employee photo can be uploaded after the employee record is created.'}
                 </p>
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -550,8 +563,8 @@ export const AddEmployeeDialog: React.FC<AddEmployeeDialogProps> = ({
                   name="departmentId"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Department</FormLabel>
-                      <Select value={field.value} onValueChange={field.onChange}>
+                      <FormLabel>Department <span className="text-muted-foreground font-normal">(optional)</span></FormLabel>
+                      <Select value={field.value} onValueChange={field.onChange} disabled={departments.length === 0}>
                         <FormControl>
                           <SelectTrigger>
                             <Building2 className="w-4 h-4 text-muted-foreground mr-2" />
@@ -566,6 +579,9 @@ export const AddEmployeeDialog: React.FC<AddEmployeeDialogProps> = ({
                           ))}
                         </SelectContent>
                       </Select>
+                      {departments.length === 0 ? (
+                        <p className="text-xs text-muted-foreground">No departments yet. You can add this employee now and assign one later from Departments.</p>
+                      ) : null}
                       <FormMessage />
                     </FormItem>
                   )}
@@ -695,7 +711,7 @@ export const AddEmployeeDialog: React.FC<AddEmployeeDialogProps> = ({
                       <FormItem>
                         <FormLabel>City</FormLabel>
                         <FormControl>
-                          <Input {...field} placeholder="San Francisco" />
+                          <Input {...field} placeholder="Toronto" />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -709,7 +725,7 @@ export const AddEmployeeDialog: React.FC<AddEmployeeDialogProps> = ({
                       <FormItem>
                         <FormLabel>State</FormLabel>
                         <FormControl>
-                          <Input {...field} placeholder="CA" />
+                          <Input {...field} placeholder="ON" />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -725,7 +741,7 @@ export const AddEmployeeDialog: React.FC<AddEmployeeDialogProps> = ({
                       <FormItem>
                         <FormLabel>ZIP Code</FormLabel>
                         <FormControl>
-                          <Input {...field} placeholder="94105" />
+                          <Input {...field} placeholder="M5V 2T6" />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -739,7 +755,7 @@ export const AddEmployeeDialog: React.FC<AddEmployeeDialogProps> = ({
                       <FormItem>
                         <FormLabel>Country</FormLabel>
                         <FormControl>
-                          <Input {...field} placeholder="USA" />
+                          <Input {...field} placeholder="Canada" />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -827,7 +843,7 @@ export const AddEmployeeDialog: React.FC<AddEmployeeDialogProps> = ({
                             <Input
                               {...field}
                               className="pl-10"
-                              placeholder="firstname.lastname@zodo.ca"
+                              placeholder={form.getValues('email') || 'name@yourcompany.com'}
                               onChange={(e) => {
                                 const val = e.target.value;
                                 form.clearErrors('portalEmail');
@@ -836,7 +852,7 @@ export const AddEmployeeDialog: React.FC<AddEmployeeDialogProps> = ({
                             />
                           </FormControl>
                         </div>
-                        <p className="text-xs text-muted-foreground">Must end with @zodo.ca</p>
+                        <p className="text-xs text-muted-foreground">Leave empty to use the Basic Info email.</p>
                         <FormMessage />
                       </FormItem>
                     )}
@@ -879,7 +895,6 @@ export const AddEmployeeDialog: React.FC<AddEmployeeDialogProps> = ({
 
                   <div className="bg-blue-50 border border-blue-200 rounded-md p-4">
                     <p className="text-xs text-blue-700">
-                      <strong>Tip:</strong> Use the format <code>firstname.lastname@zodo.ca</code> for consistency.
                       The employee will use these credentials to log into the Crew Portal to view assigned jobs,
                       track time, submit checklists, and more.
                     </p>

@@ -331,20 +331,13 @@ export function getActualCost(project: ProjectEntity): number {
 }
 
 export function getGrossProfit(project: ProjectEntity): number {
-  const explicit = toNumber(project.grossProfit);
-  if (explicit || explicit === 0) {
-    const contract = getContractValue(project);
-    if (explicit !== 0 || contract === 0) {
-      return explicit;
-    }
-  }
+  // Always from the current contract value and costs: the stored grossProfit
+  // can lag behind a changed contract value (QA-1 #9 showed gross profit
+  // above the contract value).
   return getContractValue(project) - getActualCost(project);
 }
 
 export function getProfitMargin(project: ProjectEntity): number {
-  const explicit = toNumber((project as Record<string, unknown>).profitMargin);
-  if (explicit) return explicit;
-
   const contract = getContractValue(project);
   if (contract <= 0) return 0;
   return (getGrossProfit(project) / contract) * 100;
@@ -590,11 +583,15 @@ export function formatTimelineDate(value?: string | null): string {
 }
 
 export function formatRelativeTimeline(value?: string | null): string {
-  const date = toDate(value);
+  // Count calendar days in local time. A date-only value ("2026-12-22") is a
+  // local day, not UTC midnight; rounding raw milliseconds up was off by one.
+  const raw = String(value || "");
+  const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
+  const date = dateOnly ? new Date(Number(dateOnly[1]), Number(dateOnly[2]) - 1, Number(dateOnly[3])) : toDate(value);
   if (!date) return "Timeline not set";
 
-  const diffMs = date.getTime() - Date.now();
-  const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+  const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const diffDays = Math.round((startOfDay(date) - startOfDay(new Date())) / (1000 * 60 * 60 * 24));
 
   if (diffDays < 0) {
     return `${Math.abs(diffDays)} day${Math.abs(diffDays) === 1 ? "" : "s"} overdue`;

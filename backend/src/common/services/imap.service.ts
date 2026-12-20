@@ -1,13 +1,13 @@
 import { ImapFlow } from 'imapflow';
 const { simpleParser } = require('mailparser');
-import { EmailFolder, PrismaClient } from '@prisma/client';
+import { EmailFolder } from '@prisma/client';
 import fs from 'fs/promises';
 import path from 'path';
 import { randomUUID } from 'crypto';
 import { config } from '../../config';
+import { prisma } from '../../config/database';
 import { notificationsService } from '../../modules/notifications/notifications.service';
 
-const prisma = new PrismaClient();
 const INITIAL_SYNC_MAX_MESSAGES = 250;
 const INCREMENTAL_UNSEEN_LOOKBACK_DAYS = 7;
 const INCREMENTAL_SEEN_LOOKBACK_DAYS = 3;

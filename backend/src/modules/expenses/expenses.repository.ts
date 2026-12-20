@@ -1,7 +1,7 @@
-import { PrismaClient, Prisma, ExpenseStatus, ExpenseCategory } from '@prisma/client';
+import { Prisma, ExpenseStatus, ExpenseCategory } from '@prisma/client';
+import { prisma } from '../../config/database';
 import { CreateExpenseDto, UpdateExpenseDto, ExpenseQueryDto } from './expenses.dto';
 
-const prisma = new PrismaClient();
 const expenseInclude = {
     createdBy: { include: { user: { select: { firstName: true, lastName: true } } } },
     approvedBy: { include: { user: { select: { firstName: true, lastName: true } } } },

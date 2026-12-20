@@ -8,7 +8,9 @@
  * roof area, pitch, edge lengths, and configurable waste factors.
  */
 
-import { PrismaClient } from '@prisma/client';
+import { prisma } from '../../config/database';
+import { NotFoundError } from '../../common/errors/HttpErrors';
+import { decimalsToNumbers } from '../../common/utils/decimal';
 import {
     pitchToMultiplier,
     planAreaToTrueArea,
@@ -24,7 +26,6 @@ import {
 } from './roof-calculator.utils';
 import { logger } from '../../common/utils/logger';
 
-const prisma = new PrismaClient();
 
 // ── Default Material Specs (used when no supplier pricing exists) ─────────
 
@@ -153,7 +154,7 @@ export class MaterialTakeoffService {
         const estimate = await prisma.roofEstimate.findFirst({
             where: { id: estimateId, tenantId },
         });
-        if (!estimate) throw new Error('Estimate not found');
+        if (!estimate) throw new NotFoundError('Estimate not found');
 
         // 2. Determine roof measurements
         const planArea = estimate.roofAreaSqft;
@@ -172,9 +173,9 @@ export class MaterialTakeoffService {
         const perimeter = eave + rake;
 
         // 3. Try to load tenant's custom material pricing, fall back to defaults
-        const tenantMaterials = await prisma.roofMaterial.findMany({
+        const tenantMaterials = decimalsToNumbers(await prisma.roofMaterial.findMany({
             where: { tenantId, category: { in: this.getCategoriesForType(materialType) }, isActive: true },
-        });
+        }));
         const materialMap = new Map(tenantMaterials.map(m => [`${m.category}:${m.name}`, m]));
 
         // 4. Build line items
@@ -365,13 +366,13 @@ export class MaterialTakeoffService {
      * Get all takeoffs for an estimate (for scenario comparison).
      */
     async getTakeoffsByEstimate(estimateId: string, tenantId: string) {
-        return prisma.roofTakeoff.findMany({
+        return decimalsToNumbers(await prisma.roofTakeoff.findMany({
             where: { estimateId, tenantId },
             include: {
                 items: { orderBy: { sortOrder: 'asc' } },
             },
             orderBy: { createdAt: 'desc' },
-        });
+        }));
     }
 
     /**
@@ -379,8 +380,8 @@ export class MaterialTakeoffService {
      */
     async deleteTakeoff(id: string, tenantId: string) {
         const existing = await prisma.roofTakeoff.findFirst({ where: { id, tenantId } });
-        if (!existing) throw new Error('Takeoff not found');
-        return prisma.roofTakeoff.delete({ where: { id } });
+        if (!existing) throw new NotFoundError('Takeoff not found');
+        return decimalsToNumbers(await prisma.roofTakeoff.delete({ where: { id } }));
     }
 
     // ── Private Helpers ──────────────────────────────────────────────────────

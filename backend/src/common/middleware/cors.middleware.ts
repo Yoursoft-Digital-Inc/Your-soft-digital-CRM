@@ -86,8 +86,15 @@ const originValidator = (
   // Check for wildcard subdomains (e.g., *.example.com)
   const isSubdomainAllowed = allowedOrigins.some((allowed) => {
     if (allowed.startsWith('*.')) {
-      const domain = allowed.slice(2);
-      return origin.endsWith(domain) || origin.endsWith(`.${domain}`);
+      // Match on the parsed hostname and a dot boundary: '*.zodo.ca' must not admit 'evilzodo.ca'.
+      const domain = allowed.slice(2).toLowerCase();
+      let hostname: string;
+      try {
+        hostname = new URL(origin).hostname.toLowerCase();
+      } catch {
+        return false;
+      }
+      return hostname.endsWith(`.${domain}`);
     }
     return false;
   });
@@ -291,8 +298,15 @@ export function isOriginAllowed(origin: string): boolean {
   // Check wildcard subdomains
   return allowedOrigins.some((allowed) => {
     if (allowed.startsWith('*.')) {
-      const domain = allowed.slice(2);
-      return origin.endsWith(domain) || origin.endsWith(`.${domain}`);
+      // Match on the parsed hostname and a dot boundary: '*.zodo.ca' must not admit 'evilzodo.ca'.
+      const domain = allowed.slice(2).toLowerCase();
+      let hostname: string;
+      try {
+        hostname = new URL(origin).hostname.toLowerCase();
+      } catch {
+        return false;
+      }
+      return hostname.endsWith(`.${domain}`);
     }
     return false;
   });

@@ -6,6 +6,14 @@ import { Prisma } from '@prisma/client';
 import multer from 'multer';
 
 /**
+ * Stack traces and raw validation details never reach API clients, except on a
+ * development machine that turns them on explicitly with EXPOSE_ERROR_STACK=true.
+ */
+export function shouldExposeErrorDetails(): boolean {
+  return Boolean(config.app.isDevelopment) && process.env.EXPOSE_ERROR_STACK === 'true';
+}
+
+/**
  * Global error handler middleware
  */
 export function errorHandler(
@@ -31,7 +39,7 @@ export function errorHandler(
       message: error.message,
       code: error.code,
       ...(error.details && { details: error.details }),
-      ...(config.app.isDevelopment && { stack: error.stack }),
+      ...(shouldExposeErrorDetails() && { stack: error.stack }),
     });
     return;
   }
@@ -43,7 +51,7 @@ export function errorHandler(
       success: false,
       message: prismaError.message,
       code: prismaError.code,
-      ...(config.app.isDevelopment && { stack: error.stack }),
+      ...(shouldExposeErrorDetails() && { stack: error.stack }),
     });
     return;
   }
@@ -53,7 +61,7 @@ export function errorHandler(
       success: false,
       message: 'Invalid data provided',
       code: 'VALIDATION_ERROR',
-      ...(config.app.isDevelopment && { 
+      ...(shouldExposeErrorDetails() && {
         details: error.message,
         stack: error.stack,
       }),
@@ -115,7 +123,7 @@ export function errorHandler(
       ? 'An unexpected error occurred'
       : error.message,
     code: 'INTERNAL_SERVER_ERROR',
-    ...(config.app.isDevelopment && { stack: error.stack }),
+    ...(shouldExposeErrorDetails() && { stack: error.stack }),
   });
 }
 
@@ -149,6 +157,15 @@ function handlePrismaError(error: Prisma.PrismaClientKnownRequestError): {
 
     case 'P2025': {
       // Record not found
+      return {
+        statusCode: 404,
+        message: 'Record not found',
+        code: 'NOT_FOUND',
+      };
+    }
+
+    case 'P2023': {
+      // Malformed ID (e.g. not a UUID): no such record, not a server fault
       return {
         statusCode: 404,
         message: 'Record not found',

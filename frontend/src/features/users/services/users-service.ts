@@ -28,6 +28,10 @@ export interface WorkspaceUserEntity {
     department: string | null;
     position: string | null;
     membershipStatus: "active" | "invited" | "suspended";
+    /** Sign-ins recorded by the server (list endpoint). */
+    loginCount?: number;
+    /** A session was active in the last 15 minutes (list endpoint). */
+    isOnline?: boolean;
     createdAt: string;
     updatedAt: string;
 }

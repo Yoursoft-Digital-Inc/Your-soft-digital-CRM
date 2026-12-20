@@ -1,7 +1,8 @@
-import { PrismaClient, Prisma } from '@prisma/client';
+import { Prisma } from '@prisma/client';
+import { NotFoundError } from '../../common/errors/HttpErrors';
+import { prisma } from '../../config/database';
 import { CreateGroupDto, UpdateGroupDto, GroupQueryDto } from './groups.dto';
 
-const prisma = new PrismaClient();
 const groupInclude = {
     _count: { select: { members: true } },
     members: { include: { client: { select: { id: true, clientName: true } } } },
@@ -15,6 +16,7 @@ export class GroupsRepository {
                 name: data.name,
                 description: data.description,
                 color: data.color,
+                type: data.type || 'custom',
                 autoUpdateEnabled: data.autoUpdateEnabled || false,
                 autoUpdateRules: data.autoUpdateRules ? (data.autoUpdateRules as Prisma.InputJsonValue) : Prisma.JsonNull,
             },
@@ -42,7 +44,7 @@ export class GroupsRepository {
     async update(id: string, tenantId: string, data: UpdateGroupDto) {
         // Verify tenant ownership
         const existing = await prisma.clientGroup.findFirst({ where: { id, tenantId } });
-        if (!existing) throw new Error('Group not found or access denied');
+        if (!existing) throw new NotFoundError('Group not found or access denied');
 
         return prisma.clientGroup.update({
             where: { id },
@@ -50,6 +52,7 @@ export class GroupsRepository {
                 ...(data.name !== undefined && { name: data.name }),
                 ...(data.description !== undefined && { description: data.description }),
                 ...(data.color !== undefined && { color: data.color }),
+                ...(data.type !== undefined && { type: data.type }),
                 ...(data.autoUpdateEnabled !== undefined && { autoUpdateEnabled: data.autoUpdateEnabled }),
                 ...(data.autoUpdateRules !== undefined && { autoUpdateRules: data.autoUpdateRules as Prisma.InputJsonValue }),
             },
@@ -60,7 +63,7 @@ export class GroupsRepository {
     async delete(id: string, tenantId: string) {
         // Verify tenant ownership
         const existing = await prisma.clientGroup.findFirst({ where: { id, tenantId } });
-        if (!existing) throw new Error('Group not found or access denied');
+        if (!existing) throw new NotFoundError('Group not found or access denied');
 
         await prisma.clientGroupMember.deleteMany({ where: { groupId: id } });
         return prisma.clientGroup.delete({ where: { id } });

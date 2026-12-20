@@ -37,6 +37,7 @@ interface Step6ReviewProps {
   isSalesRepsLoading?: boolean;
   isCrewsLoading?: boolean;
   stageOptions?: Array<{ id: string; name: string }>;
+  clientOptions?: Array<{ id: string; name: string }>;
 }
 
 function FieldError({ message }: { message?: string }) {
@@ -66,6 +67,7 @@ export function Step6Review({
   isSalesRepsLoading,
   isCrewsLoading,
   stageOptions = [],
+  clientOptions = [],
 }: Step6ReviewProps) {
   const {
     register,
@@ -88,7 +90,7 @@ export function Step6Review({
         <CardHeader className="pb-3">
           <CardTitle className="inline-flex items-center gap-2 text-sm font-semibold text-foreground">
             <Users className="h-4 w-4 text-primary" />
-            Step 6: Assignment & Review
+            Assignment & Review
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-5">
@@ -243,7 +245,12 @@ export function Step6Review({
             <div className="rounded-md border border-[rgba(15,23,42,0.08)] p-3">
               <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Client & Site</h4>
               <SummaryRow label="Client Mode" value={values.clientSelection === "existing" ? "Existing Client" : "New Client"} />
-              <SummaryRow label="Client" value={values.clientSelection === "existing" ? values.clientId : `${values.newClientFirstName || ""} ${values.newClientLastName || ""}`.trim()} />
+              <SummaryRow
+                label="Client"
+                value={values.clientSelection === "existing"
+                  ? (clientOptions.find((client) => client.id === values.clientId)?.name || (values.clientId ? "Selected client" : ""))
+                  : `${values.newClientFirstName || ""} ${values.newClientLastName || ""}`.trim()}
+              />
               <SummaryRow label="Address" value={values.jobSiteAddress || "(From client)"} />
               <SummaryRow label="City / State" value={[values.jobSiteCity, values.jobSiteState].filter(Boolean).join(", ")} />
               <SummaryRow label="ZIP" value={values.jobSiteZip || ""} />

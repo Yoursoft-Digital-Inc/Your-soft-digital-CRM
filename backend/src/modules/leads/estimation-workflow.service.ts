@@ -10,6 +10,7 @@ import { notificationsService } from '../notifications/notifications.service';
 import { tasksService } from '../tasks/tasks.service';
 import { calendarService } from '../calendar/calendar.service';
 import { activityLogger } from '../../common/services/activity-logger.service';
+import { businessDayAt, getTenantTimezone } from '../../common/utils/tenant-time';
 
 // ── Estimation Workflow Service ─────────────────────────────────────────
 //
@@ -74,6 +75,16 @@ export class EstimationWorkflowService {
     private async triggerInspection(event: LeadQualifiedEvent): Promise<void> {
         const ctx = { leadId: event.leadId, tenantId: event.tenantId };
 
+        // Idempotent: a lead that already has an inspection keeps it.
+        const existingInspection = await prisma.leadInspection.findFirst({
+            where: { leadId: event.leadId, tenantId: event.tenantId },
+            select: { id: true },
+        });
+        if (existingInspection) {
+            logger.info('[EstimationWorkflow] Inspection already exists, skipping', { ...ctx, inspectionId: existingInspection.id });
+            return;
+        }
+
         // 1. Create Inspection Record
         const inspection = await prisma.leadInspection.create({
             data: {
@@ -87,10 +98,9 @@ export class EstimationWorkflowService {
 
         // 2. Schedule inspection calendar event (next business day, 2 hours @ 9 AM)
         try {
-            const inspectionDate = this.getNextBusinessDay();
-            inspectionDate.setHours(9, 0, 0, 0);
-            const endTime = new Date(inspectionDate);
-            endTime.setHours(11, 0, 0, 0);
+            // Next business day, 9-11 AM in the workspace's timezone (#40).
+            const inspectionDate = businessDayAt(new Date(), await getTenantTimezone(event.tenantId), 1, 9, 0);
+            const endTime = new Date(inspectionDate.getTime() + 2 * 3600000);
 
             await calendarService.create(event.tenantId, {
                 title: `🔍 Roof Inspection — ${event.leadName}`,
@@ -111,6 +121,7 @@ export class EstimationWorkflowService {
                 priority: 'HIGH',
                 category: 'inspection',
                 color: '#F59E0B', // amber for inspections
+                leadId: event.leadId,
             });
 
             // Update lead's inspection appointment date
@@ -145,6 +156,7 @@ export class EstimationWorkflowService {
                 priority: 'HIGH',
                 dueDate,
                 assignedToId: event.ownerId || null,
+                leadId: event.leadId,
             });
             logger.info('[EstimationWorkflow] Inspection task created', ctx);
         } catch (err) {
@@ -205,6 +217,16 @@ export class EstimationWorkflowService {
 
         // 1. Create a RoofEstimate placeholder linked to the lead
         try {
+            // Idempotent: a lead that already has an estimate keeps it.
+            const existingEstimate = await prisma.roofEstimate.findFirst({
+                where: { leadId: event.leadId, tenantId: event.tenantId },
+                select: { id: true },
+            });
+            if (existingEstimate) {
+                logger.info('[EstimationWorkflow] AI estimate already exists, skipping', { ...ctx, estimateId: existingEstimate.id });
+                return;
+            }
+
             const estimate = await prisma.roofEstimate.create({
                 data: {
                     tenantId: event.tenantId,
@@ -239,6 +261,7 @@ export class EstimationWorkflowService {
                 priority: 'HIGH',
                 dueDate,
                 assignedToId: event.ownerId || null,
+                leadId: event.leadId,
             });
 
             // Notify assigned rep

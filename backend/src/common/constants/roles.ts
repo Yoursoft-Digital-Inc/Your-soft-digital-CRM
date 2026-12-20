@@ -31,13 +31,19 @@ export interface RoleDefinition {
 // Get all permission codes as an array
 const ALL_PERMISSIONS = Object.values(PERMISSIONS);
 
-// Common read-only permissions
-const VIEW_PERMISSIONS = ALL_PERMISSIONS.filter(p => p.endsWith('.view'));
+// Company-account permissions only an Owner holds (Admin has none of them).
+const isOwnerOnly = (p: string) => p.startsWith('tenants.') || p.startsWith('billing.');
+
+// Common read-only permissions. Owner-only codes stay out so an Admin can still manage Viewers.
+const VIEW_PERMISSIONS = ALL_PERMISSIONS.filter(p => p.endsWith('.view') && !isOwnerOnly(p));
 
 // Manager-level permissions (view + create + update)
-const MANAGER_PERMISSIONS = ALL_PERMISSIONS.filter(p =>
-    p.endsWith('.view') || p.endsWith('.create') || p.endsWith('.update') || p.endsWith('.assign')
-);
+const MANAGER_PERMISSIONS = [
+    ...ALL_PERMISSIONS.filter(p =>
+        p.endsWith('.view') || p.endsWith('.create') || p.endsWith('.update') || p.endsWith('.assign')
+    ),
+    PERMISSIONS.CALENDAR_MANAGE,
+];
 
 // Employee permissions (limited)
 const EMPLOYEE_PERMISSIONS = [
@@ -74,9 +80,7 @@ export const ROLE_DEFINITIONS: RoleDefinition[] = [
         description: 'Administrative access for managing the organization',
         isSystemRole: true,
         isDefault: false,
-        permissions: ALL_PERMISSIONS.filter(p =>
-            !p.startsWith('tenants.') && !p.startsWith('billing.')
-        ),
+        permissions: ALL_PERMISSIONS.filter(p => !isOwnerOnly(p)),
     },
     {
         name: SYSTEM_ROLES.MANAGER,

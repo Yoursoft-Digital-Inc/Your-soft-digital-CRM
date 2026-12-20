@@ -61,17 +61,18 @@ describe('Estimate edit lifecycle', () => {
 
   it('recalculates totals for a tax-only endpoint payload', async () => {
     const result = await repository.update('quote-1', 'tenant-1', updateQuoteSchema.parse({ taxRate: 20 }));
-    expect(result).toMatchObject({ subtotal: 100, taxAmount: 20, total: 115 });
+    // Discount (5) first, then tax on the remaining 95 — same order as invoices.
+    expect(result).toMatchObject({ subtotal: 100, taxAmount: 19, total: 114 });
   });
 
   it('recalculates totals for a discount-only edit', async () => {
     const result = await repository.update('quote-1', 'tenant-1', { discountAmount: 25 });
-    expect(result).toMatchObject({ subtotal: 100, taxAmount: 10, total: 85 });
+    expect(result).toMatchObject({ subtotal: 100, taxAmount: 7.5, total: 82.5 });
   });
 
   it('retains tax and discount when only items are replaced', async () => {
-    const result = await repository.update('quote-1', 'tenant-1', { items: [{ ...item, total: 200 }] });
-    expect(result).toMatchObject({ subtotal: 200, taxAmount: 20, total: 215 });
+    const result = await repository.update('quote-1', 'tenant-1', { items: [{ ...item, quantity: 2 }] });
+    expect(result).toMatchObject({ subtotal: 200, taxAmount: 19.5, total: 214.5 });
   });
 
   it('handles Prisma Decimal-like persisted totals without string concatenation', async () => {
@@ -82,12 +83,27 @@ describe('Estimate edit lifecycle', () => {
     expect(result).toMatchObject({ subtotal: 200, taxAmount: 0, total: 195 });
   });
 
-  it('keeps an explicit zero line total consistent with the estimate total', async () => {
+  it('ignores a browser line total and recomputes quantity x unit price', async () => {
     const result = await repository.create('tenant-1', {
-      quoteNumber: 'QT-1', validUntil: '2026-12-01', items: [{ ...item, total: 0 }],
+      quoteNumber: 'QT-1', validUntil: '2026-12-01', items: [{ ...item, quantity: 2, unitPrice: 10, total: 5 }],
     });
-    expect(result.total).toBe(0);
-    expect(result.items.create[0].total).toBe(0);
+    expect(result.total).toBe(20);
+    expect(result.items.create[0].total).toBe(20);
+  });
+
+  it('keeps cents and fractional quantities', async () => {
+    const result = await repository.create('tenant-1', {
+      quoteNumber: 'QT-2', validUntil: '2026-12-01', taxRate: 13,
+      items: [{ description: 'Shingles', quantity: 25.5, unitPrice: 129.99 }],
+    });
+    expect(result).toMatchObject({ subtotal: 3314.75, taxAmount: 430.92, total: 3745.67 });
+  });
+
+  it('rejects a discount larger than the subtotal (no negative totals)', async () => {
+    await expect(repository.create('tenant-1', {
+      quoteNumber: 'QT-3', validUntil: '2026-12-01', discountAmount: 500, items: [item],
+    })).rejects.toThrow(/discount.*subtotal/i);
+    expect(db.quote.create).not.toHaveBeenCalled();
   });
 
   it('replaces items in the atomic parent update', async () => {

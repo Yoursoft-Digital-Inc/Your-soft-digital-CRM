@@ -6,7 +6,7 @@
 // the roofing CRM's own; only the presentation follows the template.
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { getTasks as fetchTasksApi, createTask as createTaskApi, updateTask as updateTaskApi, deleteTask as deleteTaskApi, updateTaskStatus } from "@/features/tasks";
+import { getAllTasks as fetchTasksApi, createTask as createTaskApi, updateTask as updateTaskApi, deleteTask as deleteTaskApi, updateTaskStatus } from "@/features/tasks";
 import api from "@/lib/axios";
 import { extractApiArray } from "@/types/api";
 import { getUsers } from "@/features/users";
@@ -93,6 +93,7 @@ import Icon from "@/components/planora/tpl/Icon";
 import { AvatarStack, Card, Checkbox as TplCheckbox, Chip, CountUp, Empty, Menu, MenuItem, PageHead, Popover as TplPopover, Progress as TplProgress, Ring, SearchInput, Segmented, Select as TplSelect } from "@/components/planora/tpl/ui";
 import { cx, dateShort, duration, hueOf, until } from "@/components/planora/tpl/format";
 import { useNow } from "@/components/planora/tpl/hooks";
+import { useCanPerformAction } from "@/hooks/usePermissionAccess";
 import "./tasks/tasks-planora.css";
 
 // ============================================
@@ -192,7 +193,8 @@ const taskCategories: TaskCategory[] = [
 ];
 
 const PROJECT_COLORS = ["#3B82F6", "#10B981", "#8B5CF6", "#F59E0B", "#EC4899", "#EF4444", "#5b4bd5", "#F97316"];
-const DEFAULT_TASK_CATEGORY = "roof_inspection";
+// Uncategorised tasks are "Other"; they used to all show "#roof inspection".
+const DEFAULT_TASK_CATEGORY = "other";
 
 
 
@@ -216,7 +218,9 @@ const formatShortDate = (date: Date): string => {
   return format(date, "MMM d");
 };
 
-const formatTime = (minutes: number): string => {
+const formatTime = (rawMinutes: number): string => {
+  // Old records may hold a negative estimate; never show "-1h -30m".
+  const minutes = Math.max(0, Math.round(rawMinutes || 0));
   const hours = Math.floor(minutes / 60);
   const mins = minutes % 60;
   if (hours === 0) return `${mins}m`;
@@ -429,7 +433,8 @@ type TaskFilter = "all" | "today" | "upcoming" | "overdue" | "starred" | "done";
 const taskProgress = (t: Task) =>
   t.subtasks && t.subtasks.length ? getSubtaskProgress(t.subtasks) : t.status === "completed" ? 100 : 0;
 const taskPeople = (t: Task) => (t.assignees || []).map((a) => ({ id: a.id, name: a.name, hue: hueOf(a.name) }));
-const taskTag = (t: Task) => (t.tags && t.tags[0]) || getCategoryInfo(t.category).name.toLowerCase();
+const taskTag = (t: Task) => (t.tags && t.tags[0])
+  || (t.category && t.category !== DEFAULT_TASK_CATEGORY ? getCategoryInfo(t.category).name.toLowerCase() : "");
 
 type MenuEntry = string | { label: string; icon: string; tone?: string; run: () => void };
 type TaskActions = {
@@ -520,9 +525,11 @@ function TplTaskCard({ t, i, now, hl, isNew, dragging, draggable, onDragStart, o
       onDragEnd={onDragEnd}
     >
       <div className="tcard-top">
-        <Chip tone="muted" className="sm">
-          #{taskTag(t)}
-        </Chip>
+        {taskTag(t) ? (
+          <Chip tone="muted" className="sm">
+            #{taskTag(t)}
+          </Chip>
+        ) : null}
         <TaskPriority value={t.priority} />
         <span className="grow" />
         {t.isRecurring ? (
@@ -737,8 +744,8 @@ function TplList({ rows, now, hl, actions, loading }: { rows: Task[]; now: numbe
                         {t.title}
                       </strong>
                       <small>
-                        #{taskTag(t)}
-                        {typeof t.estimatedTime === "number" ? ` · ${formatTime(t.estimatedTime)}` : ""}
+                        {taskTag(t) ? `#${taskTag(t)}` : ""}
+                        {typeof t.estimatedTime === "number" ? `${taskTag(t) ? " · " : ""}${formatTime(t.estimatedTime)}` : ""}
                         {t.isRecurring ? " · Recurring" : ""}
                       </small>
                       {t.project ? (
@@ -1007,7 +1014,7 @@ const TaskFormDialog = ({
       project: selectedProject?.name,
       projectColor: selectedProject?.color,
       dueDate: formData.dueDate,
-      estimatedTime: formData.estimatedTime ? parseInt(formData.estimatedTime) : undefined,
+      estimatedTime: formData.estimatedTime && parseInt(formData.estimatedTime, 10) > 0 ? parseInt(formData.estimatedTime, 10) : undefined,
       tags: formData.tags.split(",").map((t) => t.trim()).filter((t) => t),
       assignees: selectedAssignees,
       subtasks,
@@ -1216,8 +1223,10 @@ const TaskFormDialog = ({
                 <Clock size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-2" />
                 <Input
                   type="number"
+                  min={0}
+                  step={1}
                   value={formData.estimatedTime}
-                  onChange={(e) => setFormData({ ...formData, estimatedTime: e.target.value })}
+                  onChange={(e) => setFormData({ ...formData, estimatedTime: e.target.value.replace(/^-/, "") })}
                   placeholder="e.g., 120"
                   className="h-11 pl-10 rounded-md"
                 />
@@ -1780,6 +1789,10 @@ const TaskDetailsDialog = ({
 
 const TasksPage = () => {
   const { toast } = useToast();
+  // Only offer what the role allows (#101); the API still checks every write.
+  const canCreateTasks = useCanPerformAction("tasks", "create");
+  const canUpdateTasks = useCanPerformAction("tasks", "update");
+  const canDeleteTasks = useCanPerformAction("tasks", "delete");
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -1795,8 +1808,13 @@ const TasksPage = () => {
   useEffect(() => {
     const fetchProjects = async () => {
       try {
-        const res = await api.get("/projects");
-        const raw = extractApiArray<any>(res.data);
+        const res = await api.get("/projects", { params: { limit: 200 } });
+        // Only real, open jobs: no templates, drafts or archived jobs.
+        const raw = extractApiArray<any>(res.data).filter((p: any) => {
+          const status = String(p?.status || "").toUpperCase();
+          const isTemplate = p?.customFields && typeof p.customFields === "object" && p.customFields.jobTemplate === true;
+          return !isTemplate && !p?.archivedAt && !["DRAFT", "ARCHIVED", "CANCELLED"].includes(status);
+        });
         setApiProjects(raw.map((p: any, i: number) => ({
           id: p.id,
           name: p.name,
@@ -1832,10 +1850,14 @@ const TasksPage = () => {
   const [currentTask, setCurrentTask] = useState<Task | null>(null);
 
   const openCreate = useCallback((status?: Task["status"]) => {
+    if (!canCreateTasks) {
+      toast({ title: "Not allowed", description: "Your role can't create tasks.", variant: "destructive" });
+      return;
+    }
     setCurrentTask(null);
     setFormStatus(status);
     setIsFormOpen(true);
-  }, []);
+  }, [canCreateTasks, toast]);
 
   /* Shell top bar "Add Task" */
   useEffect(() => {
@@ -2229,14 +2251,16 @@ const TasksPage = () => {
     complete: (t) => { void handleToggleComplete(t); },
     menu: (t) => [
       { label: "View Details", icon: "eye", run: () => openDetails(t) },
-      { label: "Edit Task", icon: "edit", run: () => openEdit(t) },
-      { label: t.isStarred ? "Remove Star" : "Add Star", icon: "star", run: () => { void handleToggleStar(t); } },
-      ...BOARD_STATUSES.filter((s) => s.id !== t.status).map((s) => ({ label: `Move to ${s.label}`, icon: s.icon, run: () => { void handleKanbanStatusChange(t.id, s.id); } })),
+      ...(canUpdateTasks ? [
+        { label: "Edit Task", icon: "edit", run: () => openEdit(t) },
+        { label: t.isStarred ? "Remove Star" : "Add Star", icon: "star", run: () => { void handleToggleStar(t); } },
+        ...BOARD_STATUSES.filter((s) => s.id !== t.status).map((s) => ({ label: `Move to ${s.label}`, icon: s.icon, run: () => { void handleKanbanStatusChange(t.id, s.id); } })),
+      ] : []),
       ...(t.projectId && !demoMode ? [{ label: "Open job", icon: "briefcase", run: () => navigate(`/projects/${encodeURIComponent(t.projectId as string)}`) }] : []),
-      "divider",
-      { label: "Duplicate", icon: "copy", run: () => { void handleDuplicateTask(t); } },
-      { label: "Archive", icon: "archive", run: () => { void handleArchiveTask(t); } },
-      { label: "Delete", icon: "trash", tone: "danger", run: () => askDelete(t) },
+      ...(canCreateTasks || canUpdateTasks || canDeleteTasks ? ["divider" as const] : []),
+      ...(canCreateTasks ? [{ label: "Duplicate", icon: "copy", run: () => { void handleDuplicateTask(t); } }] : []),
+      ...(canUpdateTasks ? [{ label: "Archive", icon: "archive", run: () => { void handleArchiveTask(t); } }] : []),
+      ...(canDeleteTasks ? [{ label: "Delete", icon: "trash", tone: "danger", run: () => askDelete(t) }] : []),
     ],
   };
 
@@ -2272,7 +2296,7 @@ const TasksPage = () => {
           />
           <Segmented iconOnly items={VIEWS} value={view} onChange={setView} label="View mode" />
           {/* The workspace header owns the desktop create action; this one shows on mobile only. */}
-          <button type="button" className="btn accent tasks-add-mobile" data-testid="demo-add-task" onClick={() => openCreate()}>
+          <button type="button" className="btn accent tasks-add-mobile" data-testid="demo-add-task" onClick={() => openCreate()} hidden={!canCreateTasks}>
             <Icon name="plus" size={17} stroke={2.4} /> Add Task
           </button>
         </PageHead>
@@ -2371,6 +2395,8 @@ const TasksPage = () => {
         onDelete={() => {
           setIsDeleteAlertOpen(true);
         }}
+        canUpdate={canUpdateTasks}
+        canDelete={canDeleteTasks}
         onToggleComplete={() => {
           if (currentTask) {
             handleToggleComplete(currentTask);

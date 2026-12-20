@@ -7,7 +7,9 @@ export class AppShellPage {
   readonly sidebarNav: Locator;
 
   constructor(private readonly page: Page) {
-    this.sidebarNav = page.locator("nav.relative.flex-1.overflow-y-auto");
+    // The workspace shell's left rail (components/shell/AppRail.tsx). The old
+    // Sidebar.tsx nav is no longer rendered, so the previous selector never matched.
+    this.sidebarNav = page.getByRole("navigation", { name: "Main" });
   }
 
   async waitForShell(): Promise<void> {
@@ -23,16 +25,8 @@ export class AppShellPage {
   }
 
   async openAllSidebarGroups(): Promise<void> {
+    // The rail shows every group as a link; there is nothing to expand.
     await this.waitForShell();
-    const buttons = this.sidebarNav.getByRole("button");
-    const count = await buttons.count();
-
-    for (let index = 0; index < count; index += 1) {
-      const button = buttons.nth(index);
-      const text = (await button.innerText().catch(() => "")).trim();
-      if (!text) continue;
-      await button.click().catch(() => {});
-    }
   }
 
   async discoverModules(): Promise<ExpectedModule[]> {
@@ -42,8 +36,8 @@ export class AppShellPage {
       elements
         .map((element) => {
           const href = element.getAttribute("href") || "";
-          const label = (element.textContent || "").replace(/\s+/g, " ").trim();
-          const group = element.closest("[data-sidebar-section]")?.textContent?.trim() || "Discovered";
+          const label = (element.getAttribute("aria-label") || element.textContent || "").replace(/\s+/g, " ").trim();
+          const group = element.getAttribute("data-group") || element.closest("[data-sidebar-section]")?.textContent?.trim() || "Discovered";
           return { href, label, group };
         })
         .filter((item) => item.href.startsWith("/") && item.href !== "/" && item.label && !item.href.startsWith("javascript:")),

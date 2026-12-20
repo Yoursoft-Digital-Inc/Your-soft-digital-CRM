@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { localDateStamp } from "@/pages/reports/report-dates";
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Card, Ring, SearchInput, Segmented, Select as TplSelect } from '@/components/planora/tpl/ui';
 import Illustration from '@/components/planora/tpl/Illustrations';
@@ -30,7 +31,6 @@ import {
   SwipeActionCard,
   usePullToRefresh,
 } from '@/features/clients/components/responsive-helpers';
-import { getStoredEmployee, isStoredEmployeeAdmin } from '@/features/auth/lib/auth-storage';
 import { isDemoPath, showDemoBlockedToast } from '@/features/demo/demo-safety';
 import './team-planora.css';
 import {
@@ -149,8 +149,16 @@ const DepartmentsPage: React.FC = () => {
   const { pathname } = useLocation();
   const demoMode = isDemoPath(pathname);
   const { isMobile } = useIsMobile();
-  const isAdminUser = demoMode || isStoredEmployeeAdmin(getStoredEmployee());
+  // Gate on the employees.view permission (what the server checks), not on the
+  // role being literally named Owner/Admin, so a Manager given access can open it.
+  const canViewEmployees = useCanPerformAction('employees', 'view');
+  const isAdminUser = demoMode || canViewEmployees;
   const canCreateDepartment = useCanPerformAction('employees', 'create');
+  // Same permissions the server checks on PUT / DELETE /employees/departments/:id.
+  const canUpdateDepartment = useCanPerformAction('employees', 'update');
+  const canDeleteDepartment = useCanPerformAction('employees', 'delete');
+  const editDepartment = demoMode || canUpdateDepartment ? (department: Department) => handleEditDepartment(department) : undefined;
+  const deleteDepartment = demoMode || canDeleteDepartment ? (department: Department) => handleDeleteDepartment(department) : undefined;
   const [departments, setDepartments] = useState<Department[]>([]);
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -366,7 +374,7 @@ const DepartmentsPage: React.FC = () => {
     const url = window.URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `departments-${new Date().toISOString().split('T')[0]}.csv`;
+    link.download = `departments-${localDateStamp()}.csv`;
     link.click();
     window.URL.revokeObjectURL(url);
 
@@ -475,7 +483,7 @@ const DepartmentsPage: React.FC = () => {
         {!isLoading && effectiveViewMode === 'grid' ? (
           <div className="tm-card-grid">
             {filteredDepartments.map((department, index) => (
-              isMobile ? (
+              isMobile && deleteDepartment ? (
                 <SwipeActionCard
                   key={department.id}
                   onView={() => handleViewEmployees(department)}
@@ -487,8 +495,8 @@ const DepartmentsPage: React.FC = () => {
                     department={department}
                     readOnly={demoMode}
                     totalEmployees={stats.totalEmployees}
-                    onEdit={handleEditDepartment}
-                    onDelete={handleDeleteDepartment}
+                    onEdit={editDepartment}
+                    onDelete={deleteDepartment}
                     onViewEmployees={handleViewEmployees}
                     index={index}
                   />
@@ -499,8 +507,8 @@ const DepartmentsPage: React.FC = () => {
                   department={department}
                   readOnly={demoMode}
                   totalEmployees={stats.totalEmployees}
-                  onEdit={handleEditDepartment}
-                  onDelete={handleDeleteDepartment}
+                  onEdit={editDepartment}
+                  onDelete={deleteDepartment}
                   onViewEmployees={handleViewEmployees}
                   index={index}
                 />
@@ -512,8 +520,8 @@ const DepartmentsPage: React.FC = () => {
             <DepartmentList
               departments={filteredDepartments}
               totalEmployees={stats.totalEmployees}
-              onEdit={handleEditDepartment}
-              onDelete={handleDeleteDepartment}
+              onEdit={editDepartment}
+              onDelete={deleteDepartment}
               onViewEmployees={handleViewEmployees}
               viewMode={effectiveViewMode === 'list' ? 'list' : 'table'}
             />
@@ -569,7 +577,7 @@ const DepartmentsPage: React.FC = () => {
         </AlertDialogContent>
       </AlertDialog>
 
-      {isMobile && (
+      {isMobile && (demoMode || canCreateDepartment) && (
         <button
           type="button"
           onClick={openCreateDepartment}

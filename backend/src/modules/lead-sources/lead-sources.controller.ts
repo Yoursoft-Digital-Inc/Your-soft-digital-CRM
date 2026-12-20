@@ -160,7 +160,7 @@ export class LeadSourcesController {
     try {
       const tenantId = this.getTenantId(req);
       const { id } = req.params;
-      const result = await leadSourcesService.regenerateWebhookSecret(id, tenantId);
+      const result = await leadSourcesService.regenerateWebhookSecret(id, tenantId, `${req.protocol}://${req.get('host')}`);
       res.json({ success: true, data: result });
     } catch (error) { next(error); }
   }

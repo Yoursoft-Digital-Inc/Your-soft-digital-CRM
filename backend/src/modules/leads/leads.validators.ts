@@ -16,6 +16,12 @@ export const createLeadSchema = z.object({
   }),
 });
 
+export const importLeadsSchema = z.object({
+  body: z.object({
+    leads: z.array(z.record(z.unknown())).min(1, "No leads to import").max(5000, "Import at most 5000 leads at a time"),
+  }),
+});
+
 export const updateLeadSchema = z.object({
   body: UpdateLeadSchema,
 });

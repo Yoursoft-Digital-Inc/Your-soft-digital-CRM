@@ -937,14 +937,15 @@ export default function LoginPage() {
           <img src="/landing/zodofavicon512by512.svg" alt="ZODO" className="zodo-util-logo" />
         </Link>
         <div className="zodo-util-right">
-          <button type="button" className="zodo-util-link">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          {/* English is the only language today, so this is a label, not a button that does nothing. */}
+          <span className="zodo-util-link" aria-label="Language: English">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
               <circle cx="12" cy="12" r="10" />
               <path d="M2 12h20" />
               <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
             </svg>
             EN
-          </button>
+          </span>
           <Link to="/contact" className="zodo-util-link">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <circle cx="12" cy="12" r="10" />

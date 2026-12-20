@@ -5,6 +5,7 @@ import {
     loadEmployee,
 } from '../../common/middleware/auth.middleware';
 import { requirePermission } from '../../common/middleware/permission.middleware';
+import { loadDataAccess } from '../../common/middleware/data-access.middleware';
 import { validate } from '../../common/middleware/validate.middleware';
 import { PERMISSIONS } from '../../common/constants/permissions';
 import {
@@ -18,6 +19,7 @@ const router = Router();
 
 router.use(authenticate);
 router.use(loadEmployee);
+router.use(loadDataAccess);
 
 router.get(
     '/',

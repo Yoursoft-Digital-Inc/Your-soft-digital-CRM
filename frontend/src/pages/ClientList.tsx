@@ -277,7 +277,8 @@ const mapClientFromApi = (client: any): Client => ({
   assignedOwner: formatAssignedOwner(client.assignedOwner),
   outstandingBalance: Number(client.outstandingBalance || 0),
   totalRevenue: Number(client.totalRevenue || 0),
-  lastInteractionDate: client.lastInteractionDate || client.updatedAt || client.createdAt,
+  // Only a real interaction counts; never-contacted clients show "Never", not the edit/create date.
+  lastInteractionDate: client.lastInteractionDate || undefined,
   createdAt: client.createdAt,
   tags: normalizeClientTags(client.tags),
   leadSource: client.leadSource || "",
@@ -722,15 +723,17 @@ const ClientRow = ({
           <button type="button" className="icon-btn sm" onClick={onView} title="View" aria-label={`View ${client.clientName}`}>
             <TplIcon name="eye" size={16} />
           </button>
-          <button
-            type="button"
-            className="icon-btn sm"
-            onClick={canUpdate ? onEdit : onEditUnavailable}
-            title={canUpdate ? "Edit" : "Edit unavailable in demo"}
-            aria-label={`Edit ${client.clientName}`}
-          >
-            <TplIcon name="edit" size={16} />
-          </button>
+          {canUpdate ? (
+            <button
+              type="button"
+              className="icon-btn sm"
+              onClick={onEdit}
+              title="Edit"
+              aria-label={`Edit ${client.clientName}`}
+            >
+              <TplIcon name="edit" size={16} />
+            </button>
+          ) : null}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button type="button" className="icon-btn sm">
@@ -1540,15 +1543,17 @@ const ClientListPage = () => {
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-        <button
-          type="button"
-          className="btn outline"
-          disabled={isImporting || !canCreateClients}
-          onClick={() => importInputRef.current?.click()}
-        >
-          {isImporting ? <Loader2 size={16} className="animate-spin" /> : <TplIcon name="upload" size={16} />}
-          {isImporting ? "Importing..." : "Import"}
-        </button>
+        {canCreateClients ? (
+          <button
+            type="button"
+            className="btn outline"
+            disabled={isImporting}
+            onClick={() => importInputRef.current?.click()}
+          >
+            {isImporting ? <Loader2 size={16} className="animate-spin" /> : <TplIcon name="upload" size={16} />}
+            {isImporting ? "Importing..." : "Import"}
+          </button>
+        ) : null}
       </PageHead>
 
       {isOffline && clients.length > 0 ? <TplNotice>You&apos;re offline. Showing the latest loaded client data.</TplNotice> : null}
@@ -1742,7 +1747,7 @@ const ClientListPage = () => {
             icon="users"
             title="No clients found"
             body={searchTerm || activeFiltersCount > 0 ? "Try adjusting your filters" : "Get started by adding your first client"}
-            action={
+            action={!(searchTerm || activeFiltersCount > 0) && !canCreateClients ? undefined : (
               <button
                 type="button"
                 className="btn accent sm"
@@ -1764,7 +1769,7 @@ const ClientListPage = () => {
                   </>
                 )}
               </button>
-            }
+            )}
           />
         ) : isMobile ? (
           <div className="cdir-mlist">

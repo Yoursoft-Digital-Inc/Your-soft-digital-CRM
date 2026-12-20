@@ -52,7 +52,7 @@ export function Step5Financial({ estimatedTotalCost, estimatedProfit, estimatedM
     <div className="space-y-4">
       <Card className="border-[rgba(15,23,42,0.08)]">
         <CardHeader className="pb-3">
-          <CardTitle className="text-sm font-semibold text-foreground">Step 5: Financial & Schedule</CardTitle>
+          <CardTitle className="text-sm font-semibold text-foreground">Financial & Schedule</CardTitle>
         </CardHeader>
         <CardContent className="space-y-5">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">

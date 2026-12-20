@@ -1,5 +1,11 @@
 (() => {
-  const API = 'https://api.zodo.ca/api/v1/public/website-chat';
+  // Only the live site talks to the live API; local and staging copies use their own backend,
+  // so testing the widget never creates real leads.
+  const host = location.hostname;
+  const apiOrigin = host === 'zodo.ca' || host.endsWith('.zodo.ca') ? 'https://api.zodo.ca'
+    : host === 'localhost' || host === '127.0.0.1' || host === '[::1]' ? 'http://localhost:3000'
+      : location.origin;
+  const API = `${apiOrigin}/api/v1/public/website-chat`;
   const key = 'zodo-website-conversation-v1';
   let saved = null;
   try { saved = JSON.parse(sessionStorage.getItem(key) || 'null'); } catch { /* Storage may be unavailable. */ }

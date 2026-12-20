@@ -2,6 +2,7 @@ import { prisma } from '../../config/database';
 import { BadRequestError, ForbiddenError } from '../../common/errors/HttpErrors';
 import { BILLING_PLANS, DEFAULT_SECURITY_SETTINGS, normalizePlanKey } from './settings.constants';
 import { settingsRepository } from './settings.repository';
+import { resolveTenantPlanValue } from '../../common/utils/tenant-plan';
 
 type UsageMetricKey = 'users' | 'contacts';
 
@@ -13,6 +14,7 @@ export class SettingsManager {
         select: {
           id: true,
           settings: true,
+          subscriptionTier: true,
           fileStorageQuota: true,
           fileStorageUsed: true,
         },
@@ -52,7 +54,11 @@ export class SettingsManager {
 
   async assertUsageWithinPlan(tenantId: string, metric: UsageMetricKey, increment: number = 1): Promise<void> {
     const billingContext = await this.getBillingContext(tenantId);
-    const plan = BILLING_PLANS[normalizePlanKey(billingContext.subscription?.planType)];
+    const plan = BILLING_PLANS[normalizePlanKey(resolveTenantPlanValue({
+      settings: billingContext.tenant.settings,
+      subscription: billingContext.subscription,
+      subscriptionTier: billingContext.tenant.subscriptionTier,
+    }))];
     const limit = plan.limits[metric];
 
     if (limit === null) {

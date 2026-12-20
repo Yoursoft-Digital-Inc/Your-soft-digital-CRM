@@ -1,7 +1,7 @@
-import { PrismaClient, Prisma } from '@prisma/client';
+import { Prisma } from '@prisma/client';
+import { prisma } from '../../../config/database';
 import { CreateProductDto, UpdateProductDto, ProductQueryDto } from './products.dto';
 
-const prisma = new PrismaClient();
 const productInclude = {
     category: { select: { id: true, name: true, slug: true } },
 };

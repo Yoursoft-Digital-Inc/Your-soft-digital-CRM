@@ -34,15 +34,23 @@ const paymentInclude = {
   },
 } satisfies Prisma.InvoicePaymentInclude;
 
-function invoiceStatusAfterPayment(
+export function invoiceStatusAfterPayment(
   currentStatus: InvoiceStatus,
   total: number,
   amountPaid: number,
+  wasSent = true,
+  dueDate?: Date | null,
 ): InvoiceStatus {
   if (currentStatus === "CANCELLED") return currentStatus;
   if (amountPaid >= total && total > 0) return "PAID";
   if (amountPaid > 0) return "PARTIALLY_PAID";
-  if (currentStatus === "PAID" || currentStatus === "PARTIALLY_PAID") return "SENT";
+  if (currentStatus === "PAID" || currentStatus === "PARTIALLY_PAID") {
+    // Undoing the last payment: a never-sent invoice goes back to Draft, a
+    // past-due sent one to Overdue, otherwise Sent.
+    if (!wasSent) return "DRAFT";
+    if (dueDate && dueDate.getTime() < new Date().setHours(0, 0, 0, 0)) return "OVERDUE";
+    return "SENT";
+  }
   return currentStatus;
 }
 
@@ -57,7 +65,7 @@ async function reconcileInvoice(tx: Prisma.TransactionClient, invoiceId: string,
   const amountPaid = Number(aggregate._sum.amount || 0);
   const total = Number(invoice.total || 0);
   const amountDue = Math.max(new Prisma.Decimal(total).minus(amountPaid).toNumber(), 0);
-  const status = invoiceStatusAfterPayment(invoice.status, total, amountPaid);
+  const status = invoiceStatusAfterPayment(invoice.status, total, amountPaid, Boolean(invoice.sentAt), invoice.dueDate);
 
   await tx.invoice.update({
     where: { id_tenantId: { id: invoiceId, tenantId } },

@@ -61,8 +61,9 @@ async function main() {
     update: {},
     create: {
       tenantId: demoTenant.id,
-      timezone: 'America/New_York',
-      currency: 'USD',
+      // A Canadian roofing CRM: invoices default to CAD, so the workspace does too.
+      timezone: 'America/Toronto',
+      currency: 'CAD',
       invoicePrefix: 'INV-',
       invoiceNextNumber: 1001,
     },

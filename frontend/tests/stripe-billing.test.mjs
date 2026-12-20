@@ -38,12 +38,13 @@ function mockedRequire(name) {
   if (name === '@/features/billing/services/stripe-billing-service') return service;
   if (name === '@/hooks/useIsMobile') return () => ({ isMobile: false, isTablet: false });
   if (name === '@/hooks/use-toast') return { useToast: () => ({ toast }) };
-  if (name === '@/hooks/usePermissionAccess') return { useHasPermission: (permission) => state.permissions.includes(permission), useCanPerformAction: (module, action) => state.permissions.includes(`${module}.${action}`) };
+  if (name === '@/hooks/usePermissionAccess') return { useHasPermission: (permission) => state.permissions.includes(permission), useHasAnyPermission: (codes) => codes.some((code) => state.permissions.includes(code)), useCanPerformAction: (module, action) => state.permissions.includes(`${module}.${action}`) };
   if (name === 'react-router-dom') return { useLocation: () => ({ pathname: state.path, search: state.search }), useNavigate: () => (path) => state.navigations.push(path) };
   if (name === 'next-themes') return { useTheme: () => ({ setTheme: () => undefined }) };
   if (name === 'framer-motion') return { motion: proxy((tag) => tag), AnimatePresence: ({ children }) => children };
   if (name === 'lucide-react') return icons;
   if (name === '@/lib/utils') return { cn: (...parts) => parts.filter(Boolean).join(' ') };
+  if (name === '@/pages/reports/report-dates') return { localDateStamp: () => '2026-12-20' };
   if (name === '@/lib/user-localization') return { getUserLocalizationSnapshot: () => ({ timezone: 'UTC', locale: 'en-CA' }) };
   if (name === '@/lib/workspace-theme') return { syncLegacyThemeStorage: () => undefined, setDeviceFollowsSystemTheme: () => undefined };
   if (name === '@/lib/appearance-prefs') return { ACCENTS: [], readAppearancePrefs: () => ({ accent: 'blue', reduced: false, compact: false, live: true, quiet: 'off' }), updateAppearancePrefs: (patch) => ({ accent: 'blue', reduced: false, compact: false, live: true, quiet: 'off', ...patch }) };

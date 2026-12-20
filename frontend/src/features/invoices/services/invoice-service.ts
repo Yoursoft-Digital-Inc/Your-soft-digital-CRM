@@ -161,3 +161,51 @@ export async function printInvoicePdf(id: number | string, fileName?: string): P
     window.URL.revokeObjectURL(url);
   }, 60_000);
 }
+
+/**
+ * The server's reason an invoice action failed (e.g. "Invoice email delivery
+ * failed. SMTP credentials were rejected"), or `fallback` when there is none.
+ */
+export function invoiceErrorMessage(error: unknown, fallback: string): string {
+  const data = (error as { response?: { data?: { message?: unknown; error?: { message?: unknown } | unknown } } })?.response?.data;
+  const nested = data && typeof data.error === "object" && data.error ? (data.error as { message?: unknown }).message : undefined;
+  const message = typeof data?.message === "string" ? data.message : typeof nested === "string" ? nested : undefined;
+  return message && message.trim() ? message.trim() : fallback;
+}
+
+/**
+ * Payload for "Duplicate invoice", shared by the list menu and the detail
+ * page. The copy is issued today with the same payment term counted from
+ * today (copying the old due date made it overdue at once), and it has no
+ * invoice number so the server assigns the next one from its generator.
+ */
+export function buildDuplicateInvoicePayload(source: {
+  clientId: string;
+  invoiceDate?: string | null;
+  dueDate?: string | null;
+  currency?: string | null;
+  taxRate?: number | null;
+  discountAmount?: number | null;
+  notes?: string | null;
+  items: Array<{ description: string; quantity: number; unitPrice: number; amount: number }>;
+}, now: Date = new Date()): CreateInvoiceDto {
+  const issued = source.invoiceDate ? new Date(source.invoiceDate).getTime() : NaN;
+  const due = source.dueDate ? new Date(source.dueDate).getTime() : NaN;
+  const termMs = Number.isFinite(issued) && Number.isFinite(due) && due >= issued ? due - issued : 30 * 86400000;
+  return {
+    clientId: source.clientId,
+    invoiceDate: now.toISOString(),
+    dueDate: new Date(now.getTime() + termMs).toISOString(),
+    currency: (source.currency || "CAD") as CreateInvoiceDto["currency"],
+    taxRate: source.taxRate ?? undefined,
+    discountAmount: source.discountAmount || 0,
+    notes: source.notes ?? undefined,
+    items: source.items.map((item, index) => ({
+      description: item.description,
+      quantity: item.quantity,
+      unitPrice: item.unitPrice,
+      amount: item.amount,
+      sortOrder: index,
+    })),
+  } as CreateInvoiceDto;
+}

@@ -1,6 +1,7 @@
 jest.mock('../../src/config/database', () => ({ prisma: {
   role: { findFirst: jest.fn(), update: jest.fn(), delete: jest.fn() },
   rolePermission: { deleteMany: jest.fn() },
+  permission: { findMany: jest.fn().mockResolvedValue([]) },
 } }));
 jest.mock('../../src/modules/roles/roles.service', () => ({ rolesService: {
   create: jest.fn(), getMany: jest.fn(), getById: jest.fn(), update: jest.fn(), delete: jest.fn(),
@@ -108,5 +109,19 @@ describe('atomic role grant changes', () => {
     await expect(repository.update(roleId, 'tenant-b', { permissionIds: [] })).rejects.toThrow('access denied');
     expect(prisma.role.update).not.toHaveBeenCalled();
     expect(prisma.rolePermission.deleteMany).not.toHaveBeenCalled();
+  });
+
+  it('refuses to give a role a permission the caller does not have', async () => {
+    (prisma.permission.findMany as jest.Mock).mockResolvedValueOnce([{ code: PERMISSIONS.TENANTS_DELETE }]);
+    const { error } = await mutateRole('post', { name: 'Staff', permissionIds: [permissionId] }, [PERMISSIONS.ROLES_CREATE, PERMISSIONS.ROLES_ASSIGN_PERMISSIONS]);
+    expect(error).toMatchObject({ statusCode: 403 });
+    expect(rolesService.create).not.toHaveBeenCalled();
+  });
+
+  it('refuses any change to the built-in Owner role', async () => {
+    (prisma.role.findFirst as jest.Mock).mockResolvedValueOnce({ id: roleId, name: 'Owner', isSystemRole: true, permissions: [] });
+    const { error } = await mutateRole('put', { description: 'mine now' }, [PERMISSIONS.ROLES_UPDATE]);
+    expect(error).toMatchObject({ statusCode: 403 });
+    expect(rolesService.update).not.toHaveBeenCalled();
   });
 });

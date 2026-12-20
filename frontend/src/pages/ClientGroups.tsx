@@ -184,6 +184,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useCanPerformAction } from "@/hooks/usePermissionAccess";
 
 // ============================================
 // TYPES
@@ -374,6 +375,10 @@ type GroupActionProps = {
   onDuplicate: () => void;
   onEmail: () => void;
   onExportMembers: () => void;
+  /** Change actions show only for roles holding groups.create / update / delete. */
+  canCreate?: boolean;
+  canUpdate?: boolean;
+  canDelete?: boolean;
 };
 
 /** Row/card "⋯" menu. Member actions only appear when the API returned the member list. */
@@ -381,13 +386,13 @@ const groupMenuItems = (p: GroupActionProps) => {
   const members = Boolean(p.group.memberDetailsAvailable);
   return [
     { label: "View Details", icon: "eye", run: p.onClick },
-    ...(members ? [{ label: "Manage Members", icon: "users", run: p.onManageMembers }] : []),
-    { label: "Edit Group", icon: "edit", run: p.onEdit },
-    { label: "Duplicate", icon: "copy", run: p.onDuplicate },
+    ...(members && p.canUpdate !== false ? [{ label: "Manage Members", icon: "users", run: p.onManageMembers }] : []),
+    ...(p.canUpdate !== false ? [{ label: "Edit Group", icon: "edit", run: p.onEdit }] : []),
+    ...(p.canCreate !== false ? [{ label: "Duplicate", icon: "copy", run: p.onDuplicate }] : []),
     ...(members
       ? ["divider", { label: "Email Group", icon: "mail", run: p.onEmail }, { label: "Export Members", icon: "download", run: p.onExportMembers }]
       : []),
-    ...(!p.group.isDefault ? ["divider", { label: "Delete", icon: "trash", tone: "danger", run: p.onDelete }] : []),
+    ...(!p.group.isDefault && p.canDelete !== false ? ["divider", { label: "Delete", icon: "trash", tone: "danger", run: p.onDelete }] : []),
   ];
 };
 
@@ -540,19 +545,23 @@ const GroupTableRow = ({ index = 0, ...p }: GroupActionProps & { index?: number 
       <td className="lp-muted nowrap hide-md">{formatDate(group.createdAt)}</td>
       <td className="td-menu" onClick={(event) => event.stopPropagation()}>
         <span className="lp-acts">
-          <button
-            type="button"
-            className="icon-btn sm"
-            onClick={p.onManageMembers}
-            disabled={!group.memberDetailsAvailable}
-            aria-label={`Manage members of ${group.name}`}
-            data-tip={group.memberDetailsAvailable ? "Manage Members" : MEMBER_DETAILS_UNAVAILABLE}
-          >
-            <TplIcon name="users" size={16} />
-          </button>
-          <button type="button" className="icon-btn sm" onClick={p.onEdit} aria-label={`Edit ${group.name}`} data-tip="Edit">
-            <TplIcon name="edit" size={16} />
-          </button>
+          {p.canUpdate !== false ? (
+            <>
+              <button
+                type="button"
+                className="icon-btn sm"
+                onClick={p.onManageMembers}
+                disabled={!group.memberDetailsAvailable}
+                aria-label={`Manage members of ${group.name}`}
+                data-tip={group.memberDetailsAvailable ? "Manage Members" : MEMBER_DETAILS_UNAVAILABLE}
+              >
+                <TplIcon name="users" size={16} />
+              </button>
+              <button type="button" className="icon-btn sm" onClick={p.onEdit} aria-label={`Edit ${group.name}`} data-tip="Edit">
+                <TplIcon name="edit" size={16} />
+              </button>
+            </>
+          ) : null}
           <Menu label={`Actions for ${group.name}`} items={groupMenuItems(p)} />
         </span>
       </td>
@@ -942,8 +951,11 @@ const ManageMembersDialog = ({
                     : "hover:bg-soft border border-transparent"
                 )}
               >
+                {/* The row's onClick already toggles; stop the checkbox click from bubbling
+                    so one click doesn't toggle twice and cancel itself. */}
                 <Checkbox
                   checked={isSelected}
+                  onClick={(event) => event.stopPropagation()}
                   onCheckedChange={() => toggleMember(client.id)}
                   className="data-[state=checked]:bg-primary data-[state=checked]:border-primary"
                 />
@@ -1032,6 +1044,7 @@ const GroupDetailsDialog = ({
   onManageMembers,
   onEmail,
   onExportMembers,
+  canUpdate = true,
 }: {
   isOpen: boolean;
   onClose: () => void;
@@ -1040,6 +1053,7 @@ const GroupDetailsDialog = ({
   onManageMembers: () => void;
   onEmail: () => void;
   onExportMembers: () => void;
+  canUpdate?: boolean;
 }) => {
   const { isMobile } = useIsMobile();
   if (!group) return null;
@@ -1133,15 +1147,17 @@ const GroupDetailsDialog = ({
             <div className="zf-detail-main">
               <div className="flex items-center justify-between gap-2">
                 <p className="zf-detail-title">Members ({group.memberCount})</p>
-                <button
-                  type="button"
-                  onClick={onManageMembers}
-                  disabled={!group.memberDetailsAvailable}
-                  className="zf-btn zf-btn-secondary zf-btn-sm"
-                >
-                  <UserPlus size={13} />
-                  Manage
-                </button>
+                {canUpdate ? (
+                  <button
+                    type="button"
+                    onClick={onManageMembers}
+                    disabled={!group.memberDetailsAvailable}
+                    className="zf-btn zf-btn-secondary zf-btn-sm"
+                  >
+                    <UserPlus size={13} />
+                    Manage
+                  </button>
+                ) : null}
               </div>
               {!group.memberDetailsAvailable && (
                 <p className="zf-detail-sub">Member names and activity are unavailable from the group API.</p>
@@ -1230,10 +1246,12 @@ const GroupDetailsDialog = ({
             <Download size={15} />
             Export
           </button>
-          <button type="button" className="zf-btn zf-btn-primary" onClick={onEdit}>
-            <Pencil size={15} />
-            Edit Group
-          </button>
+          {canUpdate ? (
+            <button type="button" className="zf-btn zf-btn-primary" onClick={onEdit}>
+              <Pencil size={15} />
+              Edit Group
+            </button>
+          ) : null}
         </div>
       </div>
       <FormAside
@@ -1269,6 +1287,9 @@ const GroupDetailsDialog = ({
 
 const ClientGroupsPage = () => {
   const { toast } = useToast();
+  const canCreateGroups = useCanPerformAction("groups", "create");
+  const canUpdateGroups = useCanPerformAction("groups", "update");
+  const canDeleteGroups = useCanPerformAction("groups", "delete");
   const { isMobile, isTablet } = useIsMobile();
 
   // State
@@ -1651,6 +1672,9 @@ const ClientGroupsPage = () => {
     onDuplicate: () => void handleDuplicateGroup(group),
     onEmail: () => handleEmailGroup(group),
     onExportMembers: () => handleExportMembers(group),
+    canCreate: canCreateGroups,
+    canUpdate: canUpdateGroups,
+    canDelete: canDeleteGroups,
   });
 
   const sortOptions = [
@@ -1695,10 +1719,12 @@ const ClientGroupsPage = () => {
               Clear Filters
             </button>
           ) : null}
-          <button type="button" className="btn sm accent" onClick={handleCreateGroup}>
-            <Plus size={15} />
-            Create Group
-          </button>
+          {canCreateGroups ? (
+            <button type="button" className="btn sm accent" onClick={handleCreateGroup}>
+              <Plus size={15} />
+              Create Group
+            </button>
+          ) : null}
         </span>
       </div>
     );
@@ -1757,10 +1783,12 @@ const ClientGroupsPage = () => {
         <button type="button" className="btn outline" onClick={handleExportGroups}>
           <TplIcon name="download" size={17} /> Export
         </button>
-        <button type="button" className="btn outline" onClick={() => importInputRef.current?.click()}>
-          <TplIcon name="upload" size={17} /> Import
-        </button>
-        {!isMobile ? (
+        {canCreateGroups ? (
+          <button type="button" className="btn outline" onClick={() => importInputRef.current?.click()}>
+            <TplIcon name="upload" size={17} /> Import
+          </button>
+        ) : null}
+        {!isMobile && canCreateGroups ? (
           <button type="button" className="btn accent" onClick={handleCreateGroup}>
             <TplIcon name="plus" size={17} stroke={2.4} /> Create Group
           </button>
@@ -1846,7 +1874,7 @@ const ClientGroupsPage = () => {
         ) : null}
       </Card>
 
-      {isMobile && (
+      {isMobile && canCreateGroups && (
         <button
           type="button"
           onClick={handleCreateGroup}
@@ -1939,6 +1967,7 @@ const ClientGroupsPage = () => {
         }}
         onEmail={() => { if (currentGroup) handleEmailGroup(currentGroup); }}
         onExportMembers={() => { if (currentGroup) handleExportMembers(currentGroup); }}
+        canUpdate={canUpdateGroups}
       />
 
       <ManageMembersDialog

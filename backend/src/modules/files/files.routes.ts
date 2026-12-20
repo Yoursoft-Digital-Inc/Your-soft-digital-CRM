@@ -5,6 +5,8 @@ import { requirePermission } from '../../common/middleware/permission.middleware
 import { validate } from '../../common/middleware/validate.middleware';
 import { PERMISSIONS } from '../../common/constants/permissions';
 import { uploadSingle } from '../../common/middleware/multer.config';
+import { loadDataAccess } from '../../common/middleware/data-access.middleware';
+import { filesService } from './files.service';
 import {
     uploadFileSchema, updateFileSchema, fileQuerySchema, fileIdSchema,
     moveFileSchema, copyFileSchema, shareFileSchema, bulkActionSchema, bulkMoveSchema,
@@ -13,6 +15,12 @@ import {
 const router = Router();
 router.use(authenticate);
 router.use(loadEmployee);
+router.use(loadDataAccess);
+
+// Every /:id route: the file must be visible under the own-records rule (else 404).
+router.param('id', (req, _res, next, id: string) => {
+    filesService.assertFileAccess(id, req.context.tenantId, req.dataAccess).then(() => next(), next);
+});
 
 // ── Collection routes (must come before :id param routes) ──
 router.get('/storage',   requirePermission(PERMISSIONS.FILES_VIEW), filesController.getStorageAnalytics.bind(filesController));

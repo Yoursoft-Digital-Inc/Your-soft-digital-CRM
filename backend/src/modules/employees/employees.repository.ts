@@ -1,6 +1,6 @@
 import { Prisma } from '@prisma/client';
 import { prisma } from '../../config/database';
-import { BadRequestError } from '../../common/errors/HttpErrors';
+import { BadRequestError, NotFoundError } from '../../common/errors/HttpErrors';
 import {
     CreateEmployeeDto,
     UpdateEmployeeDto,
@@ -86,7 +86,7 @@ export class EmployeesRepository {
     async update(id: string, tenantId: string, data: UpdateEmployeeDto) {
         // Verify tenant ownership
         const existing = await prisma.employee.findFirst({ where: { id, tenantId } });
-        if (!existing) throw new Error('Employee not found or access denied');
+        if (!existing) throw new NotFoundError('Employee not found or access denied');
 
         if (data.roleId !== undefined) {
             const role = await prisma.role.findFirst({
@@ -165,7 +165,7 @@ export class EmployeesRepository {
     async delete(id: string, tenantId: string) {
         // Tenant-scoped delete
         const existing = await prisma.employee.findFirst({ where: { id, tenantId } });
-        if (!existing) throw new Error('Employee not found or access denied');
+        if (!existing) throw new NotFoundError('Employee not found or access denied');
         return prisma.employee.delete({ where: { id_tenantId: { id, tenantId } } });
     }
 }

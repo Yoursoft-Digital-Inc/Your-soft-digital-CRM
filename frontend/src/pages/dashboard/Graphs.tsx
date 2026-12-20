@@ -19,11 +19,11 @@ const RANGES = [
 export function RevenueCard({ d, series: all, deltas }: any) {
   const [range, setRange] = useState("year");
   const data = all[range];
-  const series = [{ name: "Revenue", values: data.revenue, color: "var(--accent)", fill: true }];
+  const series = [{ name: "Revenue (paid)", values: data.revenue, color: "var(--accent)", fill: true }];
   const total = sum(data.revenue);
   return (
     <Card className="rev-card" d={d}>
-      <CardHead title="Revenue overview" sub="Payments collected on invoices">
+      <CardHead title="Revenue (paid)" sub="Payments received on invoices">
         <Segmented size="sm" items={RANGES} value={range} onChange={setRange} label="Range" />
       </CardHead>
       <div className="rev-sum rv" style={{ "--i": 1 }}>
@@ -43,7 +43,7 @@ export function RevenueCard({ d, series: all, deltas }: any) {
         </div>
         <div className="legend">
           <span>
-            <i className="sw" style={{ background: "var(--accent)" }} /> Revenue
+            <i className="sw" style={{ background: "var(--accent)" }} /> Revenue (paid)
           </span>
         </div>
       </div>

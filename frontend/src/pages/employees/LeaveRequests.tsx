@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { localDateStamp } from "@/pages/reports/report-dates";
 import { endOfDay, endOfMonth, startOfDay, startOfMonth } from 'date-fns';
 import { useLocation } from 'react-router-dom';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
@@ -321,7 +322,7 @@ const LeaveRequestsPage: React.FC = () => {
     const url = window.URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `leave-requests-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.download = `leave-requests-${localDateStamp()}.csv`;
     link.click();
     window.URL.revokeObjectURL(url);
     toast.success(`Exported ${filteredRequests.length} leave request${filteredRequests.length === 1 ? '' : 's'}`);
@@ -329,6 +330,8 @@ const LeaveRequestsPage: React.FC = () => {
 
   const handleApprove = async (request: LeaveRequest) => {
     if (demoMode) return showDemoBlockedToast('Demo leave requests are read only');
+    if (isActionLoading) return;
+    if (!window.confirm(`Approve ${request.leaveType} leave for ${request.employeeName}?`)) return;
     setIsActionLoading(true);
     try {
       await reviewLeaveRequest(request.id, { status: 'approved' });
@@ -343,6 +346,8 @@ const LeaveRequestsPage: React.FC = () => {
 
   const handleReject = async (request: LeaveRequest) => {
     if (demoMode) return showDemoBlockedToast('Demo leave requests are read only');
+    if (isActionLoading) return;
+    if (!window.confirm(`Reject ${request.leaveType} leave for ${request.employeeName}?`)) return;
     setIsActionLoading(true);
     try {
       await reviewLeaveRequest(request.id, {

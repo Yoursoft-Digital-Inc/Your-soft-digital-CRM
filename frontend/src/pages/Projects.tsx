@@ -166,17 +166,23 @@ function jobMenu({
   onDelete,
   canUpdate,
   canDelete,
+  archived = false,
 }: {
   onView?: () => void;
   onEdit?: () => void;
   onDelete?: () => void;
   canUpdate?: boolean;
   canDelete?: boolean;
+  archived?: boolean;
 }) {
+  // On an archived job the same action restores it, so say so.
+  const archiveItem = archived
+    ? { label: "Restore", icon: "refresh", run: () => onDelete?.() }
+    : { label: "Archive", icon: "archive", tone: "danger", run: () => onDelete?.() };
   return [
     { label: "View Details", icon: "eye", run: () => onView?.() },
     ...(canUpdate ? [{ label: "Edit", icon: "pencil", run: () => onEdit?.() }] : []),
-    ...(canDelete ? ["divider", { label: "Archive", icon: "archive", tone: "danger", run: () => onDelete?.() }] : []),
+    ...(canDelete ? ["divider", archiveItem] : []),
   ];
 }
 
@@ -282,7 +288,7 @@ const ProjectRow = ({
               <Icon name="pencil" size={16} />
             </button>
           ) : null}
-          <Menu icon="dotsV" size={18} label={`Actions for ${project.name}`} items={jobMenu({ onView, onEdit, onDelete, canUpdate, canDelete })} />
+          <Menu icon="dotsV" size={18} label={`Actions for ${project.name}`} items={jobMenu({ onView, onEdit, onDelete, canUpdate, canDelete, archived: isArchivedProject(project) })} />
         </div>
       </td>
     </tr>
@@ -370,7 +376,7 @@ const ProjectCard = ({
             </small>
           </span>
           <span onClick={stop}>
-            <Menu icon="dotsV" size={18} label={`Actions for ${project.name}`} items={jobMenu({ onView, onEdit, onDelete, canUpdate, canDelete })} />
+            <Menu icon="dotsV" size={18} label={`Actions for ${project.name}`} items={jobMenu({ onView, onEdit, onDelete, canUpdate, canDelete, archived: isArchivedProject(project) })} />
           </span>
         </div>
 
@@ -457,7 +463,7 @@ const MobileJobCard = ({
       onView={onView}
       onDelete={onArchive}
       primaryLabel="View"
-      secondaryLabel="Archive"
+      secondaryLabel={isArchivedProject(project) ? "Restore" : "Archive"}
     >
       {content}
     </SwipeActionCard>
@@ -780,6 +786,7 @@ export default function ProjectsPage() {
   const [jobsTab, setJobsTab] = useState<JobsTab>("active");
   const [selectedProjects, setSelectedProjects] = useState<Set<string | number>>(new Set());
   const [pendingDelete, setPendingDelete] = useState<ProjectEntity | null>(null);
+  const [pendingRestore, setPendingRestore] = useState<ProjectEntity | null>(null);
   const [pendingStageAction, setPendingStageAction] = useState<PendingStageAction | null>(null);
   const [draggingProjectId, setDraggingProjectId] = useState<string | number | null>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -918,8 +925,10 @@ export default function ProjectsPage() {
           title: task.title.trim(),
           description: task.description?.trim() || "",
           priority: task.priority || "NORMAL",
-          offsetDays: Number.isFinite(Number(task.offsetDays)) ? Number(task.offsetDays) : index,
-          estimatedMinutes: Number.isFinite(Number(task.estimatedMinutes)) ? Number(task.estimatedMinutes) : undefined,
+          offsetDays: Number.isFinite(Number(task.offsetDays)) ? Math.max(0, Math.round(Number(task.offsetDays))) : index,
+          estimatedMinutes: Number.isFinite(Number(task.estimatedMinutes)) && Number(task.estimatedMinutes) > 0
+            ? Math.round(Number(task.estimatedMinutes))
+            : undefined,
         }))
         .filter((task) => task.title.length > 0);
       const payload = {
@@ -932,7 +941,7 @@ export default function ProjectsPage() {
           jobTemplate: true,
           templateName: template.name.trim(),
           defaultTimeline: template.defaultTimeline.trim(),
-          crewSize: Number.parseInt(template.crewSize, 10) || null,
+          crewSize: Number.parseInt(template.crewSize, 10) > 0 ? Number.parseInt(template.crewSize, 10) : null,
           templateTasks,
           templateDefaults: {
             projectType: template.projectType,
@@ -959,10 +968,15 @@ export default function ProjectsPage() {
   });
 
   const restoreMutation = useMutation({
-    mutationFn: (id: string | number) => updateProjectStatus(id, "ACTIVE" as never),
+    // Back to the status it had before it was archived (ACTIVE if unknown).
+    mutationFn: (project: ProjectEntity) => {
+      const previous = String(getProjectCustomFields(project).statusBeforeArchive || "").toUpperCase();
+      const status = previous && previous !== "ARCHIVED" ? previous : "ACTIVE";
+      return updateProjectStatus(project.id, status as never);
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["projects"] });
-      toast({ title: "Job restored", description: "The job was returned to Active Jobs." });
+      toast({ title: "Job restored", description: "The job is back with the status it had before it was archived." });
     },
     onError: () => {
       toast({ title: "Restore failed", description: "The job could not be restored.", variant: "destructive" });
@@ -1043,7 +1057,8 @@ export default function ProjectsPage() {
     priorityFilter !== "ALL" ||
     jobTypeFilter !== "ALL";
 
-  const metricsProjects = hasActiveFilters ? filteredProjects : allProjects;
+  // Templates are not jobs: keep them out of the job counts and totals.
+  const metricsProjects = (hasActiveFilters ? filteredProjects : allProjects).filter((project) => !isProjectTemplate(project));
   const totalContractValue = metricsProjects.reduce((sum, project) => sum + getContractValue(project), 0);
   const totalActualCost = metricsProjects.reduce((sum, project) => sum + getActualCost(project), 0);
   const totalGrossProfit = metricsProjects.reduce((sum, project) => sum + getGrossProfit(project), 0);
@@ -1088,8 +1103,10 @@ export default function ProjectsPage() {
     const targetStage = getStageOption(targetStageKey);
     if (!targetStage) {
       toast({
-        title: "Stage not ready",
-        description: "Project stages are still loading. Try again in a moment.",
+        title: stagesQuery.isError ? "Stages unavailable" : "Stage not ready",
+        description: stagesQuery.isError
+          ? "Project stages could not be loaded. Refresh the page to try again."
+          : "Project stages are still loading. Try again in a moment.",
         variant: "destructive",
       });
       return;
@@ -1155,8 +1172,8 @@ export default function ProjectsPage() {
   };
 
   const handleArchiveOrRestore = (project: ProjectEntity) => {
-    if (jobsTab === "archived") {
-      restoreMutation.mutate(project.id);
+    if (jobsTab === "archived" || isArchivedProject(project)) {
+      setPendingRestore(project);
       return;
     }
     setPendingDelete(project);
@@ -1220,7 +1237,7 @@ export default function ProjectsPage() {
                     <span className="chip sm accent">{getProjectJobType(template)}</span>
                   </td>
                   <td>{getTemplateTasks(template).length}</td>
-                  <td>{String(template.createdById || "Workspace")}</td>
+                  <td>{template.createdByName || "Workspace"}</td>
                   <td>{formatTimelineDate(template.updatedAt)}</td>
                   <td>
                     <div className="jobs-tpl-actions">
@@ -1630,7 +1647,7 @@ export default function ProjectsPage() {
                   type="number"
                   min={1}
                   value={templateForm.crewSize}
-                  onChange={(event) => setTemplateForm((prev) => ({ ...prev, crewSize: event.target.value }))}
+                  onChange={(event) => setTemplateForm((prev) => ({ ...prev, crewSize: event.target.value.replace(/^-/, "") }))}
                   className="rounded-md"
                 />
               </div>
@@ -1676,7 +1693,7 @@ export default function ProjectsPage() {
                           type="number"
                           min={0}
                           value={task.offsetDays ?? index}
-                          onChange={(event) => updateTemplateTask(index, { offsetDays: Number(event.target.value) })}
+                          onChange={(event) => updateTemplateTask(index, { offsetDays: Math.max(0, Number(event.target.value) || 0) })}
                           className="rounded-md"
                         />
                       </div>
@@ -1686,7 +1703,10 @@ export default function ProjectsPage() {
                           type="number"
                           min={0}
                           value={task.estimatedMinutes ?? ""}
-                          onChange={(event) => updateTemplateTask(index, { estimatedMinutes: Number(event.target.value) || undefined })}
+                          onChange={(event) => {
+                            const minutes = Number(event.target.value);
+                            updateTemplateTask(index, { estimatedMinutes: minutes > 0 ? minutes : undefined });
+                          }}
                           className="rounded-md"
                         />
                       </div>
@@ -1744,8 +1764,8 @@ export default function ProjectsPage() {
             <AlertDialogTitle>Archive roofing job?</AlertDialogTitle>
             <AlertDialogDescription>
               {pendingDelete
-                ? `${pendingDelete.name} will be removed from the active operations board. Historical financials and activity will remain in the system.`
-                : "This job will be removed from the active operations board."}
+                ? `${pendingDelete.name} will be archived, not deleted: it leaves the active board and is left out of reports, and its financials and activity are kept. You can restore it any time from the Archived tab.`
+                : "This job will be archived, not deleted. You can restore it any time from the Archived tab."}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -1755,6 +1775,31 @@ export default function ProjectsPage() {
               onClick={() => pendingDelete && archiveMutation.mutate(pendingDelete.id)}
             >
               {archiveMutation.isPending ? "Archiving..." : "Archive Job"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={Boolean(pendingRestore)} onOpenChange={(open) => (!open ? setPendingRestore(null) : undefined)}>
+        <AlertDialogContent className="rounded-md">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Restore roofing job?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {pendingRestore
+                ? `${pendingRestore.name} will be returned to Active Jobs.`
+                : "This job will be returned to Active Jobs."}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="rounded-md">Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="rounded-md"
+              onClick={() => {
+                if (pendingRestore) restoreMutation.mutate(pendingRestore);
+                setPendingRestore(null);
+              }}
+            >
+              {restoreMutation.isPending ? "Restoring..." : "Restore Job"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

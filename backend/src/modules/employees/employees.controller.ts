@@ -1,3 +1,4 @@
+import { assertCanGrantRole, assertCanChangeEmployeeRole, assertCanManageAccount, touchesAccountIdentity } from '../../common/utils/role-guard';
 import { Request, Response, NextFunction } from 'express';
 import { employeesService } from './employees.service';
 import { sendSuccess, sendCreated, sendNoContent } from '../../common/utils/responseFormatter';
@@ -8,6 +9,7 @@ import { ErrorCodes } from '../../common/errors/errorCodes';
 export class EmployeesController {
     async create(req: Request, res: Response, next: NextFunction): Promise<void> {
         try {
+            await assertCanGrantRole(req, req.context.tenantId, req.body?.roleId);
             const emp = await employeesService.create(req.context.tenantId, sanitizeBody(req.body));
             sendCreated(res, emp, 'Employee created');
         } catch (e) { next(e); }
@@ -44,6 +46,12 @@ export class EmployeesController {
 
     async update(req: Request, res: Response, next: NextFunction): Promise<void> {
         try {
+            if (req.body?.roleId) {
+                await assertCanChangeEmployeeRole(req, req.context.tenantId, { employeeId: req.params.id }, req.body.roleId);
+            }
+            if (touchesAccountIdentity(req.body)) {
+                await assertCanManageAccount(req, req.context.tenantId, { employeeId: req.params.id });
+            }
             const emp = await employeesService.update(req.params.id, req.context.tenantId, sanitizeBody(req.body));
             sendSuccess(res, emp, 'Employee updated');
         } catch (e) { next(e); }
@@ -98,6 +106,7 @@ export class EmployeesController {
 
     async delete(req: Request, res: Response, next: NextFunction): Promise<void> {
         try {
+            await assertCanManageAccount(req, req.context.tenantId, { employeeId: req.params.id });
             await employeesService.delete(req.params.id, req.context.tenantId);
             sendNoContent(res);
         } catch (e) { next(e); }

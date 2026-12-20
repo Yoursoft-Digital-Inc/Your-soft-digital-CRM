@@ -95,7 +95,7 @@ export function KpiRow({ cards, className }: { cards: KpiCard[]; className?: str
                 {c.label}
               </span>
               <strong className="dk-val rv" style={{ "--i": 1 }}>
-                {c.display != null ? c.display : <CountUp value={c.value} format={(n) => (c.fmt ?? intFmt)(Math.round(n))} delay={i * 80} />}
+                {c.display != null ? c.display : <CountUp value={c.value} format={(n: number) => (c.fmt ?? intFmt)(Math.round(n))} delay={i * 80} />}
               </strong>
               {c.note ? (
                 <small className="dk-note rv" style={{ "--i": 2 }}>

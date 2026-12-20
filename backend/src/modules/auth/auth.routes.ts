@@ -9,7 +9,6 @@ import socialAuthRoutes from './social-auth.routes';
 import { twoStepSchema } from './two-step.service';
 import {
   loginSchema,
-  registerSchema,
   signupOtpSendSchema,
   signupOtpVerifySchema,
   signupSchema,
@@ -85,12 +84,14 @@ router.post(
  *     summary: Register new user and tenant
  *     tags: [Auth]
  */
-router.post(
-  '/register',
-  registerRateLimiter,
-  validate(registerSchema),
-  authController.register.bind(authController)
-);
+// The old /register path created a company and Owner without checking the
+// email or phone OTP. New companies are created only through /signup, which does.
+router.post('/register', (_req, res) => {
+  res.status(410).json({
+    success: false,
+    error: { code: 'REGISTER_REMOVED', message: 'Use POST /auth/signup with a verified OTP to create an account.' },
+  });
+});
 
 router.post(
   '/signup/otp/send',

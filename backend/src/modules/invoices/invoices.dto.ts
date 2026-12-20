@@ -42,6 +42,9 @@ export interface InvoiceResponseDto {
     amountDue: number;
     notes: string | null;
     terms: string | null;
+    billingAddress: { address: string | null; city: string | null; province: string | null; postalCode: string | null } | null;
+    /** Same value, under the name the invoice form and detail page read. */
+    clientAddress: InvoiceResponseDto['billingAddress'];
     items: InvoiceItemDto[];
     payments: Array<{
         id: string;
@@ -81,6 +84,12 @@ type InvoiceWithRelations = Invoice & {
     }[];
 };
 
+function storedBillingAddress(value: unknown): InvoiceResponseDto['billingAddress'] {
+    return value && typeof value === 'object' && !Array.isArray(value)
+        ? value as InvoiceResponseDto['billingAddress']
+        : null;
+}
+
 export function toInvoiceResponseDto(inv: InvoiceWithRelations): InvoiceResponseDto {
     return {
         id: inv.id,
@@ -113,6 +122,8 @@ export function toInvoiceResponseDto(inv: InvoiceWithRelations): InvoiceResponse
         amountDue: Number(inv.amountDue),
         notes: inv.notes,
         terms: inv.terms,
+        billingAddress: storedBillingAddress(inv.billingAddress),
+        clientAddress: storedBillingAddress(inv.billingAddress),
         items: (inv.items || []).map((i) => ({
             description: i.description,
             quantity: Number(i.quantity),

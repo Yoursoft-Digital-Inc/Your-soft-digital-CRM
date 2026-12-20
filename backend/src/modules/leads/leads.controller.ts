@@ -291,9 +291,9 @@ export class LeadsController {
   async bulkUpdateStatus(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const tenantId = req.context.tenantId;
-      const { leadIds, status } = req.body;
+      const { leadIds, status, closureReason } = req.body;
 
-      const count = await leadsManager.bulkUpdateLeadStatus(req, leadIds, tenantId, status);
+      const count = await leadsManager.bulkUpdateLeadStatus(req, leadIds, tenantId, status, closureReason);
 
       sendSuccess(res, { updatedCount: count }, `${count} leads updated`);
     } catch (error) {

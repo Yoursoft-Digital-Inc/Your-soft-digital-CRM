@@ -285,7 +285,10 @@ export const projectWizardSchema = z
     // Step 3
     roofType: z.string().trim().min(1, "Roof type is required"),
     currentRoofMaterial: optionalString,
-    roofSquares: numeric.refine((value) => typeof value === "number" && value > 0, "Roof squares is required"),
+    roofSquares: numeric.superRefine((value, ctx) => {
+      if (value === undefined) ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Roof squares is required" });
+      else if (value <= 0) ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Roof squares must be greater than 0" });
+    }),
     roofPitch: optionalString,
     stories: z.string().trim().min(1, "Stories is required"),
     existingLayers: optionalString,
@@ -322,7 +325,10 @@ export const projectWizardSchema = z
     insuranceNotes: optionalString,
 
     // Step 5
-    contractValue: numeric.refine((value) => typeof value === "number" && value >= 0, "Contract value is required"),
+    contractValue: numeric.superRefine((value, ctx) => {
+      if (value === undefined) ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Contract value is required" });
+      else if (value < 0) ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Contract value must be 0 or greater" });
+    }),
     estimatedMaterialCost: currencyValue,
     estimatedLaborCost: currencyValue,
     estimatedOtherCosts: currencyValue,
@@ -411,6 +417,18 @@ export const projectWizardSchema = z
 
     if (values.permitRequired && !values.permitStatus) {
       ctx.addIssue({ path: ["permitStatus"], code: z.ZodIssueCode.custom, message: "Permit status is required" });
+    }
+
+    if (values.permitRequired && values.permitPulledDate && values.permitApprovedDate) {
+      const pulled = new Date(values.permitPulledDate);
+      const approved = new Date(values.permitApprovedDate);
+      if (!Number.isNaN(pulled.getTime()) && !Number.isNaN(approved.getTime()) && approved < pulled) {
+        ctx.addIssue({
+          path: ["permitApprovedDate"],
+          code: z.ZodIssueCode.custom,
+          message: "Approval date can't be before the date the permit was pulled",
+        });
+      }
     }
 
     const insuranceRequired = values.isInsuranceJob || values.projectType === "INSURANCE_CLAIM";

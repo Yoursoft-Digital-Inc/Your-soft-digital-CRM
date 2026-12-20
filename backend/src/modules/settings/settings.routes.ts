@@ -72,7 +72,8 @@ router.post(
 );
 
 router.get('/notifications', requirePermission(PERMISSIONS.NOTIFICATIONS_VIEW), settingsController.getNotifications.bind(settingsController));
-router.put('/notifications', requirePermission(PERMISSIONS.NOTIFICATIONS_MANAGE), validate(updateNotificationSettingsSchema), settingsController.updateNotifications.bind(settingsController));
+// Company-wide settings: notifications.manage alone (held by every Employee for their own inbox) is not enough.
+router.put('/notifications', requirePermission(PERMISSIONS.SETTINGS_UPDATE), validate(updateNotificationSettingsSchema), settingsController.updateNotifications.bind(settingsController));
 
 router.get('/security', requirePermission(PERMISSIONS.SETTINGS_VIEW), settingsController.getSecurity.bind(settingsController));
 router.post('/security/two-step/start', requirePermission(PERMISSIONS.SETTINGS_UPDATE), rateLimiter({ windowMs: 15 * 60 * 1000, max: 5 }), async (req, res, next) => {

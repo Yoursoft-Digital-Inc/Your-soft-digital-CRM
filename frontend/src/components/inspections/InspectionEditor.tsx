@@ -318,6 +318,9 @@ function createInitialForm(inspection?: InspectionEntity | null, lockedLeadId?: 
     if (!inspection) {
         return {
             ...EMPTY_FORM,
+            // Now, in the user's local time (the constant held a UTC value
+            // captured when the module loaded).
+            inspectionDate: normalizeDateTimeLocal(new Date().toISOString()),
             sourceType: lockedLeadId ? "lead" : lockedClientId ? "client" : "lead",
             leadId: lockedLeadId || "",
             clientId: lockedClientId || "",

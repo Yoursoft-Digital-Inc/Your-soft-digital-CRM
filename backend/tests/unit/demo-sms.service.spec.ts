@@ -44,7 +44,11 @@ const twilioConfig = config.twilio as unknown as Record<string, unknown>;
 const originalTwilioConfig = { ...twilioConfig };
 
 const baseRequest = (overrides: Partial<DemoRequest> = {}): DemoRequest => ({
+  meetingCalendarUid: null,
+  meetingOrganizerEmail: null,
+  salesConfirmationSentAt: null,
   id: 'demo-request-1',
+  meetingUrl: null,
   publicToken: '11111111-1111-4111-8111-111111111111',
   firstName: 'Avery',
   lastName: 'Contractor',

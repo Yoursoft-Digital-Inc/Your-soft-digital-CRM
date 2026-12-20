@@ -89,6 +89,19 @@ export function setAuthSession(session: AuthSessionInput): void {
   dispatchAccessUpdated();
 }
 
+/** Store a rotated token pair from /auth/refresh without touching the cached user/permissions. */
+export function updateStoredTokens(accessToken: string, refreshToken?: string): void {
+  localStorage.setItem(AUTH_STORAGE_KEYS.accessToken, accessToken);
+  localStorage.setItem(AUTH_STORAGE_KEYS.legacyToken, accessToken);
+  if (refreshToken) {
+    localStorage.setItem(AUTH_STORAGE_KEYS.refreshToken, refreshToken);
+  }
+}
+
+export function getRefreshToken(): string | null {
+  return localStorage.getItem(AUTH_STORAGE_KEYS.refreshToken);
+}
+
 /** Stores a refreshed access context. Listeners (branding, badges, notifications)
  * refetch on the update event, so it only fires when something really changed. */
 export function updateStoredAccessContext(context: StoredAccessContext): void {

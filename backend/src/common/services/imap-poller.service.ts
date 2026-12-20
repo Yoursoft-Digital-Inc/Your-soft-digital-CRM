@@ -1,5 +1,6 @@
 import { imapService } from './imap.service';
 import { mailboxRepository } from '../../modules/emails/mailbox.repository';
+import { withAdvisoryLock } from '../utils/advisory-lock';
 
 class ImapPollerService {
     private interval: ReturnType<typeof setInterval> | null = null;
@@ -32,25 +33,30 @@ class ImapPollerService {
         this.polling = true;
 
         try {
-            const mailboxes = await mailboxRepository.listUsersWithImapConfigured();
-
-            for (const mailbox of mailboxes) {
-                try {
-                    await imapService.fetchNewEmails(mailbox.tenantId, mailbox.userId, {
-                        host: mailbox.imap.host,
-                        port: mailbox.imap.port || 993,
-                        user: mailbox.imap.user,
-                        pass: mailbox.imap.pass,
-                        encryption: mailbox.imap.encryption,
-                    });
-                } catch (err: any) {
-                    console.error(`⚠️ IMAP poll failed for user ${mailbox.userId}:`, err.message);
-                }
-            }
+            // Only one API process polls at a time (Postgres advisory lock).
+            await withAdvisoryLock('imap-poller', () => this._pollMailboxes(), { timeoutMs: 15 * 60 * 1000 });
         } catch (err: any) {
             console.error('IMAP poll cycle error:', err.message);
         } finally {
             this.polling = false;
+        }
+    }
+
+    private async _pollMailboxes() {
+        const mailboxes = await mailboxRepository.listUsersWithImapConfigured();
+
+        for (const mailbox of mailboxes) {
+            try {
+                await imapService.fetchNewEmails(mailbox.tenantId, mailbox.userId, {
+                    host: mailbox.imap.host,
+                    port: mailbox.imap.port || 993,
+                    user: mailbox.imap.user,
+                    pass: mailbox.imap.pass,
+                    encryption: mailbox.imap.encryption,
+                });
+            } catch (err: any) {
+                console.error(`⚠️ IMAP poll failed for user ${mailbox.userId}:`, err.message);
+            }
         }
     }
 

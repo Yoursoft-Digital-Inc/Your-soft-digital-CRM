@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { localDateStamp } from "@/pages/reports/report-dates";
+import { getGeneralSettings } from "@/features/settings/services/settings-service";
 import { Link, useLocation } from "react-router-dom";
 import {
   Area,
@@ -93,10 +95,10 @@ function samplePeriodInRange(period: string, from?: string, to?: string) {
   );
 }
 
-function formatMoney(value: number) {
+function formatMoney(value: number, currency = "CAD") {
   return new Intl.NumberFormat("en-CA", {
     style: "currency",
-    currency: "CAD",
+    currency,
     maximumFractionDigits: 0,
   }).format(value);
 }
@@ -137,7 +139,7 @@ function downloadRows(rows: (string | number)[][]) {
   );
   const link = document.createElement("a");
   link.href = url;
-  link.download = `sales-permissions-${new Date().toISOString().slice(0, 10)}.csv`;
+  link.download = `sales-permissions-${localDateStamp()}.csv`;
   document.body.appendChild(link);
   link.click();
   link.remove();
@@ -150,6 +152,19 @@ export default function SalesPermissionsPage() {
   const canExportAnalytics = useCanPerformAction("analytics", "export");
   const rolesPath = demo ? "/demo/roles" : "/roles";
   const analyticsPath = demo ? "/demo/analytics" : "/analytics";
+  // Money in the workspace's own currency (was always CAD).
+  const [currency, setCurrency] = useState("CAD");
+  useEffect(() => {
+    let cancelled = false;
+    getGeneralSettings()
+      .then((settings) => {
+        const code = String(settings?.currency || "").toUpperCase();
+        if (!cancelled && /^[A-Z]{3}$/.test(code)) setCurrency(code);
+      })
+      .catch(() => undefined);
+    return () => { cancelled = true; };
+  }, []);
+  const money = useCallback((value: number) => formatMoney(value, currency), [currency]);
   const [preset, setPreset] = useState<DatePreset>("all");
   const [customFrom, setCustomFrom] = useState("");
   const [customTo, setCustomTo] = useState("");
@@ -195,7 +210,9 @@ export default function SalesPermissionsPage() {
           getRevenueOverTime(filters),
           getSalesReps(),
         ]),
-        Promise.all([
+        // Each part loads on its own, so one failing request no longer hides
+        // the roles and employees that did load.
+        Promise.allSettled([
           demo
             ? api
                 .get("/roles")
@@ -235,18 +252,31 @@ export default function SalesPermissionsPage() {
       setReps([]);
       setTrend([]);
     }
-    if (accessResult.value) {
-      const [nextRoles, nextEmployees, nextPermissions] = accessResult.value;
-      setRoles(nextRoles);
-      setEmployees(nextEmployees);
-      setPermissions(nextPermissions);
-    } else {
+    const [rolesPart, employeesPart, permissionsPart] = (accessResult.value ?? []) as Partial<[
+      PromiseSettledResult<ApiRole[]>,
+      PromiseSettledResult<ApiEmployee[]>,
+      PromiseSettledResult<ApiPermission[]>,
+    ]>;
+    const loaded = <T,>(part: PromiseSettledResult<T> | undefined): T | null =>
+      part && part.status === "fulfilled" && Array.isArray(part.value) ? part.value : null;
+    const nextRoles = loaded(rolesPart);
+    const nextEmployees = loaded(employeesPart);
+    const nextPermissions = loaded(permissionsPart);
+    setRoles(nextRoles ?? []);
+    setEmployees(nextEmployees ?? []);
+    setPermissions(nextPermissions ?? []);
+    const missing = [
+      !nextRoles && "roles",
+      !nextEmployees && "employees",
+      !nextPermissions && "permissions",
+    ].filter(Boolean);
+    if (missing.length) {
+      const reason = [rolesPart, employeesPart, permissionsPart]
+        .map((part) => (part && part.status === "rejected" ? (part.reason as Error)?.message : ""))
+        .find(Boolean);
       setAccessError(
-        "Role and employee details are unavailable for this workspace.",
+        `Could not load ${missing.join(", ")}${reason ? ` (${reason})` : ""}. Refresh to try again.`,
       );
-      setRoles([]);
-      setEmployees([]);
-      setPermissions([]);
     }
     setLoading(false);
   }, [demo, filters]);
@@ -359,7 +389,7 @@ export default function SalesPermissionsPage() {
         [
           "Sales Rep",
           "Role",
-          "Revenue (CAD)",
+          `Revenue (${currency})`,
           "Deals Won",
           "Win Rate (%)",
           "Access Level",
@@ -527,7 +557,7 @@ export default function SalesPermissionsPage() {
           {[
             {
               label: "Total Revenue",
-              value: formatMoney(metrics.revenue),
+              value: money(metrics.revenue),
               icon: TrendingUp,
               tone: "violet",
             },
@@ -612,13 +642,13 @@ export default function SalesPermissionsPage() {
                       tick={{ fill: "#929ab0", fontSize: 12 }}
                     />
                     <YAxis
-                      tickFormatter={(value: number) => formatMoney(value)}
+                      tickFormatter={(value: number) => money(value)}
                       tickLine={false}
                       axisLine={false}
                       tick={{ fill: "#929ab0", fontSize: 12 }}
                     />
                     <Tooltip
-                      formatter={(value: number) => formatMoney(value)}
+                      formatter={(value: number) => money(value)}
                     />
                     <Bar
                       dataKey="revenue"
@@ -660,13 +690,13 @@ export default function SalesPermissionsPage() {
                       tick={{ fill: "#929ab0", fontSize: 12 }}
                     />
                     <YAxis
-                      tickFormatter={(value: number) => formatMoney(value)}
+                      tickFormatter={(value: number) => money(value)}
                       tickLine={false}
                       axisLine={false}
                       tick={{ fill: "#929ab0", fontSize: 12 }}
                     />
                     <Tooltip
-                      formatter={(value: number) => formatMoney(value)}
+                      formatter={(value: number) => money(value)}
                     />
                     <Area
                       type="monotone"
@@ -721,7 +751,7 @@ export default function SalesPermissionsPage() {
                         }}
                       />
                     </div>
-                    <b>{formatMoney(revenue)}</b>
+                    <b>{money(revenue)}</b>
                   </div>
                 ))}
               </div>
@@ -819,7 +849,7 @@ export default function SalesPermissionsPage() {
                         </span>
                       </td>
                       <td>{access.roleName}</td>
-                      <td>{formatMoney(rep.revenue)}</td>
+                      <td>{money(rep.revenue)}</td>
                       <td>{rep.wonProjects}</td>
                       <td>{Math.round(rep.winRate)}%</td>
                       <td>

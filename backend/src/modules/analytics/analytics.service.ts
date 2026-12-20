@@ -1,4 +1,4 @@
-import { analyticsRepository } from './analytics.repository';
+import { analyticsRepository, type AnalyticsDateRange } from './analytics.repository';
 import {
     AnalyticsQueryDto,
     DashboardStatsDto,
@@ -78,8 +78,8 @@ export class AnalyticsService {
     /**
      * Pipeline health — lead distribution across statuses with value sums.
      */
-    async getPipelineHealth(tenantId: string): Promise<PipelineHealthDto> {
-        return analyticsRepository.getPipelineHealth(tenantId);
+    async getPipelineHealth(tenantId: string, range?: AnalyticsDateRange): Promise<PipelineHealthDto> {
+        return analyticsRepository.getPipelineHealth(tenantId, range);
     }
 
     /**
@@ -125,8 +125,12 @@ export class AnalyticsService {
     /**
      * Overview KPIs — Project-based deal metrics (last 12 months).
      */
-    async getOverviewKPIs(tenantId: string) {
-        return analyticsRepository.getOverviewKPIs(tenantId);
+    async getOverviewKPIs(tenantId: string, range?: AnalyticsDateRange) {
+        return analyticsRepository.getOverviewKPIs(tenantId, range);
+    }
+
+    async getTopOpenDeals(tenantId: string, limit?: number) {
+        return analyticsRepository.getTopOpenDeals(tenantId, limit);
     }
 
     /**
@@ -146,8 +150,8 @@ export class AnalyticsService {
     /**
      * Team Performance — per-rep breakdown from projects.
      */
-    async getTeamPerformance(tenantId: string) {
-        return analyticsRepository.getTeamPerformance(tenantId);
+    async getTeamPerformance(tenantId: string, range?: AnalyticsDateRange) {
+        return analyticsRepository.getTeamPerformance(tenantId, range);
     }
 }
 

@@ -23,14 +23,14 @@ import { estimatorSteps, media } from "@/data/siteContent";
 const techCards = [
   {
     title: "Address-first intake",
-    description: "The workflow begins at the property location so the estimate story feels fast and effortless for reps and homeowners.",
+    description: "Start from the property address. Your rep and the homeowner see a roof estimate without a site visit first.",
     icon: MapPin,
     tone: "text-brand-cyan",
     bg: "bg-brand-cyan/10",
   },
   {
     title: "Roof data analysis",
-    description: "ZODO frames the AI layer around roof and property context that matters to the estimating workflow.",
+    description: "ZODO reads the roof and property details that matter for pricing: size, pitch and complexity.",
     icon: BrainCircuit,
     tone: "text-brand-orange",
     bg: "bg-brand-orange/10",
@@ -166,11 +166,11 @@ export default function AIEstimatorPage() {
                 <div>
                   <div className="inline-flex items-center gap-2 rounded-full border border-brand-cyan/20 bg-brand-cyan/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-brand-cyan">
                     <Calculator className="h-3.5 w-3.5" />
-                    Preview workflow
+                    Sample estimate
                   </div>
                   <h2 className="mt-5 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">{addressSummary}</h2>
                   <p className="mt-3 text-sm leading-7 text-muted-foreground">
-                    ZODO turns this property into a live estimate draft with scope, pricing direction, and next-step sales movement.
+                    Example figures only, not a quote for this address. In ZODO, your team builds the real estimate for this property from its measurements.
                   </p>
                 </div>
 
@@ -313,7 +313,7 @@ export default function AIEstimatorPage() {
         <SectionShell className="max-w-5xl">
           <LeadCaptureForm
             title="Request an address-based estimate walkthrough"
-            description="Use this form to turn estimator interest into a real sales conversation. The property address is included so the team can continue the workflow."
+            description="Tell us about the property and we will walk you through an address-based estimate. The address you entered is included so we can start from it."
             submitLabel="Request Estimate"
             requestType="estimate"
             initialAddress={previewAddress}

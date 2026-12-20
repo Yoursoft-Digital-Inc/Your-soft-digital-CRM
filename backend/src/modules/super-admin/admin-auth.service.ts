@@ -113,8 +113,13 @@ export class AdminAuthService {
         const count = await prisma.superAdmin.count();
         if (count > 0) return;
 
-        const email = process.env.SUPER_ADMIN_EMAIL || 'admin@zodo.ca';
-        const password = process.env.SUPER_ADMIN_PASSWORD || 'Admin@2026!';
+        const email = process.env.SUPER_ADMIN_EMAIL?.trim() || 'admin@zodo.ca';
+        const password = process.env.SUPER_ADMIN_PASSWORD;
+        // Fail closed: never seed a super admin with a password known from the source code.
+        if (!password) {
+            logger.warn('[AdminAuth] No super admin exists and SUPER_ADMIN_PASSWORD is not set; skipping seed');
+            return;
+        }
         const hash = await bcrypt.hash(password, config.bcrypt.rounds);
 
         await prisma.superAdmin.create({

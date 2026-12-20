@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { localDateStamp } from "@/pages/reports/report-dates";
 import { format } from 'date-fns';
 import { Avatar, Card, Checkbox as TplCheckbox, Chip, Menu, Ring } from '@/components/planora/tpl/ui';
 import Illustration from '@/components/planora/tpl/Illustrations';
@@ -36,7 +37,6 @@ import {
   SwipeActionCard,
   usePullToRefresh,
 } from '@/features/clients/components/responsive-helpers';
-import { getStoredEmployee, isStoredEmployeeAdmin } from '@/features/auth/lib/auth-storage';
 import { getDepartments, getEmployees } from '@/features/users';
 import { isDemoPath } from '@/features/demo/demo-safety';
 import { demoEmployees } from '@/features/demo/demo-data';
@@ -156,6 +156,9 @@ const normalizeEmploymentType = (value?: string | null): EmploymentType => {
 };
 
 const normalizeEmployeeStatus = (value?: string | null, isActive?: boolean): EmployeeStatus => {
+  // A suspended membership (isActive false) keeps its old employmentStatus; it must
+  // not be shown or counted as Active.
+  if (isActive === false) return 'inactive';
   const normalized = value?.trim().toLowerCase();
   if (
     normalized === 'active'
@@ -166,7 +169,7 @@ const normalizeEmployeeStatus = (value?: string | null, isActive?: boolean): Emp
     return normalized;
   }
 
-  return isActive === false ? 'inactive' : 'active';
+  return 'active';
 };
 
 const parseSkills = (value?: string) =>
@@ -191,7 +194,7 @@ const buildEmployeePayload = (data: EmployeeFormPayload, departmentName?: string
   firstName: normalizeWhitespace(data.firstName),
   lastName: normalizeWhitespace(data.lastName),
   email: normalizeEmailAddress(data.email),
-  phone: data.phone.trim(),
+  phone: data.phone.trim() || null,
   department: departmentName || null,
   position: data.position.trim(),
   hireDate: data.joinDate ? new Date(`${data.joinDate}T00:00:00.000Z`).toISOString() : null,
@@ -257,8 +260,9 @@ const EmployeeDirectoryCard = ({
   selected: boolean;
   onSelect: (selected: boolean) => void;
   onView: (employee: Employee) => void;
-  onEdit: (employee: Employee) => void;
-  onDelete: (employee: Employee) => void;
+  /** Left out when the role cannot edit / delete employees. */
+  onEdit?: (employee: Employee) => void;
+  onDelete?: (employee: Employee) => void;
 }) => {
   const fullName = `${employee.firstName} ${employee.lastName}`.trim() || 'Unnamed employee';
   const status = getEmployeeStatusConfig(employee.status);
@@ -295,9 +299,8 @@ const EmployeeDirectoryCard = ({
             label={`Actions for ${fullName}`}
             items={[
               { label: 'View Profile', icon: 'eye', run: () => onView(employee) },
-              { label: 'Edit Employee', icon: 'pencil', run: () => onEdit(employee) },
-              'divider',
-              { label: 'Delete', icon: 'trash', tone: 'danger', run: () => onDelete(employee) },
+              ...(onEdit ? [{ label: 'Edit Employee', icon: 'pencil', run: () => onEdit(employee) }] : []),
+              ...(onDelete ? ['divider', { label: 'Delete', icon: 'trash', tone: 'danger', run: () => onDelete(employee) }] : []),
             ]}
           />
         </span>
@@ -532,8 +535,15 @@ const AllEmployeesPage: React.FC = () => {
   const { pathname } = useLocation();
   const demoMode = isDemoPath(pathname);
   const { isMobile } = useIsMobile();
-  const isAdminUser = demoMode || isStoredEmployeeAdmin(getStoredEmployee());
+  // Gate on the employees.view permission (what the server checks), not on the
+  // role being literally named Owner/Admin, so a Manager given access can open it.
+  const canViewEmployees = useCanPerformAction('employees', 'view');
+  const isAdminUser = demoMode || canViewEmployees;
   const canCreateEmployee = useCanPerformAction('employees', 'create');
+  const productionCanUpdateEmployee = useCanPerformAction('employees', 'update');
+  const productionCanDeleteEmployee = useCanPerformAction('employees', 'delete');
+  const canUpdateEmployee = demoMode || productionCanUpdateEmployee;
+  const canDeleteEmployee = demoMode || productionCanDeleteEmployee;
   const [searchParams] = useSearchParams();
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [departments, setDepartments] = useState<Department[]>([]);
@@ -824,10 +834,12 @@ const AllEmployeesPage: React.FC = () => {
     const department = departments.find((item) => item.id === data.departmentId);
     const payload = buildEmployeePayload(data, department?.name);
 
-    if (data.portalEmail && data.portalPassword && !editingEmployee) {
+    // The crew portal login defaults to the Basic Info email when no separate portal email is given.
+    const portalEmail = data.portalEmail?.trim() || data.email;
+    if (portalEmail && data.portalPassword && !editingEmployee) {
       try {
         await api.post('/employees/create-portal-access', {
-          email: normalizeEmailAddress(data.portalEmail),
+          email: normalizeEmailAddress(portalEmail),
           password: data.portalPassword,
           phone: payload.phone,
           firstName: payload.firstName,
@@ -903,7 +915,7 @@ const AllEmployeesPage: React.FC = () => {
     const url = window.URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `employees-${new Date().toISOString().split('T')[0]}.csv`;
+    link.download = `employees-${localDateStamp()}.csv`;
     link.click();
     window.URL.revokeObjectURL(url);
 
@@ -985,9 +997,11 @@ const AllEmployeesPage: React.FC = () => {
                   <button type="button" className="btn outline sm" onClick={handleExport}>
                     <Icon name="download" size={15} /> Export
                   </button>
-                  <button type="button" className="btn sm tm-danger" onClick={handleBulkDelete}>
-                    <Icon name="trash" size={15} /> Delete
-                  </button>
+                  {canDeleteEmployee ? (
+                    <button type="button" className="btn sm tm-danger" onClick={handleBulkDelete}>
+                      <Icon name="trash" size={15} /> Delete
+                    </button>
+                  ) : null}
                 </div>
               </div>
             )}
@@ -1010,8 +1024,8 @@ const AllEmployeesPage: React.FC = () => {
                         selected={selectedIds.includes(employee.id)}
                         onSelect={(selected) => handleSelectOne(employee.id, selected)}
                         onView={handleViewEmployee}
-                        onEdit={handleEditEmployee}
-                        onDelete={handleDeleteEmployee}
+                        onEdit={canUpdateEmployee ? handleEditEmployee : undefined}
+                        onDelete={canDeleteEmployee ? handleDeleteEmployee : undefined}
                       />
                     );
                     return isMobile ? (
@@ -1036,8 +1050,8 @@ const AllEmployeesPage: React.FC = () => {
                     onSelectAll={handleSelectAll}
                     onSelectOne={handleSelectOne}
                     onView={handleViewEmployee}
-                    onEdit={handleEditEmployee}
-                    onDelete={handleDeleteEmployee}
+                    onEdit={canUpdateEmployee ? handleEditEmployee : undefined}
+                    onDelete={canDeleteEmployee ? handleDeleteEmployee : undefined}
                   />
                 </Card>
               )
@@ -1098,7 +1112,7 @@ const AllEmployeesPage: React.FC = () => {
         </div>
       </div>
 
-      {isMobile && (
+      {isMobile && canCreateEmployee && (
         <button
           type="button"
           onClick={openCreateEmployee}
@@ -1120,14 +1134,14 @@ const AllEmployeesPage: React.FC = () => {
 
       <EmployeeDetailPanel
         employee={selectedEmployee}
-        readOnly={demoMode}
+        readOnly={demoMode || !canUpdateEmployee}
         isOpen={isDetailPanelOpen}
         onClose={() => {
           setIsDetailPanelOpen(false);
           setSelectedEmployee(null);
         }}
         onEdit={handleEditEmployee}
-        onDelete={handleDeleteEmployee}
+        onDelete={canDeleteEmployee ? handleDeleteEmployee : undefined}
         onRefresh={async () => {
           const refreshed = await refreshData();
           if (selectedEmployee) {

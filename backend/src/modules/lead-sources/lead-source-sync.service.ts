@@ -1,12 +1,15 @@
+import crypto from 'crypto';
+import { webhookSecretMatches } from '../../common/utils/webhook-secret';
 import axios from 'axios';
 import { LeadSource, LeadStatus, LeadTemperature, Prisma } from '@prisma/client';
 import { prisma } from '../../config/database';
 import { logger } from '../../common/utils/logger';
-import { UnauthorizedError } from '../../common/errors/HttpErrors';
+import { NotFoundError, UnauthorizedError } from '../../common/errors/HttpErrors';
 import { ErrorCodes } from '../../common/errors/errorCodes';
 import { leadsService } from '../leads/leads.service';
 import { CreateLeadDto } from '../leads/leads.dto';
 import { leadSourcesRepository } from './lead-sources.repository';
+import { assertPublicHttpUrl } from '../../common/utils/safe-outbound-url';
 
 interface SyncResult {
   sourceId: string;
@@ -185,16 +188,15 @@ export class LeadSourceSyncService {
   async ingestWebhook(
     sourceId: string,
     payload: unknown,
-    headers: HeaderBag,
-    querySecret?: string
+    headers: HeaderBag
   ): Promise<SyncResult> {
     const source = await prisma.leadSource.findUnique({
       where: { id: sourceId },
     });
     if (!source) {
-      throw new Error('Lead source not found');
+      throw new NotFoundError('Lead source not found');
     }
-    this.assertWebhookSecret(source, headers, querySecret);
+    this.assertWebhookSecret(source, headers);
 
     try {
       const result = await this.ingestPayload(source, payload, WEBHOOK_EVENT);
@@ -268,9 +270,12 @@ export class LeadSourceSyncService {
       params[sinceParam] = source.lastSyncAt.toISOString();
     }
 
+    // The endpoint is customer-typed: refuse private, loopback and metadata addresses, and never follow redirects.
+    const endpoint = await assertPublicHttpUrl(source.apiEndpoint);
     const response = await axios.request({
       method,
-      url: source.apiEndpoint || undefined,
+      url: endpoint.toString(),
+      maxRedirects: 0,
       timeout: this.syncTimeoutMs,
       headers,
       params,
@@ -560,17 +565,21 @@ export class LeadSourceSyncService {
     headers.Authorization = `Bearer ${token}`;
   }
 
-  private assertWebhookSecret(source: LeadSource, headers: HeaderBag, querySecret?: string): void {
+  private assertWebhookSecret(source: LeadSource, headers: HeaderBag): void {
+    // Fail closed: a source without a secret must not accept anonymous leads.
+    // (Regenerate the secret on the Lead Sources page to enable its webhook.)
     const requiredSecret = source.webhookSecret;
-    if (!requiredSecret) return;
+    if (!requiredSecret) {
+      throw new UnauthorizedError('Webhook secret not configured for this lead source', ErrorCodes.AUTH_TOKEN_INVALID);
+    }
 
-    const headerSecret =
+    // Headers only: a secret in the URL ends up in proxy and access logs.
+    const providedSecret =
       this.getHeader(headers, 'x-webhook-secret')
       || this.getHeader(headers, 'x-api-key')
       || this.extractBearer(this.getHeader(headers, 'authorization'));
-    const providedSecret = headerSecret || querySecret;
 
-    if (!providedSecret || providedSecret !== requiredSecret) {
+    if (!providedSecret || !webhookSecretMatches(providedSecret, requiredSecret)) {
       throw new UnauthorizedError('Invalid webhook secret', ErrorCodes.AUTH_TOKEN_INVALID);
     }
   }

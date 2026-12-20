@@ -3,7 +3,7 @@ jest.mock('../../src/config/database', () => ({
     $transaction: jest.fn(), $queryRaw: jest.fn(),
     invoice: { findFirst: jest.fn(), findMany: jest.fn(), count: jest.fn(), create: jest.fn(), update: jest.fn(), delete: jest.fn() },
     invoiceItem: { findMany: jest.fn(), deleteMany: jest.fn() },
-    invoicePayment: { create: jest.fn() },
+    invoicePayment: { create: jest.fn(), count: jest.fn() },
     stripeCheckout: { findFirst: jest.fn() },
     client: { findFirst: jest.fn() },
   },
@@ -38,13 +38,23 @@ describe('Invoice lifecycle integrity', () => {
     expect(result).toMatchObject({ subtotal: 1000, taxAmount: 117, total: 1017, amountDue: 1017 });
   });
 
-  it('treats explicit line amounts as pre-tax values and applies the document discount once', async () => {
+  it('ignores a browser line amount and charges quantity x unit price, discount applied once', async () => {
     const result = await repository.create('tenant-1', {
       invoiceNumber: 'INV-LINE-DISCOUNT', clientId: 'client-1', dueDate: '2026-12-01T00:00:00.000Z',
       taxRate: 13, discountAmount: 100,
       items: [{ description: 'Negotiated repair', quantity: 1, unitPrice: 1200, amount: 1000 }],
     });
-    expect(result).toMatchObject({ subtotal: 1000, taxAmount: 117, total: 1017 });
+    expect(result).toMatchObject({ subtotal: 1200, taxAmount: 143, total: 1243 });
+    expect(db.invoice.create.mock.calls[0][0].data.items.create[0].amount).toBe(1200);
+  });
+
+  it('saves quantity 2 x $10 as $20 even when the browser sends a total of 5', async () => {
+    const result = await repository.create('tenant-1', {
+      invoiceNumber: 'INV-QA-56', clientId: 'client-1', dueDate: '2026-12-01T00:00:00.000Z',
+      items: [{ description: 'Shingles', quantity: 2, unitPrice: 10, amount: 5 }],
+    });
+    expect(result).toMatchObject({ subtotal: 20, total: 20 });
+    expect(db.invoice.create.mock.calls[0][0].data.items.create[0].amount).toBe(20);
   });
 
   it('recalculates a discount-only edit while retaining the tax rate and payments', async () => {
@@ -57,14 +67,14 @@ describe('Invoice lifecycle integrity', () => {
     db.invoice.findFirst.mockResolvedValue({ ...invoice, taxRate: 13, discountAmount: 10 });
     const taxed = await repository.update('invoice-1', 'tenant-1', { taxRate: 5 });
     expect(taxed).toMatchObject({ subtotal: 100, taxAmount: 4.5, total: 94.5 });
-    const replaced = await repository.update('invoice-1', 'tenant-1', { items: [{ ...item, amount: 200 }] });
+    const replaced = await repository.update('invoice-1', 'tenant-1', { items: [{ ...item, quantity: 2 }] });
     expect(replaced).toMatchObject({ subtotal: 200, taxAmount: 24.7, total: 214.7 });
   });
 
   it('rounds tax to cents before adding it to the discounted subtotal', async () => {
     const result = await repository.create('tenant-1', {
       invoiceNumber: 'INV-ROUNDING', clientId: 'client-1', dueDate: '2026-12-01T00:00:00.000Z',
-      taxRate: 13, discountAmount: 0.01, items: [{ ...item, amount: 0.06 }],
+      taxRate: 13, discountAmount: 0.01, items: [{ ...item, unitPrice: 0.06 }],
     });
     expect(result).toMatchObject({ subtotal: 0.06, taxAmount: 0.01, total: 0.06 });
   });
@@ -87,17 +97,47 @@ describe('Invoice lifecycle integrity', () => {
 
   it('rejects an excessive retained discount when replacement items reduce the subtotal', async () => {
     db.invoice.findFirst.mockResolvedValue({ ...invoice, taxRate: 13, discountAmount: 50 });
-    await expect(repository.update('invoice-1', 'tenant-1', { items: [{ ...item, amount: 40 }] })).rejects.toThrow(/discount.*subtotal/i);
+    await expect(repository.update('invoice-1', 'tenant-1', { items: [{ ...item, unitPrice: 40 }] })).rejects.toThrow(/discount.*subtotal/i);
     expect(db.invoice.update).not.toHaveBeenCalled();
   });
 
-  it.each(['amount', 'lineTotal'])('preserves an explicit zero %s', async (field) => {
+  it.each(['amount', 'lineTotal'])('ignores a browser %s that disagrees with quantity x unit price', async (field) => {
     const result = await repository.create('tenant-1', {
       invoiceNumber: 'INV-1', clientId: 'client-1', dueDate: '2026-12-01T00:00:00.000Z',
       items: [{ description: 'Courtesy repair', quantity: 1, unitPrice: 100, [field]: 0 }],
     });
-    expect(result.total).toBe(0);
-    expect(db.invoice.create.mock.calls[0][0].data.items.create[0].amount).toBe(0);
+    expect(result.total).toBe(100);
+    expect(db.invoice.create.mock.calls[0][0].data.items.create[0].amount).toBe(100);
+  });
+
+  it('keeps the selected payment terms on the invoice terms (#62)', async () => {
+    await repository.create('tenant-1', {
+      invoiceNumber: 'INV-TERMS', clientId: 'client-1', dueDate: '2026-12-01T00:00:00.000Z',
+      paymentTerms: 'Net 30', terms: 'Warranty: 10 years', items: [item],
+    } as any);
+    expect(db.invoice.create.mock.calls[0][0].data.terms).toBe('Payment terms: Net 30\nWarranty: 10 years');
+  });
+
+  it('uses the tenant currency instead of USD when none is sent (#57/#61)', async () => {
+    await repository.create('tenant-1', {
+      invoiceNumber: 'INV-CUR', clientId: 'client-1', dueDate: '2026-12-01T00:00:00.000Z', items: [item],
+    });
+    expect(db.invoice.create.mock.calls[0][0].data.currency).toBe('CAD');
+  });
+
+  it('still accepts a legacy line that only carries an amount', async () => {
+    const result = await repository.create('tenant-1', {
+      invoiceNumber: 'INV-LEGACY', clientId: 'client-1', dueDate: '2026-12-01T00:00:00.000Z',
+      items: [{ description: 'Flat fee', amount: 75 }],
+    });
+    expect(result.total).toBe(75);
+  });
+
+  it('refuses to delete an invoice that has recorded payments', async () => {
+    db.invoice.findFirst.mockResolvedValue({ ...invoice, status: 'PAID', amountPaid: 100 });
+    db.invoicePayment.count.mockResolvedValue(1);
+    await expect(repository.delete('invoice-1', 'tenant-1')).rejects.toThrow(/payments cannot be deleted/i);
+    expect(db.invoice.delete).not.toHaveBeenCalled();
   });
 
   it('applies both date bounds instead of overwriting the start date', async () => {

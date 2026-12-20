@@ -52,7 +52,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useToast } from "@/components/ui/use-toast";
-import { getAllInvoices, getInvoiceById, deleteInvoice, createInvoice, downloadInvoicePdf, recordInvoicePayment, sendInvoice } from "@/services/invoiceService";
+import { getAllInvoices, getInvoiceById, deleteInvoice, createInvoice, downloadInvoicePdf, recordInvoicePayment, sendInvoice, invoiceErrorMessage, buildDuplicateInvoicePayload } from "@/services/invoiceService";
 import { printInvoiceDocument } from "@/features/invoices/utils/invoice-print";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import {
@@ -585,6 +585,18 @@ const StatCard = ({
 // INVOICE ROW COMPONENT (template `.table` row)
 // ============================================
 
+/** A paid invoice is a record: no edit, payment or delete. */
+const isPaidInvoice = (invoice: { status?: string }) => invoice.status === "Paid";
+/** The server refuses to delete an invoice that has money on it. */
+const hasPayments = (invoice: { status?: string; amountPaid?: number | null }) =>
+  isPaidInvoice(invoice) || (invoice.amountPaid ?? 0) > 0;
+
+/** The server's reason (e.g. "Invoices with payments cannot be deleted"), else the fallback. */
+const serverReason = (error: unknown, fallback: string) => {
+  const message = (error as { response?: { data?: { message?: unknown } } })?.response?.data?.message;
+  return typeof message === "string" && message.trim() ? message : fallback;
+};
+
 const InvoiceRow = ({
   invoice,
   isSelected,
@@ -721,7 +733,7 @@ const InvoiceRow = ({
                 <Eye size={14} className="mr-2" />
                 View Invoice
               </DropdownMenuItem>
-              {canUpdate ? (
+              {canUpdate && !isPaidInvoice(invoice) ? (
                 <DropdownMenuItem onClick={onEdit} className="rounded-md">
                   <Pencil size={14} className="mr-2" />
                   Edit Invoice
@@ -740,7 +752,7 @@ const InvoiceRow = ({
                   Send Invoice
                 </DropdownMenuItem>
               ) : null}
-              {canMarkPaid ? (
+              {canMarkPaid && !isPaidInvoice(invoice) ? (
                 <DropdownMenuItem onClick={onRecordPayment} className="rounded-md">
                   <CreditCard size={14} className="mr-2" />
                   Record Payment
@@ -759,7 +771,7 @@ const InvoiceRow = ({
                 <History size={14} className="mr-2" />
                 View History
               </DropdownMenuItem>
-              {canDelete ? (
+              {canDelete && !hasPayments(invoice) ? (
                 <>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
@@ -843,7 +855,7 @@ const InvoiceCard = ({
                 <Eye size={14} className="mr-2" />
                 View
               </DropdownMenuItem>
-              {canUpdate ? (
+              {canUpdate && !isPaidInvoice(invoice) ? (
                 <DropdownMenuItem onClick={onEdit} className="rounded-md">
                   <Pencil size={14} className="mr-2" />
                   Edit
@@ -863,7 +875,7 @@ const InvoiceCard = ({
                 <Printer size={14} className="mr-2" />
                 Print
               </DropdownMenuItem>
-              {canDelete ? (
+              {canDelete && !hasPayments(invoice) ? (
                 <>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem className="rounded-md text-destructive" onClick={onDelete}>
@@ -1534,7 +1546,7 @@ const InvoicePage = () => {
     } catch (error) {
       toast({
         title: "Error",
-        description: "Failed to delete invoice",
+        description: serverReason(error, "Failed to delete invoice"),
         variant: "destructive",
       });
     } finally {
@@ -1587,8 +1599,8 @@ const InvoicePage = () => {
       });
     } catch (error) {
       toast({
-        title: "Error",
-        description: "Failed to send invoice",
+        title: "Invoice not sent",
+        description: invoiceErrorMessage(error, "Failed to send invoice"),
         variant: "destructive",
       });
     }
@@ -1639,23 +1651,21 @@ const InvoicePage = () => {
         return;
       }
 
-      const duplicateData = {
+      const duplicateData = buildDuplicateInvoicePayload({
         clientId: invoice.clientId,
-        invoiceNumber: `INV-${Date.now().toString().slice(-6)}`,
-        invoiceDate: new Date().toISOString(),
-        dueDate: invoice.dueDate || new Date(Date.now() + 30 * 86400000).toISOString(),
-        currency: invoice.currency || "CAD",
+        invoiceDate: invoice.invoiceDate,
+        dueDate: invoice.dueDate,
+        currency: invoice.currency,
         taxRate: invoice.taxRate,
-        discountAmount: invoice.discount || 0,
+        discountAmount: invoice.discount,
         notes: invoice.notes,
-        items: invoice.items?.map((item, index) => ({
+        items: (invoice.items || []).map((item) => ({
           description: item.description,
           quantity: item.quantity,
           unitPrice: item.rate,
           amount: item.amount,
-          sortOrder: index,
-        })) || [],
-      };
+        })),
+      });
       const result = await createInvoice(duplicateData as any);
       const newInvoice = normalizeInvoice(result);
       setInvoices((prev) => [newInvoice, ...prev]);
@@ -1666,7 +1676,7 @@ const InvoicePage = () => {
     } catch (error) {
       toast({
         title: "Error",
-        description: "Failed to duplicate invoice",
+        description: serverReason(error, "Failed to duplicate invoice"),
         variant: "destructive",
       });
     }
@@ -1839,7 +1849,7 @@ const InvoicePage = () => {
     } catch (error) {
       toast({
         title: "Error",
-        description: "Failed to delete invoices",
+        description: serverReason(error, "Failed to delete invoices"),
         variant: "destructive",
       });
     }
@@ -1853,17 +1863,25 @@ const InvoicePage = () => {
 
     if (selectedInvoices.length === 0) return;
     try {
-      await Promise.allSettled(
+      const results = await Promise.allSettled(
         selectedInvoices.map((id) => {
           const invoice = invoices.find((entry) => entry.id === id);
           return sendInvoice(id, invoice?.clientEmail || undefined);
         }),
       );
       await loadInvoices();
-      toast({
-        title: "Invoices Sent",
-        description: `${selectedInvoices.length} invoices have been updated.`,
-      });
+      const failures = results.filter((result): result is PromiseRejectedResult => result.status === "rejected");
+      const sentCount = results.length - failures.length;
+      if (failures.length === 0) {
+        toast({ title: "Invoices Sent", description: `${sentCount} invoice${sentCount === 1 ? "" : "s"} sent.` });
+      } else {
+        // Say how many went and why the rest did not, instead of claiming all were sent.
+        toast({
+          title: sentCount ? `${sentCount} sent, ${failures.length} not sent` : "Invoices not sent",
+          description: invoiceErrorMessage(failures[0].reason, "Some invoices could not be sent."),
+          variant: "destructive",
+        });
+      }
       setSelectedInvoices([]);
     } catch (error) {
       toast({
@@ -2191,7 +2209,7 @@ const InvoicePage = () => {
                           />
                         );
 
-                        return canDeleteInvoices ? (
+                        return canDeleteInvoices && !hasPayments(invoice) ? (
                           <SwipeActionCard
                             key={invoice.id}
                             onView={() => openInvoice(invoice)}

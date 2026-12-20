@@ -45,7 +45,8 @@ jest.mock('../../src/modules/super-admin/admin.middleware', () => ({ adminAuthen
   req.admin = { adminId: 'admin' }; next();
 } }));
 jest.mock('../../src/common/utils/logger', () => ({ logger: { warn: jest.fn() } }));
-jest.mock('../../src/modules/files/files.service', () => ({ filesService: { download: jest.fn() } }));
+jest.mock('../../src/modules/files/files.service', () => ({ filesService: { download: jest.fn(), assertFileAccess: jest.fn().mockResolvedValue(undefined) } }));
+jest.mock('../../src/common/middleware/data-access.middleware', () => ({ loadDataAccess: (_req: any, _res: any, next: any) => next() }));
 jest.mock('../../src/routes', () => ({ registerRoutes: (app: any) => {
   app.use('/api/v1/files', (_req: any, _res: any, next: any) => { _req.context = { tenantId: 'tenant-a' }; next(); },
     require('../../src/modules/files/files.routes').default);

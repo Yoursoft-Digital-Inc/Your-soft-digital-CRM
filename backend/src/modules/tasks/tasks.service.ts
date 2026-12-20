@@ -24,6 +24,9 @@ export class TasksService {
         if (data.clientId && !(await tasksRepository.clientExists(data.clientId, tenantId))) {
             throw new BadRequestError('Client not found', ErrorCodes.RESOURCE_NOT_FOUND);
         }
+        if (data.leadId && !(await tasksRepository.leadExists(data.leadId, tenantId))) {
+            throw new BadRequestError('Lead not found', ErrorCodes.RESOURCE_NOT_FOUND);
+        }
         if (data.assignedToId) {
             const exists = await tasksRepository.employeeExists(data.assignedToId, tenantId);
             if (!exists) {
@@ -87,6 +90,9 @@ export class TasksService {
 
         if (data.clientId && !(await tasksRepository.clientExists(data.clientId, tenantId))) {
             throw new BadRequestError('Client not found', ErrorCodes.RESOURCE_NOT_FOUND);
+        }
+        if (data.leadId && !(await tasksRepository.leadExists(data.leadId, tenantId))) {
+            throw new BadRequestError('Lead not found', ErrorCodes.RESOURCE_NOT_FOUND);
         }
 
         if (data.assignedToId) {

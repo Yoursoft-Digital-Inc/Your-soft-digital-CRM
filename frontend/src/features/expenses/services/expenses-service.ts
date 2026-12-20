@@ -37,6 +37,21 @@ export async function getExpenses(): Promise<ExpenseEntity[]> {
   return extractApiArray<ExpenseEntity>(response.data);
 }
 
+/** Every expense (the list endpoint pages at 100 max), for the expense report. */
+export async function getAllExpenses(): Promise<ExpenseEntity[]> {
+  const pageSize = 100;
+  const all: ExpenseEntity[] = [];
+  for (let page = 1; page <= 100; page += 1) {
+    const response = await api.get("/expenses", { params: { page, limit: pageSize } });
+    const rows = extractApiArray<ExpenseEntity>(response.data);
+    all.push(...rows);
+    const meta = (response.data as { meta?: { hasNextPage?: boolean } } | undefined)?.meta;
+    const hasNext = typeof meta?.hasNextPage === "boolean" ? meta.hasNextPage : rows.length === pageSize;
+    if (!hasNext || rows.length === 0) break;
+  }
+  return all;
+}
+
 export async function createExpense(data: Record<string, unknown>): Promise<ExpenseEntity> {
   const response = await api.post("/expenses", data);
   return response.data?.data || response.data;

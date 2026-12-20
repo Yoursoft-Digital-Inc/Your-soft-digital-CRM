@@ -15,30 +15,9 @@ import {
 } from "@/features/reports/services/reports-service";
 import { DonutLegend, StateCard, toNumber, uniqueLabels } from "../analytics/parts";
 import "../analytics/analytics-page.css";
-
-// ─── Date preset helpers ────────────────────────────────────────────────────────
-
-type DatePreset = "7d" | "30d" | "90d" | "1y" | "all" | "custom";
-
-const presets: { value: DatePreset; label: string }[] = [
-  { value: "all", label: "All time" },
-  { value: "7d", label: "Last 7 days" },
-  { value: "30d", label: "Last 30 days" },
-  { value: "90d", label: "Last 90 days" },
-  { value: "1y", label: "Last year" },
-  { value: "custom", label: "Custom" },
-];
-
-function getDateRange(preset: DatePreset): { dateFrom?: string; dateTo?: string } {
-  if (preset === "all") return {};
-  const now = new Date();
-  const from = new Date();
-  if (preset === "7d") from.setDate(now.getDate() - 7);
-  else if (preset === "30d") from.setDate(now.getDate() - 30);
-  else if (preset === "90d") from.setDate(now.getDate() - 90);
-  else if (preset === "1y") from.setFullYear(now.getFullYear() - 1);
-  return { dateFrom: from.toISOString().split("T")[0], dateTo: now.toISOString().split("T")[0] };
-}
+import { presets, getDateRange, getCustomRange, type DatePreset } from "./report-dates";
+import ExpenseReport from "./ExpenseReport";
+import CustomReport from "./CustomReport";
 
 // ─── Formatters ─────────────────────────────────────────────────────────────────
 
@@ -59,14 +38,44 @@ const COLUMNS: { key: keyof SalesRepPerformance; label: string; num?: boolean }[
   { key: "lostProjects", label: "Lost", num: true },
   { key: "openProjects", label: "Open", num: true },
   { key: "winRate", label: "Win Rate" },
-  { key: "revenue", label: "Revenue", num: true },
+  { key: "revenue", label: "Revenue (paid)", num: true },
   { key: "avgDealSize", label: "Avg Size", num: true },
   { key: "pipeline", label: "Pipeline", num: true },
 ];
 
 // ─── Component ──────────────────────────────────────────────────────────────────
 
+// The Expenses module is switched off on the server (its API routes are not
+// mounted), so the Expense report would only show a load error. Flip this
+// when the module is turned back on.
+export const EXPENSES_MODULE_ENABLED = false;
+
+function ExpensesNotEnabled() {
+  return (
+    <div className="pl-tpl" data-testid="reports-page">
+      <div className="analytics">
+        <PageHead title="Expense Report" eyebrow="Reports" sub="Spending by category, month and vendor" />
+        <StateCard
+          icon="info"
+          title="Expenses module is not enabled"
+          body="Expense tracking is turned off for this workspace, so there is no expense data to report on."
+          action={<Link className="btn accent sm" to="/reports/custom">Open Custom report</Link>}
+        />
+      </div>
+    </div>
+  );
+}
+
+// /reports/expenses and /reports/custom have their own reports; every other
+// path is the sales / revenue report.
 export default function ReportsPage() {
+  const location = useLocation();
+  if (location.pathname.includes("/reports/expenses")) return EXPENSES_MODULE_ENABLED ? <ExpenseReport /> : <ExpensesNotEnabled />;
+  if (location.pathname.includes("/reports/custom")) return <CustomReport />;
+  return <SalesReportsPage />;
+}
+
+function SalesReportsPage() {
   const location = useLocation();
   const isRevenueReport = location.pathname.includes("/reports/revenue");
   const demoMode = location.pathname.startsWith("/demo/");
@@ -92,7 +101,7 @@ export default function ReportsPage() {
 
   // Filters
   const filters = useMemo(() => {
-    const range = datePreset === "custom" ? { dateFrom: customFrom || undefined, dateTo: customTo || undefined } : getDateRange(datePreset);
+    const range = datePreset === "custom" ? getCustomRange(customFrom, customTo) : getDateRange(datePreset);
     return { ...range, salesRepId: selectedRep || undefined, granularity };
   }, [datePreset, customFrom, customTo, selectedRep, granularity]);
 
@@ -190,14 +199,14 @@ export default function ReportsPage() {
     ? (
         isRevenueReport
           ? [
-              { label: "Total Revenue", value: formatCurrency(totalRevenueFromSeries), icon: "dollar", color: "var(--green)", context: `${revOverTime.length} periods` },
-              { label: "Closed Jobs", value: formatNumber(totalCompletedFromSeries), icon: "target", color: "var(--accent)", context: `${repPerf.filter((rep) => rep.revenue > 0).length} reps with revenue` },
-              { label: "Avg Deal Size", value: formatCurrency(totalCompletedFromSeries > 0 ? totalRevenueFromSeries / totalCompletedFromSeries : 0), icon: "chart", color: "var(--amber)", context: `${summary.openProjects} open jobs` },
+              { label: "Revenue (paid)", value: formatCurrency(summary.totalRevenue), icon: "dollar", color: "var(--green)", context: `${formatNumber(totalCompletedFromSeries)} payments received` },
+              { label: "Deals Won", value: formatNumber(summary.dealsWon ?? summary.completedProjects), icon: "target", color: "var(--accent)", context: `${formatCurrency(summary.dealsWonValue ?? 0)} contract value` },
+              { label: "Avg Deal Size", value: formatCurrency(summary.avgDealSize), icon: "chart", color: "var(--amber)", context: `${summary.openProjects} open jobs` },
               { label: "Top Revenue Rep", value: topRevenueRep ? formatCurrency(topRevenueRep.revenue) : "$0", icon: "users", color: "var(--blue)", context: topRevenueRep?.name || "No revenue yet" },
             ]
           : [
               { label: "Total Projects", value: formatNumber(summary.totalProjects), icon: "home", color: "var(--accent)", context: `${summary.completedProjects} completed` },
-              { label: "Revenue Generated", value: formatCurrency(summary.totalRevenue), icon: "dollar", color: "var(--green)", context: "Completed project contract value" },
+              { label: "Revenue (paid)", value: formatCurrency(summary.totalRevenue), icon: "dollar", color: "var(--green)", context: `Deals won: ${formatNumber(summary.dealsWon ?? summary.completedProjects)} · ${formatCurrency(summary.dealsWonValue ?? 0)}` },
               { label: "Win Rate", value: `${summary.winRate}%`, icon: "target", color: "var(--amber)", context: `${summary.completedProjects + summary.cancelledProjects} decided projects` },
               { label: "Avg Deal Cycle", value: `${summary.avgDealCycle} days`, icon: "clock", color: "var(--pink)", context: "Completed projects with a close date" },
               { label: "Active Deals", value: formatNumber(summary.openProjects), icon: "briefcase", color: "var(--blue)", context: "Open projects in selected scope" },
@@ -206,7 +215,7 @@ export default function ReportsPage() {
     : [];
 
   const title = isRevenueReport ? "Revenue Report" : "Sales Performance";
-  const sub = isRevenueReport ? "Revenue trends across completed jobs and top-producing reps" : "Real-time insights across your pipeline";
+  const sub = isRevenueReport ? "Payments received on invoices, by payment date, and top-producing reps" : "Real-time insights across your pipeline";
   const presetText = presets.find((p) => p.value === datePreset)?.label ?? "All time";
   const repOptions = [
     { value: "", label: "All Sales Reps" },
@@ -216,8 +225,8 @@ export default function ReportsPage() {
   const revenueCard = (
     <Card className="an-rev" d={320}>
       <CardHead
-        title="Revenue Over Time"
-        sub={`${isRevenueReport ? "Recognized revenue from completed jobs by period" : "Completed project revenue by period"} · ${presetText}`}
+        title="Revenue (paid) Over Time"
+        sub={`Payments received on invoices by period · ${presetText}`}
       >
         <Segmented
           size="sm"
@@ -239,7 +248,7 @@ export default function ReportsPage() {
             {revOverTime.length > 1 ? (
               <AreaChart
                 labels={revOverTime.map((point) => point.period)}
-                series={[{ name: "Revenue", values: revValues, color: "var(--accent)", fill: true }]}
+                series={[{ name: "Revenue (paid)", values: revValues, color: "var(--accent)", fill: true }]}
                 height={260}
                 format={formatCurrency}
               />
@@ -250,7 +259,7 @@ export default function ReportsPage() {
         </>
       ) : (
         <div className="an-chart-empty">
-          <Empty icon="chart" title="No revenue data for this period" body="Completed jobs with a contract value appear here by period." />
+          <Empty icon="chart" title="No revenue data for this period" body="Payments received on invoices appear here by period." />
         </div>
       )}
     </Card>
@@ -260,7 +269,7 @@ export default function ReportsPage() {
     <Card className={isRevenueReport ? "an-ind" : undefined} d={isRevenueReport ? 400 : 480}>
       <CardHead
         title={isRevenueReport ? "Revenue by Sales Rep" : "Win Rate by Sales Rep"}
-        sub={isRevenueReport ? "Top-producing reps ranked by closed revenue" : "Percentage of closed deals won per rep"}
+        sub={isRevenueReport ? "Reps ranked by payments received on their jobs" : "Percentage of closed deals won per rep"}
       />
       {repBars.length > 0 ? (
         <div className="rv" style={{ "--i": 1 } as CSSProperties}>
@@ -300,10 +309,10 @@ export default function ReportsPage() {
           <Card className="an-range-card" d={60}>
             <div className="an-range form">
               <Field label="From">
-                <input type="date" className="input" value={customFrom} onChange={(e) => setCustomFrom(e.target.value)} aria-label="From date" />
+                <input type="date" className="input" value={customFrom} max={customTo || undefined} onChange={(e) => setCustomFrom(e.target.value)} aria-label="From date" />
               </Field>
               <Field label="To">
-                <input type="date" className="input" value={customTo} onChange={(e) => setCustomTo(e.target.value)} aria-label="To date" />
+                <input type="date" className="input" value={customTo} min={customFrom || undefined} onChange={(e) => setCustomTo(e.target.value)} aria-label="To date" />
               </Field>
             </div>
           </Card>

@@ -162,6 +162,33 @@ export function buildTaskAccessWhere(dataAccess?: DataAccessContext): Prisma.Tas
   return buildOrWhere<Prisma.TaskWhereInput>(dataAccess.hasFullAccess, orConditions);
 }
 
+/** Contacts follow their company; contacts without a company are visible to everyone with contacts.view. */
+export function buildContactAccessWhere(dataAccess?: DataAccessContext): Prisma.ContactWhereInput {
+  if (!dataAccess || dataAccess.hasFullAccess) return {};
+  return { OR: [{ companyId: null }, { company: buildClientAccessWhere(dataAccess) }] };
+}
+
+/**
+ * Files follow the records they are attached to. Files not attached to any
+ * client, project, lead or quote are company files and visible to everyone
+ * with files.view.
+ */
+export function buildFileAccessWhere(dataAccess?: DataAccessContext): Prisma.FileWhereInput {
+  if (!dataAccess || dataAccess.hasFullAccess) {
+    return {};
+  }
+
+  return {
+    OR: [
+      { clientId: null, projectId: null, leadId: null, quoteId: null },
+      { client: buildClientAccessWhere(dataAccess) },
+      { project: buildProjectAccessWhere(dataAccess) },
+      { lead: buildLeadAccessWhere(dataAccess) },
+      { quote: { client: buildClientAccessWhere(dataAccess) } },
+    ],
+  };
+}
+
 export function mergeWhereWithAccess<T extends Record<string, any>>(
   baseWhere: T,
   accessWhere?: Record<string, any>,

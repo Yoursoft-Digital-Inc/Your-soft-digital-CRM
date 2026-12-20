@@ -248,14 +248,16 @@ export const EmployeeDetailPanel: React.FC<EmployeeDetailPanelProps> = ({
                     >
                       <Edit className="w-4 h-4" />
                     </Button>
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      className="text-red-600 hover:text-red-700"
-                      onClick={() => onDelete?.(employee)}
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </Button>
+                    {onDelete ? (
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        className="text-red-600 hover:text-red-700"
+                        onClick={() => onDelete(employee)}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    ) : null}
                   </div>}
                 </div>
 

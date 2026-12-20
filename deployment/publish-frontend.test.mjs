@@ -25,6 +25,23 @@ test('publish retains old chunks and activates new HTML and chunks', t => {
   assert.equal(fs.readFileSync(path.join(destination, 'assets/new.js'), 'utf8'), 'new-chunk');
   assert.ok(fs.existsSync(path.join(destination, 'assets/old.js')));
 });
+test('publish makes owner-only build files readable by the web server', t => {
+  const { source, destination } = fixture(t);
+  fs.mkdirSync(path.join(source, 'landing'), { mode: 0o700 });
+  fs.writeFileSync(path.join(source, 'landing/index.html'), 'landing', { mode: 0o600 });
+  fs.chmodSync(path.join(source, 'landing'), 0o700);
+  fs.chmodSync(path.join(source, 'landing/index.html'), 0o600);
+  fs.chmodSync(path.join(source, 'index.html'), 0o600);
+  fs.writeFileSync(path.join(destination, 'assets/stale.js'), 'stale', { mode: 0o600 });
+  fs.chmodSync(path.join(destination, 'assets/stale.js'), 0o600);
+  const result = spawnSync('bash', [script, source, destination]);
+  assert.equal(result.status, 0, result.stderr.toString());
+  const mode = file => fs.statSync(path.join(destination, file)).mode & 0o777;
+  assert.equal(mode('landing') & 0o055, 0o055);
+  assert.equal(mode('landing/index.html') & 0o044, 0o044);
+  assert.equal(mode('index.html') & 0o044, 0o044);
+  assert.equal(mode('assets/stale.js') & 0o044, 0o044);
+});
 test('missing build does not replace live HTML', t => {
   const { source, destination } = fixture(t);
   fs.unlinkSync(path.join(source, 'index.html'));

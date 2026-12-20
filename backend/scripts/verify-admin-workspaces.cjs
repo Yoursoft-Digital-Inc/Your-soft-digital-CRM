@@ -1,6 +1,7 @@
 // Read-only deployment smoke test. No credentials, tokens, or customer data are logged.
 require('dotenv').config();
 const { PrismaClient } = require('@prisma/client');
+const crypto = require('node:crypto');
 const jwt = require('jsonwebtoken');
 const db = new PrismaClient();
 const base = 'https://api.zodo.ca/api/v1/admin';
@@ -23,8 +24,12 @@ async function main() {
   }
   const admin = await db.superAdmin.findFirst({ where: { role: 'SUPER_ADMIN', isActive: true } });
   if (!admin) throw new VerificationError('No active platform administrator');
+  // Same key as config.admin.jwtSecret (src/config/index.ts): admin tokens no
+  // longer share the CRM access-token secret.
+  const adminSecret = process.env.ADMIN_JWT_SECRET
+    || crypto.createHmac('sha256', process.env.JWT_ACCESS_SECRET).update('zodo-super-admin-jwt').digest('hex');
   const token = jwt.sign({ adminId: admin.id, email: admin.email, role: admin.role },
-    process.env.ADMIN_JWT_SECRET || process.env.JWT_ACCESS_SECRET, { expiresIn: '2m' });
+    adminSecret, { expiresIn: '2m' });
   await request('/auth/profile', token);
   await request('/crm/sales/dashboard-metrics', null, 401);
   await request('/missing-deployment-check', token, 404);

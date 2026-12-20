@@ -116,6 +116,8 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useCanPerformAction } from "@/hooks/usePermissionAccess";
+import { wasPermissionDeniedShown } from "@/services/api/http-client";
+import { getStoredEmployee } from "@/features/auth/lib/auth-storage";
 import TplIcon from "@/components/planora/tpl/Icon";
 import {
   Avatar,
@@ -215,7 +217,7 @@ const defaultColumns: ColumnConfig[] = [
   { key: "designation", label: "Role", visible: true, sortable: true },
   { key: "contactEmail", label: "Email", visible: true, sortable: true },
   { key: "contactNo", label: "Phone", visible: true, sortable: false },
-  { key: "lastContacted", label: "Last Contact", visible: true, sortable: true },
+  { key: "lastContacted", label: "Last updated", visible: true, sortable: true },
   { key: "type", label: "Type", visible: true, sortable: true },
 ];
 
@@ -251,6 +253,25 @@ const toContactTypeLabel = (type?: string | null) => {
 };
 
 const plural = (count: number, unit: string) => `${count} ${unit}${count === 1 ? "" : "s"} ago`;
+
+// Favourites are a personal list, kept per signed-in employee in this browser
+// (contacts have no favourite column); before, the star reset on every load.
+const contactFavoritesKey = () => `zodo:contact-favorites:${getStoredEmployee()?.id || "me"}`;
+export const readFavoriteContactIds = (): Set<string> => {
+  try {
+    const ids = JSON.parse(localStorage.getItem(contactFavoritesKey()) || "[]");
+    return new Set(Array.isArray(ids) ? ids.map(String) : []);
+  } catch {
+    return new Set();
+  }
+};
+const writeFavoriteContactIds = (ids: Set<string>) => {
+  try {
+    localStorage.setItem(contactFavoritesKey(), JSON.stringify([...ids]));
+  } catch {
+    // Storage full or blocked: the star still toggles for this visit.
+  }
+};
 
 const getRelativeTime = (dateString?: string) => {
   if (!dateString) return "Never";
@@ -522,7 +543,7 @@ const ContactCard = ({
       </div>
     </dl>
     <div className="co-foot rv" style={{ "--i": 4 } as React.CSSProperties}>
-      <span className="lp-muted plc-last">Last contact {getRelativeTime(contact.lastContacted).toLowerCase()}</span>
+      <span className="lp-muted plc-last">Updated {getRelativeTime(contact.lastContacted).toLowerCase()}</span>
       <span className="co-go">
         Open <TplIcon name="arrowRight" size={14} />
       </span>
@@ -1240,6 +1261,7 @@ const ClientContactListPage = () => {
     try {
       const res = await api.get("/contacts", { params: { limit: 100, sortBy: "contactName", sortOrder: "asc" } });
       const apiContacts = res.data?.data?.data || res.data?.data || [];
+      const favoriteIds = readFavoriteContactIds();
       const mapped = (apiContacts || []).map((c: any) => ({
         id: String(c.id),
         type: toContactTypeLabel(c.type),
@@ -1252,8 +1274,8 @@ const ClientContactListPage = () => {
         contactNo: c.officePhone || "",
         mobile: c.mobilePhone || "",
         isPrimary: c.isPrimaryContact || false,
-        isFavorite: false,
-        lastContacted: c.updatedAt,
+        isFavorite: favoriteIds.has(String(c.id)),
+        lastContacted: c.updatedAt || c.createdAt,
         linkedin: c.linkedInUrl || "",
         notes: "",
       }));
@@ -1325,6 +1347,7 @@ const ClientContactListPage = () => {
       return true;
     } catch (error: any) {
       console.error("Add contact error:", error);
+      if (wasPermissionDeniedShown(error)) return false;
       toast({
         title: "Error",
         description: getContactErrorMessage(error, "Failed to add contact."),
@@ -1358,6 +1381,7 @@ const ClientContactListPage = () => {
       return true;
     } catch (error: any) {
       console.error("Update contact error:", error);
+      if (wasPermissionDeniedShown(error)) return false;
       toast({
         title: "Error",
         description: getContactErrorMessage(error, "Failed to update contact."),
@@ -1379,6 +1403,7 @@ const ClientContactListPage = () => {
       });
     } catch (error: any) {
       console.error("Delete contact error:", error);
+      if (wasPermissionDeniedShown(error)) return;
       toast({
         title: "Error",
         description: error?.response?.data?.message || "Failed to delete contact",
@@ -1483,8 +1508,12 @@ const ClientContactListPage = () => {
   };
 
   const handleToggleFavorite = (id: Contact['id']) => {
+    const favoriteIds = readFavoriteContactIds();
+    if (favoriteIds.has(String(id))) favoriteIds.delete(String(id));
+    else favoriteIds.add(String(id));
+    writeFavoriteContactIds(favoriteIds);
     setContacts((prev) =>
-      prev.map((c) => (c.id === id ? { ...c, isFavorite: !c.isFavorite } : c))
+      prev.map((c) => (c.id === id ? { ...c, isFavorite: favoriteIds.has(String(c.id)) } : c))
     );
   };
 

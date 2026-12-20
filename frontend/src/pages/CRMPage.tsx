@@ -1203,7 +1203,7 @@ export default function CRMPage() {
         
         <div className="border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
           <p className="text-gray-500 text-sm">
-            © 2024 Yoursoft Digital. All rights reserved. Made with 🍁 in Canada.
+            © {new Date().getFullYear()} Yoursoft Digital. All rights reserved. Made with 🍁 in Canada.
           </p>
           <div className="flex gap-6 text-sm text-gray-500">
             <a href="/privacy-policy" className="hover:text-white transition-colors">Privacy</a>

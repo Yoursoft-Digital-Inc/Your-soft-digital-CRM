@@ -37,10 +37,12 @@ const isOwnerOnly = (p: string) => p.startsWith('tenants.') || p.startsWith('bil
 // Common read-only permissions. Owner-only codes stay out so an Admin can still manage Viewers.
 const VIEW_PERMISSIONS = ALL_PERMISSIONS.filter(p => p.endsWith('.view') && !isOwnerOnly(p));
 
-// Manager-level permissions (view + create + update)
+// Manager-level permissions (view + create + update), without the Owner-only
+// company permissions (tenants.*, billing.*), which not even Admin holds.
 const MANAGER_PERMISSIONS = [
     ...ALL_PERMISSIONS.filter(p =>
-        p.endsWith('.view') || p.endsWith('.create') || p.endsWith('.update') || p.endsWith('.assign')
+        !isOwnerOnly(p) &&
+        (p.endsWith('.view') || p.endsWith('.create') || p.endsWith('.update') || p.endsWith('.assign'))
     ),
     PERMISSIONS.CALENDAR_MANAGE,
 ];

@@ -61,3 +61,11 @@ test('settings hides save, logo upload and invite without permission', () => {
   assert.match(page, /\{canUpdateSettings \? \(\s*<button[\s\S]{0,500}Upload logo/);
   assert.match(page, /\{canInviteMembers \? \(/);
 });
+
+test('team leave list and approvals follow employees.view / employees.update, not the role name', () => {
+  const page = src('pages/employees/LeaveRequests.tsx');
+  assert.doesNotMatch(page, /isStoredEmployeeAdmin/);
+  assert.match(page, /const canViewTeamLeave = useHasPermission\('employees\.view'\);/);
+  assert.match(page, /const isAdminUser = demoMode \|\| canViewTeamLeave;/);
+  assert.match(page, /onApprove=\{canReviewLeave && !demoMode \? handleApprove : undefined\}/);
+});

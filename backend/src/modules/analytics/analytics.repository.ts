@@ -561,8 +561,28 @@ export class AnalyticsRepository {
             where: { tenantId, deletedAt: null, NOT: { status: 'ARCHIVED' }, salesRepId: { not: null }, ...(range && { createdAt: range }) },
             select: { status: true, contractValue: true, salesRepId: true },
         });
+        // Deals won / lost per rep on the same basis as the headline and
+        // Reports: deals-won helper by owner, LOST leads by owner (Retest-3).
+        const [won, lostRows] = await Promise.all([
+            getDealsWon(tenantId, range),
+            prisma.lead.groupBy({
+                by: ['assignedToId'],
+                where: {
+                    tenantId, status: 'LOST', assignedToId: { not: null },
+                    ...(range && { OR: [{ closedAt: range }, { closedAt: null, updatedAt: range }] }),
+                },
+                _count: { _all: true },
+            }),
+        ]);
+        const wonByRep = new Map<string, number>();
+        for (const deal of won.deals) if (deal.ownerId) wonByRep.set(deal.ownerId, (wonByRep.get(deal.ownerId) || 0) + 1);
+        const lostByRep = new Map<string, number>(lostRows.map((g) => [g.assignedToId as string, g._count._all]));
 
-        const repIds = [...new Set(projects.map(p => p.salesRepId).filter(Boolean))] as string[];
+        const repIds = [...new Set([
+            ...projects.map(p => p.salesRepId).filter(Boolean) as string[],
+            ...wonByRep.keys(),
+            ...lostByRep.keys(),
+        ])];
         if (repIds.length === 0) return [];
 
         const employees = await prisma.employee.findMany({
@@ -571,15 +591,12 @@ export class AnalyticsRepository {
         });
         const nameMap = new Map(employees.map(e => [e.id, { name: `${e.user.firstName} ${e.user.lastName}`, initials: `${e.user.firstName[0]}${e.user.lastName[0]}` }]));
 
-        const grouped: Record<string, { wonDeals: number; totalDeals: number; revenue: number; activities: number }> = {};
+        const grouped: Record<string, { wonDeals: number; lostDeals: number; revenue: number }> = {};
+        for (const repId of repIds) {
+            grouped[repId] = { wonDeals: wonByRep.get(repId) || 0, lostDeals: lostByRep.get(repId) || 0, revenue: 0 };
+        }
         for (const p of projects) {
-            const repId = p.salesRepId!;
-            if (!grouped[repId]) grouped[repId] = { wonDeals: 0, totalDeals: 0, revenue: 0, activities: 0 };
-            grouped[repId].totalDeals++;
-            if (p.status === 'COMPLETED') {
-                grouped[repId].wonDeals++;
-                grouped[repId].revenue += Number(p.contractValue) || 0;
-            }
+            if (p.status === 'COMPLETED') grouped[p.salesRepId!].revenue += Number(p.contractValue) || 0;
         }
 
         // Get activity counts per rep
@@ -600,8 +617,8 @@ export class AnalyticsRepository {
                     revenue: `$${(data.revenue / 1000).toFixed(0)}K`,
                     revenueRaw: data.revenue,
                     dealsWon: data.wonDeals,
-                    dealsClosed: data.totalDeals,
-                    winRate: data.totalDeals > 0 ? Math.round((data.wonDeals / data.totalDeals) * 100) : 0,
+                    dealsClosed: data.wonDeals + data.lostDeals,
+                    winRate: data.wonDeals + data.lostDeals > 0 ? Math.round((data.wonDeals / (data.wonDeals + data.lostDeals)) * 1000) / 10 : 0,
                     quota: 0, // placeholder
                     activities: taskMap.get(repId) || 0,
                 };

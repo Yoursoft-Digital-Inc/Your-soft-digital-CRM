@@ -23,7 +23,8 @@ import {
   LeaveStatus,
   LeaveType,
 } from '@/components/employees';
-import { getStoredEmployee, isStoredEmployeeAdmin } from '@/features/auth/lib/auth-storage';
+import { getStoredEmployee } from '@/features/auth/lib/auth-storage';
+import { useHasPermission } from '@/hooks/usePermissionAccess';
 import { isDemoPath, showDemoBlockedToast } from '@/features/demo/demo-safety';
 import './team-planora.css';
 import {
@@ -132,6 +133,7 @@ const deriveLeaveBalances = (requests: LeaveRequest[]): LeaveBalance[] => (
       used,
       pending,
       available: Math.max(total - used - pending, 0),
+      unlimited: type === 'unpaid',
     };
   })
 );
@@ -142,7 +144,11 @@ const LeaveRequestsPage: React.FC = () => {
   const currentEmployeeId = typeof storedEmployee?.id === 'string' ? storedEmployee.id : undefined;
   const { pathname } = useLocation();
   const demoMode = isDemoPath(pathname);
-  const isAdminUser = demoMode || isStoredEmployeeAdmin(storedEmployee);
+  // Team leave follows the role's permissions, like the API: employees.view
+  // lists everyone's requests, employees.update approves or rejects them.
+  const canViewTeamLeave = useHasPermission('employees.view');
+  const canReviewLeave = useHasPermission('employees.update');
+  const isAdminUser = demoMode || canViewTeamLeave;
 
   const [leaveRequests, setLeaveRequests] = useState<LeaveRequest[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
@@ -491,10 +497,10 @@ const LeaveRequestsPage: React.FC = () => {
                         <LeaveRequestCard
                           key={request.id}
                           request={request}
-                          onApprove={isAdminUser && !demoMode ? handleApprove : undefined}
-                          onReject={isAdminUser && !demoMode ? handleReject : undefined}
+                          onApprove={canReviewLeave && !demoMode ? handleApprove : undefined}
+                          onReject={canReviewLeave && !demoMode ? handleReject : undefined}
                           onViewDetails={handleViewDetails}
-                          showActions={isAdminUser && !demoMode && request.status === 'pending' && !isActionLoading}
+                          showActions={canReviewLeave && !demoMode && request.status === 'pending' && !isActionLoading}
                           index={index}
                         />
                       ))}
@@ -503,10 +509,10 @@ const LeaveRequestsPage: React.FC = () => {
                     <Card className="tm-list-card" d={0}>
                       <LeaveRequestTable
                         requests={filteredRequests}
-                        onApprove={isAdminUser && !demoMode ? handleApprove : undefined}
-                        onReject={isAdminUser && !demoMode ? handleReject : undefined}
+                        onApprove={canReviewLeave && !demoMode ? handleApprove : undefined}
+                        onReject={canReviewLeave && !demoMode ? handleReject : undefined}
                         onViewDetails={handleViewDetails}
-                        showActions={isAdminUser && !demoMode && !isActionLoading}
+                        showActions={canReviewLeave && !demoMode && !isActionLoading}
                       />
                     </Card>
                   )}

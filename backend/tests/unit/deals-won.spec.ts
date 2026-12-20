@@ -52,3 +52,13 @@ it('a sales-rep scope limits leads to the owner', async () => {
   await getDealsWon('tenant-1', range, { salesRepId: 'emp-1' });
   expect(db.lead.findMany.mock.calls[0][0].where.assignedToId).toBe('emp-1');
 });
+
+it('each deal names its owner: lead owner, else the creator of a lead-less quote (Retest-3)', async () => {
+  db.quote.findMany.mockResolvedValue([
+    { id: 'q-1', leadId: null, total: 500, createdById: 'emp-creator', lead: null },
+    { id: 'q-2', leadId: 'lead-9', total: 700, createdById: 'emp-other', lead: { leadSourceId: null, assignedToId: 'emp-owner' } },
+  ]);
+  const result = await getDealsWon('tenant-1', range);
+  expect(result.deals.find((d) => d.key === 'quote:q-1')?.ownerId).toBe('emp-creator');
+  expect(result.deals.find((d) => d.key === 'lead-9')?.ownerId).toBe('emp-owner');
+});

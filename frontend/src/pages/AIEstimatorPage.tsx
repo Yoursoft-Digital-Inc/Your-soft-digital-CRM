@@ -97,7 +97,7 @@ export default function AIEstimatorPage() {
                 Enter the address. Let ZODO turn it into an estimating workflow.
               </h1>
               <p className="mt-5 max-w-2xl text-base leading-8 text-muted-foreground md:text-lg">
-                The estimator story is centered on property address intake: faster quoting, cleaner handoff, and a more premium first interaction for roofing teams.
+                Start with the property address. ZODO helps your team quote faster, hand off cleanly to the job, and give homeowners a polished first impression.
               </p>
             </div>
 
@@ -266,7 +266,7 @@ export default function AIEstimatorPage() {
           >
             <div className="flex items-center gap-3 text-brand-cyan">
               <Clock3 className="h-5 w-5" />
-              <p className="text-xs font-bold uppercase tracking-[0.24em]">Time-saved story</p>
+              <p className="text-xs font-bold uppercase tracking-[0.24em]">Time saved</p>
             </div>
             <h2 className="mt-5 text-3xl font-semibold tracking-tight text-foreground">
               See how much estimating time your team could get back.

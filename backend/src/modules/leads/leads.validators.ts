@@ -10,11 +10,18 @@ import {
   BulkUpdateLeadStatusSchema,
 } from "@contracts/lead";
 
+// A new lead's follow-up must be in the future (a few minutes of clock skew
+// allowed). Updates are not checked: an edit form re-sends the stored value.
+const FOLLOW_UP_GRACE_MS = 5 * 60 * 1000;
+
 export const createLeadSchema = z.object({
   body: CreateLeadSchema.extend({
     skipDuplicateCheck: z.boolean().optional(),
     confirmDuplicate: z.boolean().optional(),
-  }),
+  }).refine(
+    (lead) => !lead.followUpDateTime || new Date(lead.followUpDateTime).getTime() >= Date.now() - FOLLOW_UP_GRACE_MS,
+    { message: "Follow-up date must be in the future", path: ["followUpDateTime"] },
+  ),
 });
 
 export const importLeadsSchema = z.object({

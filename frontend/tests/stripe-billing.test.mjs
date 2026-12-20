@@ -106,7 +106,7 @@ function billingFixture(key = 'STARTER') {
   return { ...plan, hasSubscription: false, billingCycle: 'MONTHLY', status: 'NONE', currentRate: plan.monthlyRate, totalPaid: 0, nextBillingDate: null, subscribedSince: null, cancelledAt: null, availablePlans: plans, usage: { users: metric, contacts: metric, storage: { usedBytes: 0, limitBytes: 1000, percent: 0 }, apiCalls: metric } };
 }
 beforeEach(() => {
-  state = { calls: [], legacyCalls: [], toasts: [], redirects: [], navigations: [], refreshes: 0, permissions: ['roof-estimator.settings', 'roof-estimator.view', 'settings.update'], path: '/roof-estimator', search: '', timers: new Map(), balance: 100, billing: billingFixture() };
+  state = { calls: [], legacyCalls: [], toasts: [], redirects: [], navigations: [], refreshes: 0, permissions: ['roof-estimator.settings', 'roof-estimator.view', 'settings.update', 'settings.view'], path: '/roof-estimator', search: '', timers: new Map(), balance: 100, billing: billingFixture() };
   state.api = async (method, url) => {
     if (url === '/stripe/status') return available();
     if (url.startsWith('/stripe/checkouts/')) return checkout();

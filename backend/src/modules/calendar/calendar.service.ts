@@ -1,5 +1,6 @@
 import { getTenantNotificationPreferences } from '../tenants/tenant-preferences';
-import { calendarRepository } from './calendar.repository';
+import { calendarRepository, calendarScopeFilter } from './calendar.repository';
+import type { DataAccessContext } from '../../common/access/data-access';
 import { CreateCalendarEventDto, UpdateCalendarEventDto, CalendarEventQueryDto, toCalendarEventResponseDto } from './calendar.dto';
 import { ForbiddenError, NotFoundError } from '../../common/errors/HttpErrors';
 import { ErrorCodes } from '../../common/errors/errorCodes';
@@ -175,6 +176,8 @@ function formatEventDateTime(
 export interface CalendarViewer {
     employeeId?: string | null;
     canManage?: boolean;
+    /** Own/assigned record scope (req.dataAccess); events outside it are hidden unless canManage. */
+    dataAccess?: DataAccessContext;
 }
 
 /**
@@ -384,13 +387,13 @@ export class CalendarService {
     }
 
     async getById(id: string, tenantId: string, viewer?: CalendarViewer) {
-        const event = await calendarRepository.findById(id, tenantId, viewer ? viewer.employeeId ?? null : undefined);
+        const event = await calendarRepository.findById(id, tenantId, viewer ? viewer.employeeId ?? null : undefined, calendarScopeFilter(viewer));
         if (!event) throw new NotFoundError('Calendar event not found', ErrorCodes.RESOURCE_NOT_FOUND);
         return toCalendarEventResponseDto(event);
     }
 
     async getMany(tenantId: string, query: CalendarEventQueryDto, viewer?: CalendarViewer) {
-        const { data, total } = await calendarRepository.findMany(tenantId, query, viewer ? viewer.employeeId ?? null : undefined);
+        const { data, total } = await calendarRepository.findMany(tenantId, query, viewer ? viewer.employeeId ?? null : undefined, calendarScopeFilter(viewer));
         const page = query.page || 1, limit = query.limit || 50;
         return {
             data: data.map(toCalendarEventResponseDto),
@@ -399,7 +402,7 @@ export class CalendarService {
     }
 
     async update(id: string, tenantId: string, data: UpdateCalendarEventDto, viewer?: CalendarViewer) {
-        const existing = await calendarRepository.findById(id, tenantId, viewer ? viewer.employeeId ?? null : undefined);
+        const existing = await calendarRepository.findById(id, tenantId, viewer ? viewer.employeeId ?? null : undefined, calendarScopeFilter(viewer));
         if (!existing) throw new NotFoundError('Calendar event not found', ErrorCodes.RESOURCE_NOT_FOUND);
         assertCanChangeEvent(existing as any, viewer);
         const previousAttendeeIds = new Set((existing as any).attendees?.map((attendee: any) => attendee.employeeId) || []);
@@ -429,7 +432,7 @@ export class CalendarService {
     }
 
     async delete(id: string, tenantId: string, viewer?: CalendarViewer) {
-        const existing = await calendarRepository.findById(id, tenantId, viewer ? viewer.employeeId ?? null : undefined);
+        const existing = await calendarRepository.findById(id, tenantId, viewer ? viewer.employeeId ?? null : undefined, calendarScopeFilter(viewer));
         if (!existing) throw new NotFoundError('Calendar event not found', ErrorCodes.RESOURCE_NOT_FOUND);
         assertCanChangeEvent(existing as any, viewer, 'delete');
 
@@ -443,7 +446,7 @@ export class CalendarService {
     }
 
     async updateStatus(id: string, tenantId: string, status: 'SCHEDULED' | 'COMPLETED' | 'CANCELLED', viewer?: CalendarViewer) {
-        const existing = await calendarRepository.findById(id, tenantId, viewer ? viewer.employeeId ?? null : undefined);
+        const existing = await calendarRepository.findById(id, tenantId, viewer ? viewer.employeeId ?? null : undefined, calendarScopeFilter(viewer));
         if (!existing) throw new NotFoundError('Calendar event not found', ErrorCodes.RESOURCE_NOT_FOUND);
         assertCanChangeEvent(existing as any, viewer);
 

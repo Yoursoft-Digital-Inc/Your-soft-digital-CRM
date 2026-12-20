@@ -85,8 +85,8 @@ export const STEPS: StepMeta[] = [
 ];
 
 export const COUNTRIES: CountryOption[] = [
-  { code: "US", name: "United States", dialCode: "+1", flag: "🇺🇸" },
   { code: "CA", name: "Canada", dialCode: "+1", flag: "🇨🇦" },
+  { code: "US", name: "United States", dialCode: "+1", flag: "🇺🇸" },
   { code: "GB", name: "United Kingdom", dialCode: "+44", flag: "🇬🇧" },
   { code: "AU", name: "Australia", dialCode: "+61", flag: "🇦🇺" },
   { code: "IN", name: "India", dialCode: "+91", flag: "🇮🇳" },
@@ -169,11 +169,15 @@ export const PLAN_CARDS: PlanCard[] = [
    HELPERS
    ═══════════════════════════════════════════════ */
 
+/**
+ * Canada unless the browser names another listed country. "en-US" is the
+ * default browser locale for many Canadians, so it does not switch to the US.
+ */
 export function detectCountryCode(): string {
-  if (typeof navigator === "undefined") return "US";
-  const locale = navigator.languages?.find(Boolean) || navigator.language || "en-US";
-  const region = locale.split("-").pop()?.toUpperCase() || locale.split("_").pop()?.toUpperCase() || "US";
-  return COUNTRIES.some((c) => c.code === region) ? region : "US";
+  if (typeof navigator === "undefined") return "CA";
+  const locale = navigator.languages?.find(Boolean) || navigator.language || "en-CA";
+  const region = locale.split("-").pop()?.toUpperCase() || locale.split("_").pop()?.toUpperCase() || "CA";
+  return region !== "US" && COUNTRIES.some((c) => c.code === region) ? region : "CA";
 }
 
 export function buildPhoneNumber(raw: string, dialCode: string): string {

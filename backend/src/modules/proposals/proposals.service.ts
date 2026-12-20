@@ -47,6 +47,11 @@ export class ProposalsService {
 
         // 3. Validate: quote should have a linked AI estimate (soft check — warn but allow)
         let roofEstimateId = data.roofEstimateId || quote.roofEstimateId || null;
+        // An estimate id from the request must belong to this company.
+        if (data.roofEstimateId) {
+            const ownEstimate = await prisma.roofEstimate.findFirst({ where: { id: data.roofEstimateId, tenantId }, select: { id: true } });
+            if (!ownEstimate) throw new NotFoundError('Roof estimate not found', ErrorCodes.RESOURCE_NOT_FOUND);
+        }
         if (!roofEstimateId) {
             logger.warn('[ProposalsService] Creating proposal without AI estimate link', {
                 quoteId: data.quoteId,
@@ -408,7 +413,7 @@ export class ProposalsService {
         let aiReportUrl: string | undefined;
         if (proposal.roofEstimateId) {
             const estimate = await prisma.roofEstimate.findFirst({
-                where: { id: proposal.roofEstimateId },
+                where: { id: proposal.roofEstimateId, tenantId },
                 select: { pdfUrl: true },
             });
             aiReportUrl = estimate?.pdfUrl || undefined;

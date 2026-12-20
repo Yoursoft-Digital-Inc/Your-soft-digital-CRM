@@ -771,7 +771,22 @@ const AttendancePage: React.FC = () => {
     [currentStatus?.activeEntry],
   );
 
-  const currentCheckInTime = currentActiveRecord?.checkIn;
+  // After check-out there is no active entry, but the day still has a check-in:
+  // show the day's first check-in and last check-out next to the worked time (#106).
+  const currentDayRecords = useMemo(() => {
+    if (!currentEmployeeId) return [];
+    const dayKey = attendanceDateKey(currentActiveRecord?.date || new Date(), timeZone);
+    return displayRecords
+      .filter((record) => record.employeeId === currentEmployeeId && record.checkIn
+        && attendanceDateKey(record.date, timeZone) === dayKey)
+      .sort((a, b) => new Date(a.checkIn!).getTime() - new Date(b.checkIn!).getTime());
+  }, [currentActiveRecord?.date, currentEmployeeId, displayRecords, timeZone]);
+  const currentCheckInTime = currentDayRecords[0]?.checkIn ?? currentActiveRecord?.checkIn;
+  const currentCheckOutTime = currentActiveRecord
+    ? undefined
+    : currentDayRecords.reduce<Date | undefined>((latest, record) => (
+      record.checkOut && (!latest || new Date(record.checkOut) > latest) ? new Date(record.checkOut) : latest
+    ), undefined);
 
   const currentDayTotals = useMemo(() => {
     if (!currentEmployeeId) {
@@ -1240,6 +1255,7 @@ const AttendancePage: React.FC = () => {
       timeZone={timeZone}
       isCheckedIn={currentStatus?.isCheckedIn === true}
       checkInTime={currentCheckInTime}
+      checkOutTime={currentCheckOutTime}
       workDate={currentActiveRecord?.date}
       workedHours={currentDayTotals?.workHours || 0}
       workedMinutes={currentDayTotals?.workMinutes || 0}

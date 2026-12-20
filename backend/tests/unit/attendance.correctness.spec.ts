@@ -230,6 +230,30 @@ describe('attendance state transitions and time accounting', () => {
     });
 });
 
+describe('#106 one status rule for the attendance list and the summary', () => {
+    it('labels every record with its day status, the same one the summary counts', async () => {
+        (prisma.employee.count as jest.Mock).mockResolvedValue(1);
+        (prisma.leaveRequest.findMany as jest.Mock).mockResolvedValue([]);
+        const query = { dayFrom: '2026-10-05', dayTo: '2026-10-05' };
+        const rows = [
+            { ...entry(), id: 'done', startTime: new Date(now.getTime() - 180 * 60_000), endTime: new Date(now.getTime() - 60 * 60_000), duration: 120 },
+            { ...entry(), id: 'resumed', startTime: new Date(now.getTime() - 30 * 60_000) },
+        ];
+        findMany.mockResolvedValue(rows);
+        const records = await employeesService.getAttendance(tenantId, query);
+        const summary = await employeesService.getAttendanceSummary(tenantId, query);
+        expect(new Set(records.map((record) => record.status)).size).toBe(1);
+        expect(records[0].status).not.toBe('half-day');
+        expect(summary.halfDayCount).toBe(0);
+
+        findMany.mockResolvedValue([{ ...rows[0], endTime: new Date(rows[0].startTime.getTime() + 60_000), duration: 1 }]);
+        const [short] = await employeesService.getAttendance(tenantId, query);
+        const shortSummary = await employeesService.getAttendanceSummary(tenantId, query);
+        expect(short.status).toBe('half-day');
+        expect(shortSummary).toMatchObject({ halfDayCount: 1, presentCount: 0 });
+    });
+});
+
 describe('tenant-authoritative attendance calendar', () => {
     beforeEach(() => {
         findMany.mockResolvedValue([]);

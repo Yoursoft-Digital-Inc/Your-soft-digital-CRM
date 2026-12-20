@@ -11,9 +11,9 @@ const mockDb: any = {
   projectStage: { findFirst: jest.fn() },
   projectStageHistory: { updateMany: jest.fn(), create: jest.fn() },
   employee: { findMany: jest.fn() },
-  task: { findMany: jest.fn(), updateMany: jest.fn() },
   invoice: { findMany: jest.fn() },
-  lead: { count: jest.fn() },
+  lead: { count: jest.fn(), groupBy: jest.fn() },
+  task: { findMany: jest.fn(), updateMany: jest.fn(), groupBy: jest.fn() },
 };
 jest.mock('../../src/config/database', () => ({ prisma: mockDb }));
 jest.mock('../../src/common/utils/paid-revenue', () => ({
@@ -178,5 +178,46 @@ describe('lead create with confirmDuplicate', () => {
     const [, , data, , options] = (leadsManager.createLead as jest.Mock).mock.calls[0];
     expect(options).toEqual({ skipDuplicateCheck: true });
     expect(data.confirmDuplicate).toBeUndefined();
+  });
+});
+
+describe('Retest-3: per-rep figures use deals, on the headline basis', () => {
+  it('Reports rep table: won by deal owner, lost/open leads, total = won + lost + open, unassigned row', async () => {
+    (getDealsWon as jest.Mock).mockResolvedValue({
+      dealsWon: 4, dealsWonValue: 4000,
+      deals: [
+        { key: 'l1', leadId: 'l1', leadSourceId: null, value: 1000, ownerId: 'rep-a' },
+        { key: 'l2', leadId: 'l2', leadSourceId: null, value: 1000, ownerId: 'rep-a' },
+        { key: 'l3', leadId: 'l3', leadSourceId: null, value: 1000, ownerId: 'rep-b' },
+        { key: 'q:1', leadId: null, leadSourceId: null, value: 1000, ownerId: null },
+      ],
+    });
+    mockDb.lead.groupBy
+      .mockResolvedValueOnce([{ assignedToId: 'rep-a', _count: { _all: 2 } }])
+      .mockResolvedValueOnce([{ assignedToId: 'rep-b', _count: { _all: 3 } }]);
+    mockDb.project.findMany.mockResolvedValue([{ status: 'ACTIVE', contractValue: 500, salesRepId: 'rep-b' }]);
+    mockDb.employee.findMany.mockResolvedValue([
+      { id: 'rep-a', user: { firstName: 'Ann', lastName: 'A' } },
+      { id: 'rep-b', user: { firstName: 'Bob', lastName: 'B' } },
+    ]);
+    const reps = await reportsService.getSalesRepPerformance('tenant-1', {} as any);
+    const byName = Object.fromEntries(reps.map((r: any) => [r.name, r]));
+    expect(byName['Ann A']).toEqual(expect.objectContaining({ totalProjects: 4, wonProjects: 2, lostProjects: 2, openProjects: 0, winRate: 50 }));
+    expect(byName['Bob B']).toEqual(expect.objectContaining({ totalProjects: 4, wonProjects: 1, lostProjects: 0, openProjects: 3, winRate: 100, pipeline: 500 }));
+    expect(byName['Unassigned'].wonProjects).toBe(1);
+    expect(reps.reduce((sum: number, r: any) => sum + r.wonProjects, 0)).toBe(4);
+  });
+
+  it('Analytics team win rate is won / (won + lost)', async () => {
+    (getDealsWon as jest.Mock).mockResolvedValue({
+      dealsWon: 3, dealsWonValue: 0,
+      deals: [1, 2, 3].map((n) => ({ key: `l${n}`, leadId: `l${n}`, leadSourceId: null, value: 0, ownerId: 'rep-a' })),
+    });
+    mockDb.lead.groupBy.mockResolvedValueOnce([{ assignedToId: 'rep-a', _count: { _all: 1 } }]);
+    mockDb.project.findMany.mockResolvedValue([{ status: 'ACTIVE', contractValue: 100, salesRepId: 'rep-a' }]);
+    mockDb.employee.findMany.mockResolvedValue([{ id: 'rep-a', user: { firstName: 'Ann', lastName: 'A' } }]);
+    mockDb.task.groupBy.mockResolvedValue([]);
+    const team = await analyticsRepository.getTeamPerformance('tenant-1');
+    expect(team[0]).toEqual(expect.objectContaining({ dealsWon: 3, dealsClosed: 4, winRate: 75 }));
   });
 });

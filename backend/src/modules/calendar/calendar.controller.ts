@@ -9,6 +9,7 @@ function viewerOf(req: Request): CalendarViewer {
     return {
         employeeId: req.user?.employeeId ?? null,
         canManage: (req.permissions || []).includes('calendar.manage') || roleName === 'Owner' || roleName === 'Admin',
+        dataAccess: req.dataAccess,
     };
 }
 

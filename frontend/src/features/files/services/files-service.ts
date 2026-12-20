@@ -290,6 +290,19 @@ export async function getFolders(params?: Record<string, unknown>): Promise<Fold
     return extract<FolderResponse[]>(res);
 }
 
+/** Every folder matching the filters, page by page (the API returns at most 100 per page). */
+export async function getAllFolders(params?: Record<string, unknown>): Promise<FolderResponse[]> {
+    const folders: FolderResponse[] = [];
+    for (let page = 1; page <= 100; page++) {
+        const res = await api.get("/folders", { params: { ...params, page, limit: 100 } });
+        const rows = extract<FolderResponse[]>(res) || [];
+        folders.push(...rows);
+        const meta = res.data?.meta;
+        if (!meta?.hasNextPage || rows.length === 0) break;
+    }
+    return folders;
+}
+
 export async function getFolderTree(): Promise<FolderResponse[]> {
     const res = await api.get("/folders/tree");
     return extract<FolderResponse[]>(res);

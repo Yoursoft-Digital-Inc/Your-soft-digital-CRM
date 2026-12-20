@@ -78,8 +78,9 @@ test('release reclaims only abandoned staging directories after taking the lock'
 
 test('release reclaims abandoned staging before uploading the bundle', () => {
   const workflow = fs.readFileSync(new URL('../.github/workflows/deploy.yml', import.meta.url), 'utf8');
-  const remoteCleanup = workflow.indexOf('sshpass -e ssh \\');
-  const upload = workflow.indexOf('sshpass -e scp \\');
+  const transfer = workflow.indexOf('- name: Transfer the reviewed commit to the VPS');
+  const remoteCleanup = workflow.indexOf('ssh \\', transfer);
+  const upload = workflow.indexOf('scp \\', transfer);
   assert.ok(remoteCleanup >= 0 && upload > remoteCleanup);
   assert.ok(workflow.slice(remoteCleanup, upload).includes('flock -w 900 /tmp/zodo-roofing-deploy.lock'));
   assert.ok(workflow.slice(remoteCleanup, upload).includes('.release-build.??????'));

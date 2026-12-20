@@ -214,11 +214,14 @@ test('booking selection and bulk cancellation preserve mixed ID types', async ()
 test('contact selection and favorites retain UUID and numeric-looking string IDs', () => {
   let contacts = [{ id: 'contact-uuid', isFavorite: false }, { id: '007', isFavorite: false }];
   let selected = [];
+  let favoriteIds = [];
   const { handleSelectAll, handleSelectContact, handleToggleFavorite } = loadPageFunctions(
     'pages/ClientContactList.tsx', ['handleSelectAll', 'handleSelectContact', 'handleToggleFavorite'], {
       paginatedContacts: contacts,
       setSelectedContacts: (next) => { selected = typeof next === 'function' ? next(selected) : next; },
       setContacts: (update) => { contacts = update(contacts); },
+      readFavoriteContactIds: () => new Set(favoriteIds),
+      writeFavoriteContactIds: (ids) => { favoriteIds = [...ids]; },
     },
   );
   handleSelectAll(true);
@@ -229,6 +232,7 @@ test('contact selection and favorites retain UUID and numeric-looking string IDs
   assert.deepEqual(selected, ['contact-uuid', '007']);
   handleToggleFavorite('007');
   assert.deepEqual(contacts.map((contact) => contact.isFavorite), [false, true]);
+  assert.deepEqual(favoriteIds, ['007']);
   handleSelectAll(false);
   assert.deepEqual(selected, []);
 });

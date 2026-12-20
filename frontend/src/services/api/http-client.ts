@@ -1,10 +1,11 @@
 import axios, { AxiosHeaders } from "axios";
 import { observeGuidanceRequest, observeGuidanceResponse } from "@/features/guidance/events";
 import type { AxiosAdapter, AxiosResponse, InternalAxiosRequestConfig } from "axios";
-import { getAccessToken, clearAuthSession, getRefreshToken, updateStoredTokens } from "@/features/auth/lib/auth-storage";
+import { ACCESS_DENIED_EVENT, getAccessToken, clearAuthSession, getRefreshToken, updateStoredTokens } from "@/features/auth/lib/auth-storage";
 import { API_BASE_URL, normalizeApiEndpoint } from "@/services/api";
 import { getUserLocalizationSnapshot } from "@/lib/user-localization";
 import { BLOCKED_MESSAGE, isDemoPath, showDemoBlockedToast } from "@/features/demo/demo-safety";
+import { toast } from "@/hooks/use-toast";
 
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
@@ -557,6 +558,39 @@ function surfaceFieldValidationErrors(error: any): void {
   if (reasons.length) data.message = `Validation failed: ${reasons.join("; ")}`;
 }
 
+export const PERMISSION_DENIED_DEFAULT_MESSAGE = "You don't have permission to do this.";
+
+/** The message to show for a refused request: the server's reason when it gave one. */
+export function permissionDeniedMessage(error: any): string {
+  const message = error?.response?.data?.message;
+  return typeof message === "string" && message.trim() ? message.trim() : PERMISSION_DENIED_DEFAULT_MESSAGE;
+}
+
+/**
+ * A refused change (403 on POST/PUT/PATCH/DELETE) always tells the user why,
+ * with the server's reason, even where the page only has a generic error toast.
+ * Pages can check `error.permissionDeniedShown` to skip their own toast.
+ */
+function surfacePermissionDenied(error: any): void {
+  if (error?.response?.status !== 403) return;
+  const method = String(error?.config?.method || "get").toLowerCase();
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(ACCESS_DENIED_EVENT));
+  if (method === "get" || method === "head" || method === "options") return;
+  if (typeof window !== "undefined" && isDemoPath(window.location.pathname)) return;
+  toast({ title: "Not allowed", description: permissionDeniedMessage(error), variant: "destructive" });
+  error.permissionDeniedShown = true;
+}
+
+/** The server's error message, or the fallback. */
+export function getApiErrorMessage(error: any, fallback: string): string {
+  const message = error?.response?.data?.message;
+  return typeof message === "string" && message.trim() ? message.trim() : fallback;
+}
+
+export function wasPermissionDeniedShown(error: unknown): boolean {
+  return Boolean((error as { permissionDeniedShown?: boolean } | null)?.permissionDeniedShown);
+}
+
 /**
  * Access tokens are short-lived; when one expires, swap the refresh token for a
  * new pair once (shared by all requests that failed at the same time) and retry.
@@ -591,6 +625,7 @@ apiClient.interceptors.response.use(
   async (error) => {
     observeGuidanceResponse(error.config, false);
     surfaceFieldValidationErrors(error);
+    surfacePermissionDenied(error);
     const url = typeof error.config?.url === "string" ? error.config.url : "";
     const normalizedUrl = url ? normalizeApiEndpoint(url) : "";
     const skipRedirect401 =

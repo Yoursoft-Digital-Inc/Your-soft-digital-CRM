@@ -75,6 +75,19 @@ const duplicateInclude = {
 // ── Service ──────────────────────────────────────────────────────────────
 
 export class DuplicateDetectionService {
+  /** Ids of leads whose phone has the same last 10 digits (or the same digits when shorter). */
+  private async findLeadIdsByPhone(tenantId: string, normalizedPhone: string, excludeLeadId?: string): Promise<string[]> {
+    const rows = await prisma.$queryRaw<Array<{ id: string }>>(Prisma.sql`
+      SELECT "id" FROM "Lead"
+      WHERE "tenantId" = ${tenantId}
+        AND "phone" IS NOT NULL
+        AND "status"::text <> 'DUPLICATE'
+        ${excludeLeadId ? Prisma.sql`AND "id" <> ${excludeLeadId}` : Prisma.empty}
+        AND right(regexp_replace("phone", '[^0-9]', '', 'g'), 10) = ${normalizedPhone}
+      LIMIT 200`);
+    return rows.map((row) => row.id);
+  }
+
   /**
    * Find potential duplicate leads based on phone, email, and property address.
    * Runs within the same tenant scope.
@@ -97,7 +110,10 @@ export class DuplicateDetectionService {
     const orConditions: Prisma.LeadWhereInput[] = [];
 
     if (normalizedPhone) {
-      orConditions.push({ phone: { not: null } }); // we'll filter in JS for normalized match
+      // Match the normalised phone in the database: "any lead with a phone"
+      // capped at 20 rows missed real matches in larger workspaces.
+      const phoneMatches = await this.findLeadIdsByPhone(tenantId, normalizedPhone, excludeLeadId);
+      if (phoneMatches.length > 0) orConditions.push({ id: { in: phoneMatches } });
     }
     if (normalizedEmail) {
       orConditions.push({
@@ -123,7 +139,8 @@ export class DuplicateDetectionService {
         OR: orConditions,
       },
       include: duplicateInclude,
-      take: 20, // cap for performance
+      orderBy: { createdAt: 'desc' },
+      take: 50, // every candidate already matches a field; cap the list shown
     });
 
     // Score each candidate

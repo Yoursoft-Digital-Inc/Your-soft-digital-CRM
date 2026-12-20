@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 
 import "./client-groups-planora.css";
+import { getApiErrorMessage, wasPermissionDeniedShown } from "@/services/api/http-client";
 import TplIcon from "@/components/planora/tpl/Icon";
 import { AvatarStack, Card, Chip, Menu, PageHead, SearchInput, Segmented, Select as TSelect } from "@/components/planora/tpl/ui";
 import { hueOf } from "@/components/planora/tpl/format";
@@ -264,17 +265,36 @@ const groupIcons: { [key: string]: LucideIcon } = {
 };
 
 const groupColors = [
-  { id: "blue", color: "hsl(var(--info-ink))", name: "Blue" },
-  { id: "purple", color: "hsl(var(--primary))", name: "Purple" },
-  { id: "green", color: "hsl(var(--success-ink))", name: "Green" },
-  { id: "yellow", color: "hsl(var(--warning-ink))", name: "Yellow" },
-  { id: "red", color: "hsl(var(--destructive-ink))", name: "Red" },
-  { id: "pink", color: "hsl(var(--pink))", name: "Pink" },
-  { id: "teal", color: "hsl(var(--primary))", name: "Teal" },
-  { id: "orange", color: "hsl(var(--warning-ink))", name: "Orange" },
-  { id: "indigo", color: "hsl(var(--primary))", name: "Indigo" },
-  { id: "gray", color: "hsl(var(--muted-foreground))", name: "Gray" },
+  { id: "blue", color: "#3B82F6", name: "Blue" },
+  { id: "purple", color: "#8B5CF6", name: "Purple" },
+  { id: "green", color: "#22C55E", name: "Green" },
+  { id: "yellow", color: "#EAB308", name: "Yellow" },
+  { id: "red", color: "#EF4444", name: "Red" },
+  { id: "pink", color: "#EC4899", name: "Pink" },
+  { id: "teal", color: "#14B8A6", name: "Teal" },
+  { id: "orange", color: "#F97316", name: "Orange" },
+  { id: "indigo", color: "#6366F1", name: "Indigo" },
+  { id: "gray", color: "#6B7280", name: "Gray" },
 ];
+
+// Group colours are stored as hex (the API and other screens can't resolve
+// CSS variables, and the UI appends alpha to them). Older groups saved a
+// CSS-variable string; read those as the matching palette hex.
+const DEFAULT_GROUP_COLOR = "#3B82F6";
+const LEGACY_GROUP_COLORS: Record<string, string> = {
+  "hsl(var(--info-ink))": "#3B82F6",
+  "hsl(var(--primary))": "#8B5CF6",
+  "hsl(var(--success-ink))": "#22C55E",
+  "hsl(var(--warning-ink))": "#EAB308",
+  "hsl(var(--destructive-ink))": "#EF4444",
+  "hsl(var(--pink))": "#EC4899",
+  "hsl(var(--muted-foreground))": "#6B7280",
+};
+export const toGroupHexColor = (color?: string | null): string => {
+  const value = (color || "").trim();
+  if (/^#[0-9a-f]{6}$/i.test(value)) return value.toUpperCase();
+  return LEGACY_GROUP_COLORS[value] || DEFAULT_GROUP_COLOR;
+};
 
 const groupTypes = [
   { id: "segment", name: "Segment", description: "Group by behavior or characteristics" },
@@ -435,10 +455,13 @@ const GroupCard = React.forwardRef<HTMLElement, Partial<GroupActionProps> & { gr
   onDuplicate = () => undefined,
   onEmail = () => undefined,
   onExportMembers = () => undefined,
+  canCreate,
+  canUpdate,
+  canDelete,
   index = 0,
 }, ref) => {
   const typeInfo = getTypeInfo(group.type);
-  const actions = { group, onClick, onEdit, onDelete, onManageMembers, onDuplicate, onEmail, onExportMembers };
+  const actions = { group, onClick, onEdit, onDelete, onManageMembers, onDuplicate, onEmail, onExportMembers, canCreate, canUpdate, canDelete };
   return (
     <article
       ref={ref}
@@ -587,7 +610,7 @@ const GroupFormDialog = ({
   const [formData, setFormData] = useState({
     name: "",
     description: "",
-    color: "hsl(var(--info-ink))",
+    color: DEFAULT_GROUP_COLOR,
     icon: "users",
     type: "custom" as ClientGroup["type"],
     isAutomatic: false,
@@ -598,7 +621,7 @@ const GroupFormDialog = ({
       setFormData({
         name: group.name,
         description: group.description || "",
-        color: group.color,
+        color: toGroupHexColor(group.color),
         icon: group.icon,
         type: group.type,
         isAutomatic: group.isAutomatic,
@@ -607,7 +630,7 @@ const GroupFormDialog = ({
       setFormData({
         name: "",
         description: "",
-        color: "hsl(var(--info-ink))",
+        color: DEFAULT_GROUP_COLOR,
         icon: "users",
         type: "custom",
         isAutomatic: false,
@@ -1362,7 +1385,7 @@ const ClientGroupsPage = () => {
           id: g.id,
           name: g.name,
           description: g.description || '',
-          color: g.color || '#3B82F6',
+          color: toGroupHexColor(g.color),
           icon: g.icon || 'users',
           type: g.type || 'custom',
           members,
@@ -1530,7 +1553,7 @@ const ClientGroupsPage = () => {
         const description = typeof definition.description === "string" ? definition.description : undefined;
         if (description && description.length > 500) throw new Error(`Group "${name}" exceeds the 500-character description limit.`);
         ignoredPresentationFields ||= "icon" in definition || "type" in definition;
-        candidates.push({ name, description, color: typeof definition.color === "string" && /^#[0-9a-f]{6}$/i.test(definition.color) ? definition.color : "hsl(var(--primary))" });
+        candidates.push({ name, description, color: typeof definition.color === "string" && /^#[0-9a-f]{6}$/i.test(definition.color) ? definition.color : DEFAULT_GROUP_COLOR });
         existing.add(name.toLowerCase());
       }
       for (const candidate of candidates) {
@@ -1547,10 +1570,11 @@ const ClientGroupsPage = () => {
 
   const handleDuplicateGroup = async (group: ClientGroup) => {
     try {
-      await createGroupApi({ name: `${group.name} Copy`, description: group.description, color: group.color, icon: group.icon, type: group.type });
+      await createGroupApi({ name: `${group.name} Copy`, description: group.description, color: toGroupHexColor(group.color), icon: group.icon, type: group.type });
       await fetchData();
       toast({ title: "Group Duplicated", description: `Created a copy of ${group.name}.` });
-    } catch {
+    } catch (error) {
+      if (wasPermissionDeniedShown(error)) return;
       toast({ title: "Duplicate Failed", description: "Could not create a copy of this group.", variant: "destructive" });
     }
   };
@@ -1576,7 +1600,7 @@ const ClientGroupsPage = () => {
         await updateGroupApi(currentGroup.id, {
           name: data.name,
           description: data.description,
-          color: data.color,
+          color: toGroupHexColor(data.color),
           icon: data.icon,
           type: data.type,
         });
@@ -1590,7 +1614,7 @@ const ClientGroupsPage = () => {
         await createGroupApi({
           name: data.name || "",
           description: data.description,
-          color: data.color,
+          color: toGroupHexColor(data.color),
           icon: data.icon,
           type: data.type,
         });
@@ -1602,6 +1626,7 @@ const ClientGroupsPage = () => {
       }
     } catch (err) {
       console.error('Group save failed', err);
+      if (wasPermissionDeniedShown(err)) return;
       toast({ title: 'Error', description: 'Failed to save group', variant: 'destructive' });
     }
   };
@@ -1618,10 +1643,11 @@ const ClientGroupsPage = () => {
       await fetchData();
       toast({ title: "Members Updated", description: `${members.length} members in "${currentGroup.name}".` });
       return true;
-    } catch {
+    } catch (error) {
       await fetchData();
       setIsMembersOpen(false);
       setCurrentGroup(null);
+      if (wasPermissionDeniedShown(error)) return false;
       toast({ title: "Update Failed", description: "Could not save all group membership changes. Please reopen the group, review its members, and try again.", variant: "destructive" });
       return false;
     }
@@ -1642,7 +1668,9 @@ const ClientGroupsPage = () => {
       });
     } catch (err) {
       console.error('Delete failed', err);
-      toast({ title: 'Error', description: 'Failed to delete group', variant: 'destructive' });
+      setIsDeleteAlertOpen(false);
+      if (wasPermissionDeniedShown(err)) return;
+      toast({ title: 'Error', description: getApiErrorMessage(err, 'Failed to delete group'), variant: 'destructive' });
     }
   };
 

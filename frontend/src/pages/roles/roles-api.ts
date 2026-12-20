@@ -39,8 +39,35 @@ export interface ApiEmployee {
 
 // --- Roles ---
 
+/**
+ * Who is asking and what they may do: tenant, user, employee, role and permission set.
+ * A refreshed token or the shell re-syncing the same employee and permissions in a
+ * different JSON shape is the same access, so loading carries on; a different account,
+ * workspace, role or permission set aborts it.
+ */
 export function rolesAccessContext(): string {
-    return JSON.stringify(Object.values(AUTH_STORAGE_KEYS).map((key) => localStorage.getItem(key)));
+    const read = (key: string) => {
+        const raw = localStorage.getItem(key);
+        if (raw === null) return null;
+        try {
+            return JSON.parse(raw);
+        } catch {
+            return raw;
+        }
+    };
+    const idOf = (value: unknown) => (value && typeof value === "object" && typeof (value as { id?: unknown }).id === "string"
+        ? (value as { id: string }).id
+        : value ?? null);
+    const employee = read(AUTH_STORAGE_KEYS.employee) as { id?: unknown; role?: { id?: unknown; name?: unknown } | null } | null;
+    const role = employee && typeof employee === "object" ? employee.role ?? null : null;
+    const permissions = read(AUTH_STORAGE_KEYS.permissions);
+    return JSON.stringify([
+        idOf(read(AUTH_STORAGE_KEYS.tenant)),
+        idOf(read(AUTH_STORAGE_KEYS.user)),
+        employee && typeof employee === "object" ? employee.id ?? null : employee,
+        role && typeof role === "object" ? role.id ?? role.name ?? null : role,
+        Array.isArray(permissions) ? [...permissions].map(String).sort() : permissions,
+    ]);
 }
 
 async function fetchAllPages<T extends { id: string }>(path: string, signal?: AbortSignal): Promise<T[]> {

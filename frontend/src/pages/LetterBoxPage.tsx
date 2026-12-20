@@ -1974,6 +1974,8 @@ const LetterBoxPage = () => {
   const autoSyncAttemptedRef = useRef(false);
   // Last IMAP check result: "configured" is not "reachable".
   const [mailboxError, setMailboxError] = useState<string | null>(null);
+  // "Connected" is only claimed after a sync has actually reached the mailbox.
+  const [mailboxChecked, setMailboxChecked] = useState(false);
   const mailboxRefreshInFlightRef = useRef(false);
 
   const refreshMailboxState = useCallback(async () => {
@@ -2149,6 +2151,7 @@ const LetterBoxPage = () => {
       } finally {
         if (!cancelled) {
           setIsRefreshing(false);
+          setMailboxChecked(true);
         }
       }
     };
@@ -2830,6 +2833,7 @@ const LetterBoxPage = () => {
       toast({ title: "Refresh Failed", description: message, variant: "destructive" });
     } finally {
       setIsRefreshing(false);
+      setMailboxChecked(true);
     }
   };
 
@@ -2983,7 +2987,9 @@ const LetterBoxPage = () => {
   const connectionLabel = !emailConfigured
     ? "Checking mailbox…"
     : canReceiveMail && mailboxError
-      ? "Connection problem"
+      ? "Error"
+    : canReceiveMail && !mailboxChecked && !demoMode
+      ? "Checking connection…"
     : canSendMail && canReceiveMail
       ? "Connected"
       : canSendMail
@@ -2991,7 +2997,9 @@ const LetterBoxPage = () => {
         : canReceiveMail
           ? "Receiving only"
           : "Not connected";
-  const connectionTone = !emailConfigured ? "muted" : canSendMail && canReceiveMail && !mailboxError ? "green" : "amber";
+  const connectionTone = !emailConfigured || (canReceiveMail && !mailboxChecked && !mailboxError && !demoMode)
+    ? "muted"
+    : canReceiveMail && mailboxError ? "red" : canSendMail && canReceiveMail ? "green" : "amber";
 
   // Config guard: show setup prompt if email not configured
   if (emailConfigured && !emailConfigured.smtp && !emailConfigured.imap) {

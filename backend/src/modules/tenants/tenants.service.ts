@@ -704,7 +704,7 @@ export class TenantsService {
             onboarding: {
                 modules: access.selectedModuleIds,
                 settings: {
-                    currency: tenant.tenantSettings?.currency || 'USD',
+                    currency: tenant.tenantSettings?.currency || 'CAD',
                     timezone: tenant.tenantSettings?.timezone || 'UTC',
                     dateFormat: tenant.tenantSettings?.dateFormat || 'MM/DD/YYYY',
                 },

@@ -367,6 +367,17 @@ function getAttendanceStatus(
     return 'present';
 }
 
+/**
+ * The one status rule for a day of attendance (#106): the attendance list and
+ * the monthly summary both classify a day from all of its entries together.
+ */
+function getDayAttendanceStatus(
+    day: { checkIn: Date; workedMinutes: number; hasCompletedEntry: boolean; hasActiveEntry: boolean },
+    timeZone: string,
+): AttendanceRecordDto['status'] {
+    return getAttendanceStatus(day.checkIn, day.workedMinutes, day.hasCompletedEntry && !day.hasActiveEntry, timeZone);
+}
+
 function mapTimeEntryToAttendanceRecord(entry: AttendanceTimeEntryRow, timeZone: string): AttendanceRecordDto {
     const meta = parseAttendanceMeta(entry.description);
     const workedMinutes = getEffectiveDurationMinutes(entry, meta);
@@ -1001,7 +1012,13 @@ export class EmployeesService {
             }),
         ]);
 
-        const attendanceRecords = entries.map(entry => mapTimeEntryToAttendanceRecord(entry, timeZone));
+        // Every entry of a day shows that day's status, the same one the summary counts.
+        const dailyAttendance = this.buildDailyAttendance(entries, dateFrom, dateTo, timeZone);
+        const attendanceRecords = entries.map((entry) => {
+            const record = mapTimeEntryToAttendanceRecord(entry, timeZone);
+            const day = dailyAttendance.get(`${entry.employeeId}:${attendanceDateKey(entry.startTime, timeZone)}`);
+            return day ? { ...record, status: getDayAttendanceStatus(day, timeZone) } : record;
+        });
         const leaveRecords = this.buildApprovedLeaveAttendanceRecords(leaveRequests, entries, dateFrom, dateTo, timeZone);
 
         return [...attendanceRecords, ...leaveRecords].sort(
@@ -1092,12 +1109,7 @@ export class EmployeesService {
             totalOvertimeMinutes += Math.max(0, attendance.workedMinutes - FULL_DAY_MINUTES);
             totalCheckInMinutes += attendanceMinutesSinceMidnight(attendance.checkIn, timeZone);
 
-            const status = getAttendanceStatus(
-                attendance.checkIn,
-                attendance.workedMinutes,
-                attendance.hasCompletedEntry && !attendance.hasActiveEntry,
-                timeZone,
-            );
+            const status = getDayAttendanceStatus(attendance, timeZone);
 
             if (status === 'half-day') {
                 halfDayCount += 1;

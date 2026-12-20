@@ -911,6 +911,7 @@ model Employee {
   @@index([userId])
   @@index([roleId])
   @@index([isActive])
+  salesRepProjects      Project[]     @relation("ProjectSalesRep")
 }
 
 // ============================================================================
@@ -1206,6 +1207,7 @@ model Lead {
   // Conversion tracking
   convertedAt       DateTime?
   convertedToClientId String?
+  convertedToClient   Client?   @relation("LeadConvertedToClient", fields: [convertedToClientId], references: [id], onDelete: SetNull)
   
   // ── Stage 1: Property Info ─────────────────────────────────────────────
   propertyAddress       String?
@@ -1328,6 +1330,11 @@ model Lead {
   @@index([zipCode])
   @@unique([tenantId, leadNumber])
   @@unique([id, tenantId])
+
+  // Foreign keys added in 20261220220000_fk_task_lead_client_salesrep
+  tasks             Task[]          @relation("TaskLead")
+
+  @@index([convertedToClientId])
 }
 
 model LeadContactedDetails {
@@ -1677,6 +1684,7 @@ model Client {
   @@index([assignedOwnerId])
   @@index([primaryEmail])
   @@unique([id, tenantId])
+  convertedFromLeads      Lead[]                  @relation("LeadConvertedToClient")
 }
 
 // ============================================================================
@@ -1852,8 +1860,9 @@ model Task {
   clientId        String?
   client          Client?       @relation(fields: [clientId], references: [id], onDelete: SetNull)
   
-  // Lead the task follows up on (optional; no FK, like other soft links)
+  // Lead the task follows up on (optional)
   leadId          String?
+  lead            Lead?         @relation("TaskLead", fields: [leadId], references: [id], onDelete: SetNull)
   
   // Tenant relation
   tenantId        String
@@ -2009,6 +2018,7 @@ model Project {
   // Assignment
   projectManagerId String?
   salesRepId      String?
+  salesRep        Employee?       @relation("ProjectSalesRep", fields: [salesRepId], references: [id], onDelete: SetNull)
   createdById     String?
   
   // Client relation (optional)
@@ -2076,6 +2086,7 @@ model Project {
   @@index([projectManagerId])
   @@index([createdAt])
   @@index([deletedAt])
+  @@index([salesRepId])
 }
 
 model ProjectMember {
@@ -4220,7 +4231,7 @@ model TenantSettings {
   timezone        String      @default("UTC")
   dateFormat      String      @default("YYYY-MM-DD")
   timeFormat      String      @default("HH:mm")
-  currency        Currency    @default(USD)
+  currency        Currency    @default(CAD)
   language        String      @default("en")
   
   // Business Settings

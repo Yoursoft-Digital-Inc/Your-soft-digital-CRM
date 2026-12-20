@@ -116,7 +116,7 @@ import {
 import {
   uploadFile as apiUploadFile,
   getFiles,
-  getFolders,
+  getAllFolders,
   getRecentFiles,
   getStarredFiles,
   getTrashedFiles,
@@ -1320,12 +1320,14 @@ const FileManagerPage = () => {
         });
         apiFolders = [];
       } else {
-        const [filesRes, foldersRes] = await Promise.all([
+        // A folder list the role may not read must not hide the files it may.
+        const [filesRes, foldersRes] = await Promise.allSettled([
           getFiles({ folderId: currentFolderId || undefined, search: searchTerm || undefined }),
-          getFolders({ parentId: currentFolderId || undefined, search: searchTerm || undefined }),
+          getAllFolders({ parentId: currentFolderId || undefined, search: searchTerm || undefined }),
         ]);
-        apiFiles = filesRes;
-        apiFolders = foldersRes;
+        if (filesRes.status === "rejected") throw filesRes.reason;
+        apiFiles = filesRes.value;
+        apiFolders = foldersRes.status === "fulfilled" ? foldersRes.value : [];
       }
 
       setFiles(apiFiles.map(fileToItem));

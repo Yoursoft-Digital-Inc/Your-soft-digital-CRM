@@ -15,3 +15,14 @@ test("invoice: default terms quote the workspace deposit percent", () => {
   assert.match(form, /invoiceSettings\?\.defaultDepositPercent/);
   assert.match(form, /A deposit of \$\{depositPercent\}% is required/);
 });
+
+test("retest-3: rep table counts deals, the pipeline donut says jobs, analytics win rate is won vs decided", () => {
+  const reports = read("pages/reports/ReportsPage.tsx");
+  assert.match(reports, /key: "totalProjects", label: "Deals"/);
+  assert.match(reports, /Win rate = won ÷ \(won \+ lost\)/);
+  assert.match(reports, /name: "Completed jobs"/);
+  assert.doesNotMatch(reports, /\{ name: "Won", v: summary\.completedProjects \}/);
+  const analytics = read("pages/analytics/AnalyticsPage.tsx");
+  assert.match(analytics, /const decided = wonCount \+ lostCount \|\| 1;/);
+  assert.match(analytics, /winPct = Math\.round\(\(wonCount \/ decided\) \* 1000\) \/ 10/);
+});

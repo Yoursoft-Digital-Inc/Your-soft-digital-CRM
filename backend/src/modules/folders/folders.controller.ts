@@ -1,3 +1,5 @@
+import { PERMISSIONS } from '../../common/constants/permissions';
+import { buildFileAccessWhere } from '../../common/access/data-access';
 import { Request, Response, NextFunction } from 'express';
 import { foldersService } from './folders.service';
 import { sendSuccess, sendCreated, sendNoContent } from '../../common/utils/responseFormatter';
@@ -13,7 +15,12 @@ export class FoldersController {
 
     async getMany(req: Request, res: Response, next: NextFunction): Promise<void> {
         try {
-            const result = await foldersService.getMany(req.context.tenantId, req.query as any);
+            const canSeeAllFolders = (req.permissions || []).includes(PERMISSIONS.FOLDERS_VIEW);
+            const result = await foldersService.getMany(
+                req.context.tenantId,
+                req.query as any,
+                canSeeAllFolders ? undefined : buildFileAccessWhere(req.dataAccess),
+            );
             sendSuccess(res, result.data, undefined, 200, result.meta);
         } catch (e) { next(e); }
     }

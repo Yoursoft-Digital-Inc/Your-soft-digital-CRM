@@ -512,7 +512,7 @@ export const AddEmployeeDialog: React.FC<AddEmployeeDialogProps> = ({
                       <div className="relative">
                           <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                         <FormControl>
-                          <Input {...field} className="pl-10" placeholder="+1 (555) 123-4567" />
+                          <Input {...field} className="pl-10" placeholder="+1 (416) 555-0123" />
                         </FormControl>
                       </div>
                       <FormMessage />
@@ -723,7 +723,7 @@ export const AddEmployeeDialog: React.FC<AddEmployeeDialogProps> = ({
                     name="state"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>State</FormLabel>
+                        <FormLabel>Province</FormLabel>
                         <FormControl>
                           <Input {...field} placeholder="ON" />
                         </FormControl>
@@ -739,7 +739,7 @@ export const AddEmployeeDialog: React.FC<AddEmployeeDialogProps> = ({
                     name="zipCode"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>ZIP Code</FormLabel>
+                        <FormLabel>Postal Code</FormLabel>
                         <FormControl>
                           <Input {...field} placeholder="M5V 2T6" />
                         </FormControl>

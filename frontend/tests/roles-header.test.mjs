@@ -137,7 +137,7 @@ for (const mode of ['missing-meta', 'empty-page', 'duplicate', 'changed-total', 
     await assert.rejects(api.fetchRoles());
   });
 }
-for (const key of ['tenant', 'accessToken', 'permissions']) {
+for (const key of ['tenant', 'user', 'employee', 'permissions']) {
   test(`pagination rejects a changed ${key} before loading another page`, async () => {
     const pending = deferred();
     rolesTest.get = () => pending.promise;
@@ -147,6 +147,20 @@ for (const key of ['tenant', 'accessToken', 'permissions']) {
     await assert.rejects(fetching, /access changed/);
   });
 }
+test('a refreshed token or a re-synced employee of the same account keeps loading (Sales & Permissions)', async () => {
+  localStorage.setItem('user', JSON.stringify({ id: 'user-a', email: 'owner@example.test' }));
+  localStorage.setItem('employee', JSON.stringify({ id: 'emp-a', employeeNumber: 'E1', department: 'Sales', role: { id: 'role-owner', name: 'Owner' } }));
+  localStorage.setItem('permissions', JSON.stringify(['roles.view', 'employees.view']));
+  const pending = deferred();
+  const serve = rolesTest.get.bind(rolesTest);
+  rolesTest.get = (path, config) => (config.params.page === 1 ? pending.promise : serve(path, config));
+  const fetching = api.fetchRoles();
+  localStorage.setItem('accessToken', 'token-b');
+  localStorage.setItem('employee', JSON.stringify({ id: 'emp-a', role: { id: 'role-owner', name: 'Owner' } }));
+  localStorage.setItem('permissions', JSON.stringify(['employees.view', 'roles.view']));
+  pending.resolve(envelope(rolesTest.roles, 1));
+  assert.equal((await fetching).length, 205);
+});
 test('abort rejects a late result even when the transport does not cancel', async () => {
   const pending = deferred(), controller = new AbortController();
   rolesTest.get = () => pending.promise;

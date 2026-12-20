@@ -600,6 +600,6 @@ export const mockLeaveBalances: LeaveBalance[] = [
   { type: 'personal', total: 5, used: 1, pending: 0, available: 4 },
   { type: 'maternity', total: 90, used: 0, pending: 0, available: 90 },
   { type: 'paternity', total: 14, used: 0, pending: 0, available: 14 },
-  { type: 'unpaid', total: 30, used: 0, pending: 0, available: 30 },
+  { type: 'unpaid', total: 0, used: 0, pending: 0, available: 0, unlimited: true },
   { type: 'bereavement', total: 5, used: 0, pending: 0, available: 5 },
 ];

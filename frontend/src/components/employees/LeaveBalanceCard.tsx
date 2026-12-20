@@ -20,8 +20,9 @@ export const LeaveBalanceCard: React.FC<LeaveBalanceCardProps> = ({ balances }) 
       <div className="space-y-5">
         {balances.map((balance) => {
           const config = getLeaveTypeConfig(balance.type);
-          const usedPercentage = (balance.used / balance.total) * 100;
-          const pendingPercentage = (balance.pending / balance.total) * 100;
+          // Unpaid Leave has no cap (total 0): no bar, and "No limit" instead of 0 left.
+          const usedPercentage = balance.unlimited || !balance.total ? 0 : (balance.used / balance.total) * 100;
+          const pendingPercentage = balance.unlimited || !balance.total ? 0 : (balance.pending / balance.total) * 100;
 
           return (
             <div key={balance.type} className="space-y-2">
@@ -31,10 +32,16 @@ export const LeaveBalanceCard: React.FC<LeaveBalanceCardProps> = ({ balances }) 
                   <span className="font-medium text-slate-200">{config.label}</span>
                 </div>
                 <div className="text-right">
-                  <span className="text-lg font-bold text-foreground">
-                    {balance.available}
-                  </span>
-                  <span className="text-muted-foreground text-sm"> / {balance.total} days</span>
+                  {balance.unlimited ? (
+                    <span className="text-sm font-semibold text-foreground">No limit</span>
+                  ) : (
+                    <>
+                      <span className="text-lg font-bold text-foreground">
+                        {balance.available}
+                      </span>
+                      <span className="text-muted-foreground text-sm"> / {balance.total} days</span>
+                    </>
+                  )}
                 </div>
               </div>
               
@@ -62,7 +69,7 @@ export const LeaveBalanceCard: React.FC<LeaveBalanceCardProps> = ({ balances }) 
                 )}
                 <div className="flex items-center gap-1">
                   <span className="w-2 h-2 rounded-full bg-gray-200" />
-                  <span>Available: {balance.available}</span>
+                  <span>Available: {balance.unlimited ? 'No limit' : balance.available}</span>
                 </div>
               </div>
             </div>

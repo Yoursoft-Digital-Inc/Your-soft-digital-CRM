@@ -4,6 +4,13 @@ import { generateWebhookSecret, hashWebhookSecret } from '../../common/utils/web
 import { Prisma } from '@prisma/client';
 import { CreateLeadSourceDto, UpdateLeadSourceDto, LeadSourceQueryDto } from './lead-sources.dto';
 import crypto from 'crypto';
+import { paidRevenueByLeadSource as sharedPaidRevenueByLeadSource } from '../../common/utils/paid-revenue';
+
+/** Paid revenue for these sources (#91), by the shared attribution rules Analytics also uses. */
+export async function paidRevenueByLeadSource(tenantId: string, sourceIds: string[]): Promise<Map<string, number>> {
+  if (sourceIds.length === 0) return new Map();
+  return sharedPaidRevenueByLeadSource(tenantId);
+}
 
 export class LeadSourcesRepository {
   private async withLeadCounts<T extends { id: string }>(tenantId: string, sources: T[]) {
@@ -21,9 +28,12 @@ export class LeadSourcesRepository {
       if (group.status === 'WON') count.convertedLeads += group._count.id;
       counts.set(group.leadSourceId, count);
     }
+    const revenue = await paidRevenueByLeadSource(tenantId, sources.map(source => source.id));
     return sources.map(source => ({
       ...source,
       ...(counts.get(source.id) || { totalLeads: 0, convertedLeads: 0 }),
+      // Live paid revenue, not the cached pipeline value.
+      totalRevenue: revenue.get(source.id) || 0,
     }));
   }
 
@@ -191,6 +201,7 @@ export class LeadSourcesRepository {
       },
     });
 
+    const revenue = await paidRevenueByLeadSource(tenantId, sources.map((source) => source.id));
     return sources.map((source) => {
       const leadCount = source.leads.length;
       const convertedCount = source.leads.filter((l) => l.status === 'WON').length;
@@ -214,6 +225,7 @@ export class LeadSourcesRepository {
         convertedCount,
         conversionRate: leadCount > 0 ? (convertedCount / leadCount) * 100 : 0,
         totalValue,
+        totalRevenue: revenue.get(source.id) || 0,
         costPerLead: source.costPerLead ? Number(source.costPerLead) : null,
         lastLeadAt: source.lastLeadAt,
         createdAt: source.createdAt,
@@ -329,7 +341,7 @@ export class LeadSourcesRepository {
 
     const totalLeads = leads.length;
     const convertedLeads = leads.filter((l) => l.status === 'WON').length;
-    const totalRevenue = leads.reduce((sum, l) => sum + Number(l.potentialValue || 0), 0);
+    const totalRevenue = (await paidRevenueByLeadSource(tenantId, [id])).get(id) || 0;
     const lastLeadAt = leads.length > 0 ? leads[0].createdAt : null;
 
     return prisma.leadSource.update({

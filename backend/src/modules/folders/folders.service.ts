@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client';
 import { foldersRepository } from './folders.repository';
 import { CreateFolderDto, UpdateFolderDto, FolderQueryDto, toFolderResponseDto } from './folders.dto';
 import { NotFoundError } from '../../common/errors/HttpErrors';
@@ -25,8 +26,9 @@ export class FoldersService {
         return toFolderResponseDto(folder);
     }
 
-    async getMany(tenantId: string, query: FolderQueryDto) {
-        const { data, total } = await foldersRepository.findMany(tenantId, query);
+    /** visibleFileWhere: when set, only folders holding at least one file matching it. */
+    async getMany(tenantId: string, query: FolderQueryDto, visibleFileWhere?: Prisma.FileWhereInput) {
+        const { data, total } = await foldersRepository.findMany(tenantId, query, visibleFileWhere);
         const page = query.page || 1, limit = query.limit || 50;
         return {
             data: data.map(toFolderResponseDto),

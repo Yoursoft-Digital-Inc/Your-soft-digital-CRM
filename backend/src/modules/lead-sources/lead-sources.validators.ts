@@ -53,7 +53,9 @@ export const createLeadSourceSchema = z.object({
 
     // Status
     status: statusEnum.optional().default('ACTIVE'),
-  }).passthrough(),
+    // Unknown keys get a 400 here instead of reaching Prisma (which answered
+    // with its internal error) or setting columns such as webhookSecret or id.
+  }).strict(),
 }).passthrough();
 
 // ── Update ──────────────────────────────────────────────────────────
@@ -92,7 +94,7 @@ export const updateLeadSourceSchema = z.object({
     defaultValues: z.any().optional().nullable(),
 
     status: statusEnum.optional(),
-  }).passthrough(),
+  }).strict(),
 }).passthrough();
 
 // ── Query ───────────────────────────────────────────────────────────

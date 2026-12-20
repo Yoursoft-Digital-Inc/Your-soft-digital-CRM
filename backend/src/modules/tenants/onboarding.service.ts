@@ -33,6 +33,7 @@ const ADMIN_PERMISSIONS: string[] = Object.values(PERMISSIONS);
  * Manager: Day-to-day operations — CRM modules, reporting, team mgmt
  * Excludes: tenant admin, subscription, audit, user/role management, settings
  */
+// Must never contain tenants.* or billing.* (Owner-only; see ROLE_DEFINITIONS).
 const MANAGER_PERMISSIONS: string[] = [
     // Dashboard
     PERMISSIONS.DASHBOARD_VIEW,

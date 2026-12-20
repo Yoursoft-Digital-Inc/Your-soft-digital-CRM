@@ -24,13 +24,14 @@ export class FoldersRepository {
         return prisma.folder.findFirst({ where: { id, tenantId, deletedAt: null }, include: folderInclude });
     }
 
-    async findMany(tenantId: string, query: FolderQueryDto) {
+    async findMany(tenantId: string, query: FolderQueryDto, visibleFileWhere?: Prisma.FileWhereInput) {
         const { page = 1, limit = 20, parentId, search, sortBy = 'name', sortOrder = 'asc' } = query;
         const where: Prisma.FolderWhereInput = {
             tenantId,
             deletedAt: null,
             ...(parentId !== undefined && { parentId }),
             ...(search && { name: { contains: search, mode: 'insensitive' as const } }),
+            ...(visibleFileWhere && { files: { some: { deletedAt: null, ...visibleFileWhere } } }),
         };
         const [data, total] = await Promise.all([
             prisma.folder.findMany({ where, include: folderInclude, orderBy: { [sortBy]: sortOrder }, skip: (page - 1) * limit, take: limit }),

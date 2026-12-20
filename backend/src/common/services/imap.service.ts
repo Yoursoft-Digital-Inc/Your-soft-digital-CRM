@@ -122,6 +122,8 @@ class ImapService {
         } catch (err: any) {
             console.error(`❌ IMAP fetch failed for tenant ${tenantId}:`, err.message);
             try { await client.logout(); } catch {}
+            // Report it: callers show the mailbox as in error instead of "Connected".
+            throw new Error(`IMAP connection failed: ${err?.message || 'unknown error'}`);
         }
 
         if (fetched > 0) {

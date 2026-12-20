@@ -3,8 +3,9 @@ import crypto from 'crypto';
 /**
  * Lead-source webhook secrets are shown once (on regenerate) and stored only as
  * a SHA-256 hash, like an API key. Secrets are 32 random bytes, so an unsalted
- * hash is not guessable. Rows written before hashing still hold the plain value;
- * those keep working until the secret is regenerated.
+ * hash is not guessable. Rows written before hashing are hashed in place by the
+ * migration 20261220230100_hash_legacy_webhook_secrets (same format); the
+ * plain-value branch below only covers a database that has not run it yet.
  */
 const HASH_PREFIX = 'sha256:';
 

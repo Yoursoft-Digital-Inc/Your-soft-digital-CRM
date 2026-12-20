@@ -18,7 +18,7 @@ import { ThemeProvider, useTheme } from "next-themes";
 import { CopilotContextProvider } from "@/contexts/CopilotContext";
 import { SidebarSuppressionContext } from "@/components/shell/WorkspaceNavigation";
 import { WorkspaceShell } from "@/components/shell/WorkspaceShell";
-import { getAccessToken, updateStoredAccessContext } from "@/features/auth/lib/auth-storage";
+import { ACCESS_DENIED_EVENT, getAccessToken, updateStoredAccessContext } from "@/features/auth/lib/auth-storage";
 import { getCurrentAccessContext } from "@/features/auth/services/access-context-service";
 import { WorkspaceBrandingProvider } from "@/features/settings/context/workspace-branding";
 import { getGeneralSettings } from "@/features/settings/services/settings-service";
@@ -222,6 +222,9 @@ const SETTINGS_ROUTE_PERMISSIONS = [
 ];
 
 const EMAIL_ROUTE_PERMISSIONS = ["emails.view", "emails.send"];
+const SETTINGS_VIEW_PERMISSIONS = ["settings.view"];
+const NOTIFICATION_SETTINGS_PERMISSIONS = ["notifications.view", "settings.view"];
+const TEAM_SETTINGS_PERMISSIONS = ["users.view", "roles.view"];
 
 const resolveCreateRoute = (pathname: string): {
   path: string;
@@ -273,6 +276,9 @@ const PUBLIC_SITE_PATHS = new Set([
   "/compare",
 ]);
 
+// Routes rendered by StaticLandingPage, which marks the app ready itself.
+// /book-demo and /roofing/get-demo are not: they render the demo-booking
+// redirect, so the shell marks them ready (otherwise the skeleton never left).
 const STATIC_LANDING_PATHS = new Set([
   "/",
   "/product",
@@ -280,8 +286,6 @@ const STATIC_LANDING_PATHS = new Set([
   "/pricing",
   "/contact",
   "/contact-us",
-  "/book-demo",
-  "/roofing/get-demo",
   "/about",
   "/about-us",
   "/about-us.html",
@@ -517,11 +521,16 @@ const AppRoutes = () => {
       }
     }, ACCESS_SYNC_INTERVAL_MS);
 
+    // After a refused action, re-read the permissions so buttons the role lost disappear.
+    const handleAccessDenied = () => { void syncAccessContext(); };
+
     window.addEventListener("focus", handleVisibilityOrFocus);
+    window.addEventListener(ACCESS_DENIED_EVENT, handleAccessDenied);
     document.addEventListener("visibilitychange", handleVisibilityOrFocus);
 
     return () => {
       window.clearInterval(intervalId);
+      window.removeEventListener(ACCESS_DENIED_EVENT, handleAccessDenied);
       window.removeEventListener("focus", handleVisibilityOrFocus);
       document.removeEventListener("visibilitychange", handleVisibilityOrFocus);
     };
@@ -1210,14 +1219,15 @@ const AppRoutes = () => {
         <Route path="/reports" element={<AccessGuard featureId="reports" permissionModule="analytics" action="view"><ReportsPage /></AccessGuard>} />
         <Route path="/settings" element={<AccessGuard anyOf={SETTINGS_ROUTE_PERMISSIONS}><SettingsPage /></AccessGuard>} />
         <Route path="/settings/profile" element={<Navigate to="/profile" replace />} />
-        <Route path="/settings/general" element={<AccessGuard anyOf={SETTINGS_ROUTE_PERMISSIONS}><SettingsPage /></AccessGuard>} />
+        {/* Each section needs the permission its own API needs (#112). */}
+        <Route path="/settings/general" element={<AccessGuard anyOf={SETTINGS_VIEW_PERMISSIONS}><SettingsPage /></AccessGuard>} />
         <Route path="/settings/appearance" element={<AccessGuard anyOf={SETTINGS_ROUTE_PERMISSIONS}><SettingsPage /></AccessGuard>} />
-        <Route path="/settings/company" element={<AccessGuard anyOf={SETTINGS_ROUTE_PERMISSIONS}><SettingsPage /></AccessGuard>} />
-        <Route path="/settings/billing" element={<AccessGuard anyOf={SETTINGS_ROUTE_PERMISSIONS}><SettingsPage /></AccessGuard>} />
+        <Route path="/settings/company" element={<AccessGuard anyOf={SETTINGS_VIEW_PERMISSIONS}><SettingsPage /></AccessGuard>} />
+        <Route path="/settings/billing" element={<AccessGuard anyOf={SETTINGS_VIEW_PERMISSIONS}><SettingsPage /></AccessGuard>} />
         <Route path="/settings/email" element={<AccessGuard anyOf={SETTINGS_ROUTE_PERMISSIONS}><SettingsPage /></AccessGuard>} />
-        <Route path="/settings/security" element={<AccessGuard anyOf={SETTINGS_ROUTE_PERMISSIONS}><SettingsPage /></AccessGuard>} />
-        <Route path="/settings/notifications" element={<AccessGuard anyOf={SETTINGS_ROUTE_PERMISSIONS}><SettingsPage /></AccessGuard>} />
-        <Route path="/settings/team" element={<AccessGuard anyOf={SETTINGS_ROUTE_PERMISSIONS}><SettingsPage /></AccessGuard>} />
+        <Route path="/settings/security" element={<AccessGuard anyOf={SETTINGS_VIEW_PERMISSIONS}><SettingsPage /></AccessGuard>} />
+        <Route path="/settings/notifications" element={<AccessGuard anyOf={NOTIFICATION_SETTINGS_PERMISSIONS}><SettingsPage /></AccessGuard>} />
+        <Route path="/settings/team" element={<AccessGuard anyOf={TEAM_SETTINGS_PERMISSIONS}><SettingsPage /></AccessGuard>} />
         <Route path="/settings/integrations" element={<AccessGuard anyOf={SETTINGS_ROUTE_PERMISSIONS}><WhatsAppIntegrationPage /></AccessGuard>} />
         <Route path="/settings/integrations/whatsapp" element={<AccessGuard anyOf={SETTINGS_ROUTE_PERMISSIONS}><WhatsAppIntegrationPage /></AccessGuard>} />
         <Route path="/integrations/whatsapp" element={<AccessGuard anyOf={SETTINGS_ROUTE_PERMISSIONS}><WhatsAppIntegrationPage /></AccessGuard>} />

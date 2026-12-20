@@ -1123,7 +1123,7 @@ const AddClientPage = () => {
                     <StyledInput
                       label="Direct Phone"
                       id="primaryContactPhone"
-                      placeholder="+1 (555) 123-4567"
+                      placeholder="+1 (416) 555-0123"
                       value={formData.primaryContactPhone}
                       onChange={handleInputChange}
                       icon={Phone}
@@ -1366,7 +1366,7 @@ const AddClientPage = () => {
                       <StyledInput
                         label="Secondary Phone"
                         id="secondaryPhone"
-                        placeholder="+1 (555) 123-4567"
+                        placeholder="+1 (416) 555-0123"
                         value={formData.secondaryPhone}
                         onChange={handleInputChange}
                         icon={Phone}

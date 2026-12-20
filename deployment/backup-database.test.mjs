@@ -53,3 +53,49 @@ test('invalid release, URL and symbolic-link destination are rejected', t => {
   fs.symlinkSync(directory, link);
   assert.throws(() => backup.backupDatabase({ databaseUrl, release, directory: link }), /symbolic link/);
 });
+
+// Final-A #138: retention pruning and optional off-server copy.
+const makeBackup = (directory, name, ageDays, now) => {
+  const file = path.join(directory, name);
+  fs.writeFileSync(file, 'PGDMP');
+  fs.writeFileSync(`${file}.json`, '{}');
+  const time = new Date(now - ageDays * 86400000);
+  fs.utimesSync(file, time, time);
+  return file;
+};
+test('pruning removes backups older than the retention window and keeps the newest and unrelated files', t => {
+  const directory = fixture(t);
+  const now = Date.UTC(2026, 11, 20);
+  const fresh = makeBackup(directory, '2026-12-19T10-00-00-000Z-aaaaaaaaaaaa.dump', 1, now);
+  const old = makeBackup(directory, '2026-11-01T10-00-00-000Z-bbbbbbbbbbbb.dump', 49, now);
+  fs.writeFileSync(path.join(directory, 'manual-before-upgrade.dump'), 'keep');
+  assert.deepEqual(backup.pruneBackups({ directory, days: 14, now }), [path.basename(old)]);
+  assert.ok(fs.existsSync(fresh) && fs.existsSync(`${fresh}.json`));
+  assert.ok(!fs.existsSync(old) && !fs.existsSync(`${old}.json`));
+  assert.ok(fs.existsSync(path.join(directory, 'manual-before-upgrade.dump')));
+});
+test('pruning never deletes the only (newest) backup, however old', t => {
+  const directory = fixture(t);
+  const now = Date.UTC(2026, 11, 20);
+  const only = makeBackup(directory, '2026-01-01T10-00-00-000Z-cccccccccccc.dump', 350, now);
+  assert.deepEqual(backup.pruneBackups({ directory, days: 7, now }), []);
+  assert.ok(fs.existsSync(only));
+});
+test('retention days come from the environment with a safe default', () => {
+  assert.equal(backup.retentionDays(undefined), backup.DEFAULT_RETENTION_DAYS);
+  assert.equal(backup.retentionDays('30'), 30);
+  for (const bad of ['0', '-1', '1.5', 'abc']) assert.throws(() => backup.retentionDays(bad), /RETENTION_DAYS/);
+});
+test('off-server copy is skipped without a remote and uploads dump and manifest with rclone', () => {
+  const calls = [];
+  const run = (command, args) => { calls.push([command, ...args]); return { status: 0 }; };
+  assert.deepEqual(backup.copyOffServer({ target: '/b/x.dump', remote: undefined, run }), { skipped: true });
+  assert.equal(calls.length, 0);
+  assert.deepEqual(backup.copyOffServer({ target: '/b/x.dump', remote: 'offsite:zodo-backups', run }), { skipped: false, ok: true });
+  assert.deepEqual(calls, [
+    ['rclone', 'copyto', '--no-traverse', '/b/x.dump', 'offsite:zodo-backups/x.dump'],
+    ['rclone', 'copyto', '--no-traverse', '/b/x.dump.json', 'offsite:zodo-backups/x.dump.json'],
+  ]);
+  assert.deepEqual(backup.copyOffServer({ target: '/b/x.dump', remote: 'offsite:', run: () => ({ status: 1 }) }), { skipped: false, ok: false });
+  assert.throws(() => backup.copyOffServer({ target: '/b/x.dump', remote: '/tmp/local path', run }), /rclone remote/);
+});

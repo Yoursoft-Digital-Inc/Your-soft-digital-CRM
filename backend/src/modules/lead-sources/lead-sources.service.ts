@@ -322,31 +322,14 @@ export class LeadSourcesService {
    * Get summary stats across all sources
    */
   async getStatsSummary(tenantId: string) {
-    // Count sources from our repo (already tenant-scoped)
-    const stats = await leadSourcesRepository.getStatistics(tenantId);
+    // The KPIs are the sums of the rows the page lists (#91), so they always agree.
     const { data: allSources } = await leadSourcesRepository.findMany(tenantId, { page: 1, limit: 1000 });
 
     const totalSources = allSources.length;
     const activeSources = allSources.filter((s: any) => s.isActive && s.status !== 'PAUSED').length;
-
-    // Count ALL leads for this tenant directly (including those without a source)
-    const { prisma } = await import('../../config/database');
-    const [leadAgg, wonAgg] = await Promise.all([
-      prisma.lead.aggregate({
-        where: { tenantId },
-        _count: { id: true },
-        _sum: { potentialValue: true },
-      }),
-      prisma.lead.aggregate({
-        where: { tenantId, status: 'WON' },
-        _count: { id: true },
-        _sum: { potentialValue: true },
-      }),
-    ]);
-
-    const totalLeads = leadAgg._count.id || 0;
-    const totalConverted = wonAgg._count.id || 0;
-    const totalRevenue = Number(wonAgg._sum.potentialValue || 0);
+    const totalLeads = allSources.reduce((sum: number, s: any) => sum + (s.totalLeads || 0), 0);
+    const totalConverted = allSources.reduce((sum: number, s: any) => sum + (s.convertedLeads || 0), 0);
+    const totalRevenue = Math.round(allSources.reduce((sum: number, s: any) => sum + Number(s.totalRevenue || 0), 0) * 100) / 100;
     const avgConversionRate = totalLeads > 0 ? (totalConverted / totalLeads) * 100 : 0;
 
     return {

@@ -315,6 +315,14 @@ function StatusLine({ ok, okText, badText }: { ok: boolean; okText: string; badT
   );
 }
 
+/** Read permissions of GET /settings/email. */
+const SETTINGS_EMAIL_READ_PERMISSIONS = ["settings.view", "settings.manage-integrations", "emails.view", "emails.send"];
+
+/** Runs the request only when the role may make it; otherwise a settled "not permitted". */
+function allowed<T>(permitted: boolean, request: () => Promise<T>): Promise<T> {
+  return permitted ? request() : Promise.reject(new Error("Not permitted for this role"));
+}
+
 function AccessDeniedCard({ label }: { label: string }) {
   return (
     <Card className="st-card" d={120}>
@@ -482,6 +490,15 @@ export default function SettingsPage() {
   }, []);
   const stripe = useStripeBilling({ kind: "SUBSCRIPTION", canManage: canManageBilling, demoMode, search: location.search, refreshAccount: refreshBillingData });
 
+  // Only ask for the sections this role may read, so an Employee opening
+  // Settings does not fire a series of 403s (#112).
+  const canViewSettings = useHasPermission("settings.view") || demoMode;
+  const canViewEmailSettings = useHasAnyPermission(SETTINGS_EMAIL_READ_PERMISSIONS) || demoMode;
+  const canViewNotificationSettings = useHasPermission("notifications.view") || demoMode;
+  const canViewAuditLog = useHasPermission("audit.view") || demoMode;
+  const canViewTeam = useHasPermission("users.view") || demoMode;
+  const canViewRoles = useHasPermission("roles.view") || demoMode;
+
   const loadSettingsData = useCallback(async () => {
     const billingVersion = ++billingReadVersion.current;
     setIsLoading(true);
@@ -500,17 +517,17 @@ export default function SettingsPage() {
       teamResult,
       rolesResult,
     ] = await Promise.allSettled([
-      withTimeout(getGeneralSettings(), "General settings"),
-      withTimeout(getCompanyProfile(), "Company profile"),
-      withTimeout(getBillingSettings(), "Billing settings"),
-      withTimeout(getBillingInvoices(), "Billing invoices"),
-      withTimeout(getEmailSettings(), "Email settings"),
-      withTimeout(getSecuritySettings(), "Security settings"),
-      withTimeout(getNotificationSettings(), "Notification settings"),
-      withTimeout(getSessions(), "Sessions"),
-      withTimeout(getAuditLogs({ limit: 20 }), "Audit log"),
-      withTimeout(getTeamMembers(), "Team members"),
-      withTimeout(getRoles(), "Roles"),
+      allowed(canViewSettings, () => withTimeout(getGeneralSettings(), "General settings")),
+      allowed(canViewSettings, () => withTimeout(getCompanyProfile(), "Company profile")),
+      allowed(canViewSettings, () => withTimeout(getBillingSettings(), "Billing settings")),
+      allowed(canViewSettings, () => withTimeout(getBillingInvoices(), "Billing invoices")),
+      allowed(canViewEmailSettings, () => withTimeout(getEmailSettings(), "Email settings")),
+      allowed(canViewSettings, () => withTimeout(getSecuritySettings(), "Security settings")),
+      allowed(canViewNotificationSettings, () => withTimeout(getNotificationSettings(), "Notification settings")),
+      allowed(canViewSettings, () => withTimeout(getSessions(), "Sessions")),
+      allowed(canViewAuditLog, () => withTimeout(getAuditLogs({ limit: 20 }), "Audit log")),
+      allowed(canViewTeam, () => withTimeout(getTeamMembers(), "Team members")),
+      allowed(canViewRoles, () => withTimeout(getRoles(), "Roles")),
     ]);
 
     if (generalResult.status === "fulfilled") {
@@ -570,7 +587,7 @@ export default function SettingsPage() {
     }
 
     setIsLoading(false);
-  }, []);
+  }, [canViewAuditLog, canViewEmailSettings, canViewNotificationSettings, canViewRoles, canViewSettings, canViewTeam]);
 
   useEffect(() => {
     void loadSettingsData();

@@ -62,6 +62,9 @@ function escapeCsv(value: string | number): string {
 // ─── Service ────────────────────────────────────────────────────────────────────
 
 
+/** Leads still in an open sales stage (an open deal). */
+const OPEN_DEAL_STATUSES = ['NEW', 'CONTACTED', 'QUALIFIED', 'PROPOSAL', 'NEGOTIATION'] as const;
+
 /** Deals lost in the range: leads marked LOST (closed, else last updated, in range). */
 async function countDealsLost(tenantId: string, range: any, salesRepId?: string): Promise<number> {
   return prisma.lead.count({
@@ -158,92 +161,106 @@ class ReportsService {
   // 2. Sales Rep Performance
   // ───────────────────────────────────────────────────────────────────────────
   async getSalesRepPerformance(tenantId: string, filters: ReportFilters) {
-    const where: any = { tenantId, deletedAt: null, NOT: { status: 'ARCHIVED' }, salesRepId: { not: null } };
+    // Every count here is a deal on the same basis as the headline (Retest-3):
+    //   won  = shared deals-won helper, grouped by the deal's owner
+    //   lost = LOST leads, open = leads still in an open stage
+    //   total = won + lost + open, win rate = won / (won + lost).
+    // Deals and leads with no owner get an "Unassigned" row, so the Won and
+    // Lost columns add up to the headline. Pipeline (open job value) and revenue stay job-based.
     const createdAtFilter = buildDateFilter(filters.dateFrom, filters.dateTo);
-    if (createdAtFilter) where.createdAt = createdAtFilter;
-    if (filters.salesRepId) where.salesRepId = filters.salesRepId;
+    const repFilter = filters.salesRepId ? { assignedToId: filters.salesRepId } : {};
 
-    const projects = await prisma.project.findMany({
-      where,
-      select: {
-        status: true,
-        contractValue: true,
-        salesRepId: true,
-      },
-    });
+    const [won, lostRows, openRows, projects] = await Promise.all([
+      getDealsWon(tenantId, createdAtFilter, { salesRepId: filters.salesRepId }),
+      prisma.lead.groupBy({
+        by: ['assignedToId'],
+        where: {
+          tenantId,
+          status: 'LOST',
+          ...(createdAtFilter && { OR: [{ closedAt: createdAtFilter }, { closedAt: null, updatedAt: createdAtFilter }] }),
+          ...repFilter,
+        },
+        _count: { _all: true },
+      }),
+      prisma.lead.groupBy({
+        by: ['assignedToId'],
+        where: {
+          tenantId,
+          status: { in: [...OPEN_DEAL_STATUSES] },
+          ...(createdAtFilter && { createdAt: createdAtFilter }),
+          ...repFilter,
+        },
+        _count: { _all: true },
+      }),
+      prisma.project.findMany({
+        where: {
+          tenantId, deletedAt: null, NOT: { status: 'ARCHIVED' }, salesRepId: filters.salesRepId || { not: null },
+          ...(createdAtFilter && { createdAt: createdAtFilter }),
+        },
+        select: { status: true, contractValue: true, salesRepId: true },
+      }),
+    ]);
 
-    // look up employee names
-    const repIds = [...new Set(projects.map((p) => p.salesRepId).filter(Boolean))] as string[];
-    const employees = await prisma.employee.findMany({
-      where: { id: { in: repIds }, tenantId },
-      select: { id: true, user: { select: { firstName: true, lastName: true } } },
-    });
-    const nameMap = new Map(employees.map((e) => [e.id, `${e.user.firstName} ${e.user.lastName}`]));
-
-    // group
-    const grouped: Record<string, {
-      salesRepId: string;
-      name: string;
-      totalProjects: number;
-      wonProjects: number;
-      lostProjects: number;
-      openProjects: number;
-      wonValue: number;
-      pipeline: number;
-    }> = {};
-
-    for (const p of projects) {
-      const repId = p.salesRepId!;
-      if (!grouped[repId]) {
-        grouped[repId] = {
-          salesRepId: repId,
-          name: nameMap.get(repId) || 'Unknown',
-          totalProjects: 0,
-          wonProjects: 0,
-          lostProjects: 0,
-          openProjects: 0,
-          wonValue: 0,
-          pipeline: 0,
-        };
+    type Row = { salesRepId: string; won: number; lost: number; open: number; wonValue: number; pipeline: number };
+    const UNASSIGNED = '';
+    const grouped = new Map<string, Row>();
+    const row = (id: string | null | undefined) => {
+      const key = id || UNASSIGNED;
+      let r = grouped.get(key);
+      if (!r) {
+        r = { salesRepId: key, won: 0, lost: 0, open: 0, wonValue: 0, pipeline: 0 };
+        grouped.set(key, r);
       }
-      const g = grouped[repId];
-      g.totalProjects++;
-      const val = toNumber(p.contractValue);
+      return r;
+    };
 
-      if ((WON_STATUSES as readonly string[]).includes(p.status)) {
-        g.wonProjects++;
-        g.wonValue += val;
-      } else if ((LOST_STATUSES as readonly string[]).includes(p.status)) {
-        g.lostProjects++;
-      } else {
-        g.openProjects++;
-        g.pipeline += val;
+    for (const deal of won.deals) {
+      const r = row(deal.ownerId);
+      r.won++;
+      r.wonValue += deal.value;
+    }
+    // Leads with no owner go in the Unassigned row too, so Lost adds up to the headline.
+    for (const g of lostRows) row(g.assignedToId).lost += g._count._all;
+    for (const g of openRows) row(g.assignedToId).open += g._count._all;
+    for (const p of projects) {
+      if (!(WON_STATUSES as readonly string[]).includes(p.status) && !(LOST_STATUSES as readonly string[]).includes(p.status)) {
+        row(p.salesRepId).pipeline += toNumber(p.contractValue);
       }
     }
 
+    const repIds = [...grouped.keys()].filter((id) => id !== UNASSIGNED);
+    const employees = repIds.length
+      ? await prisma.employee.findMany({
+        where: { id: { in: repIds }, tenantId },
+        select: { id: true, user: { select: { firstName: true, lastName: true } } },
+      })
+      : [];
+    const nameMap = new Map(employees.map((e) => [e.id, `${e.user.firstName} ${e.user.lastName}`]));
+
     // Revenue per rep = payments received on invoices of the rep's jobs.
-    const groups = Object.values(grouped);
-    const paid = await Promise.all(groups.map((g) => sumPaidRevenue(tenantId, createdAtFilter, { salesRepId: g.salesRepId })));
-    // Won / win rate per rep use the shared deals-won definition, like the summary.
-    const repDeals = await Promise.all(groups.map(async (g) => ({
-      won: (await getDealsWon(tenantId, createdAtFilter, { salesRepId: g.salesRepId })).dealsWon,
-      lost: await countDealsLost(tenantId, createdAtFilter, g.salesRepId),
-    })));
+    const groups = [...grouped.values()];
+    const paid = await Promise.all(groups.map((g) => (
+      g.salesRepId === UNASSIGNED ? Promise.resolve(0) : sumPaidRevenue(tenantId, createdAtFilter, { salesRepId: g.salesRepId })
+    )));
 
     return groups.map((g, index) => {
-      const { won: dealsWon, lost: dealsLost } = repDeals[index];
-      const decided = dealsWon + dealsLost;
+      const decided = g.won + g.lost;
       return {
-        ...g,
-        dealsWon,
-        dealsLost,
+        salesRepId: g.salesRepId,
+        name: g.salesRepId === UNASSIGNED ? 'Unassigned' : nameMap.get(g.salesRepId) || 'Unknown',
+        totalProjects: g.won + g.lost + g.open,
+        wonProjects: g.won,
+        lostProjects: g.lost,
+        openProjects: g.open,
+        dealsWon: g.won,
+        dealsLost: g.lost,
         revenue: paid[index],
         wonValue: Math.round(g.wonValue * 100) / 100,
         pipeline: Math.round(g.pipeline * 100) / 100,
-        winRate: decided > 0 ? Math.round((dealsWon / decided) * 1000) / 10 : 0,
-        avgDealSize: g.wonProjects > 0 ? Math.round(g.wonValue / g.wonProjects) : 0,
+        winRate: decided > 0 ? Math.round((g.won / decided) * 1000) / 10 : 0,
+        avgDealSize: g.won > 0 ? Math.round(g.wonValue / g.won) : 0,
       };
-    }).sort((a, b) => b.revenue - a.revenue);
+    }).sort((a, b) => b.revenue - a.revenue || b.dealsWon - a.dealsWon);
   }
 
   // ───────────────────────────────────────────────────────────────────────────
@@ -309,7 +326,7 @@ class ReportsService {
       ];
 
       const repsSection = [
-        'Rep Name,Won Projects,Won Value,Revenue (paid),Avg Deal Size,Open Pipeline',
+        'Rep Name,Deals Won,Won Value,Revenue (paid),Avg Deal Size,Open Pipeline',
         ...reps.map((rep) => (
           [
             escapeCsv(rep.name),
@@ -326,7 +343,7 @@ class ReportsService {
     }
 
     const reps = await this.getSalesRepPerformance(tenantId, filters);
-    const header = 'Rep Name,Total Projects,Won,Lost,Open,Win Rate (%),Won Value,Revenue (paid),Avg Deal Size,Pipeline';
+    const header = 'Rep Name,Total Deals,Won,Lost,Open,Win Rate (%),Won Value,Revenue (paid),Avg Deal Size,Pipeline';
     const rows = reps.map((r) =>
       [
         escapeCsv(r.name),

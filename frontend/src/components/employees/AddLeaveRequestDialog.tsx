@@ -139,7 +139,7 @@ export const AddLeaveRequestDialog: React.FC<AddLeaveRequestDialogProps> = ({
                               <span>{config.icon} {config.label}</span>
                               {balance && (
                                 <Badge variant="outline" className="ml-2">
-                                  {balance.available} days left
+                                  {balance.unlimited ? 'No limit' : `${balance.available} days left`}
                                 </Badge>
                               )}
                             </div>
@@ -148,7 +148,7 @@ export const AddLeaveRequestDialog: React.FC<AddLeaveRequestDialogProps> = ({
                       })}
                     </SelectContent>
                   </Select>
-                  {selectedBalance && (
+                  {selectedBalance && !selectedBalance.unlimited && (
                     <FormDescription>
                       You have {selectedBalance.available} days available for {getLeaveTypeConfig(watchLeaveType).label.toLowerCase()}
                     </FormDescription>
@@ -214,7 +214,7 @@ export const AddLeaveRequestDialog: React.FC<AddLeaveRequestDialogProps> = ({
                     {totalDays} business day{totalDays !== 1 ? 's' : ''}
                   </span>
                 </div>
-                {selectedBalance && selectedBalance.type !== 'unpaid' && totalDays > selectedBalance.available && (
+                {selectedBalance && !selectedBalance.unlimited && totalDays > selectedBalance.available && (
                   <p className="text-sm text-red-600 mt-2">
                     ⚠️ You don't have enough leave balance for this duration
                   </p>
@@ -254,7 +254,7 @@ export const AddLeaveRequestDialog: React.FC<AddLeaveRequestDialogProps> = ({
               <Button 
                 type="submit"
                 className="bg-primary hover:bg-primary/90 text-primary-foreground"
-                disabled={isSubmitting || Boolean(selectedBalance && selectedBalance.type !== 'unpaid' && totalDays > selectedBalance.available)}
+                disabled={isSubmitting || Boolean(selectedBalance && !selectedBalance.unlimited && totalDays > selectedBalance.available)}
               >
                 {isSubmitting ? 'Submitting...' : 'Submit Request'}
               </Button>

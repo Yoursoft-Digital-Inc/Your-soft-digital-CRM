@@ -902,7 +902,7 @@ const UserFormDialog = ({
                 <Input
                   value={formData.phone}
                   onChange={(event) => setFormData((current) => ({ ...current, phone: event.target.value }))}
-                  placeholder="+1 (555) 123-4567"
+                  placeholder="+1 (416) 555-0123"
                 />
               </div>
             </div>

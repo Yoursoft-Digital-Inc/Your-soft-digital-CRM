@@ -33,7 +33,7 @@ function formatNumber(v: number): string {
 
 const COLUMNS: { key: keyof SalesRepPerformance; label: string; num?: boolean }[] = [
   { key: "name", label: "Rep Name" },
-  { key: "totalProjects", label: "Total", num: true },
+  { key: "totalProjects", label: "Deals", num: true },
   { key: "wonProjects", label: "Won", num: true },
   { key: "lostProjects", label: "Lost", num: true },
   { key: "openProjects", label: "Open", num: true },
@@ -177,9 +177,10 @@ function SalesReportsPage() {
     [repPerf],
   );
   const pipelineBreakdown = summary ? [
-    { name: "Open", v: summary.openProjects },
-    { name: "Won", v: summary.completedProjects },
-    { name: "Lost", v: summary.cancelledProjects },
+    // Jobs, not deals: deals won/lost are the headline and rep-table figures.
+    { name: "Open jobs", v: summary.openProjects },
+    { name: "Completed jobs", v: summary.completedProjects },
+    { name: "Cancelled jobs", v: summary.cancelledProjects },
     { name: "Other", v: Math.max(0, summary.totalProjects - summary.openProjects - summary.completedProjects - summary.cancelledProjects) },
   ].filter((item) => item.v > 0) : [];
   const repPipelineValue = repPerf.reduce((sum, rep) => sum + toNumber(rep.pipeline), 0);
@@ -354,7 +355,7 @@ function SalesReportsPage() {
               {revenueCard}
               {isRevenueReport ? repChartCard : (
                 <Card className="an-ind" d={400}>
-                  <CardHead title="Sales Pipeline Overview" sub="Projects in the selected scope">
+                  <CardHead title="Sales Pipeline Overview" sub="Jobs in the selected scope by status (deals won are counted separately)">
                     <Link to={demoMode ? "/demo/leads/pipeline" : "/leads/pipeline"} className="link-btn">
                       View Pipeline Details <Icon name="arrowRight" size={14} />
                     </Link>
@@ -383,7 +384,7 @@ function SalesReportsPage() {
             <Card className="an-table-card" d={540}>
               <CardHead
                 title={isRevenueReport ? "Revenue by Sales Rep" : "Sales Rep Performance"}
-                sub={`${repPerf.length} reps · Sorted by ${sortField} · Click headers to sort`}
+                sub={`${repPerf.length} reps · Deals = won + lost + open leads · Win rate = won ÷ (won + lost) · Click headers to sort`}
               />
               {sortedReps.length ? (
                 <div className="table-wrap">

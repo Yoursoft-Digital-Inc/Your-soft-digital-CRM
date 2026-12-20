@@ -319,7 +319,7 @@ export const comparePages: Record<ComparePageContent["slug"], ComparePageContent
       "Roofr feels especially sales-forward, while broader team and admin layers are less emphasized publicly.",
     ],
     zodoSnapshot: [
-      "ZODO keeps the estimator story but extends it deeper into CRM, inspections, file workflows, team control, and communication.",
+      "ZODO includes the AI estimator and extends it deeper into CRM, inspections, file workflows, team control, and communication.",
       "It gives roofers a single system for the sales motion and the back-office/field motion.",
       "ZODO exposes Help Center, Integrations, Users, Roles, Employees, Support, and Zodo Mail as part of the same product surface.",
     ],

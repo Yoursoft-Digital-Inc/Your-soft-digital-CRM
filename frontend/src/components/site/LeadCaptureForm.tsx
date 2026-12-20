@@ -97,7 +97,7 @@ export function LeadCaptureForm({
       <div className="max-w-xl">
         <div className="inline-flex items-center gap-2 rounded-full border border-brand-cyan/20 bg-brand-cyan/10 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-brand-cyan">
           <Sparkles className="h-3.5 w-3.5" />
-          Capture intent
+          Get started
         </div>
         <h3 className="mt-4 text-3xl font-semibold tracking-tight text-foreground" data-testid={`${testIdPrefix}-title`}>
           {title}
@@ -168,7 +168,7 @@ export function LeadCaptureForm({
               value={formData.phone}
               onChange={handleChange}
               className={inputClassName}
-              placeholder="(555) 123-4567"
+              placeholder="(416) 555-0123"
               required
               data-testid={`${testIdPrefix}-phone-input`}
             />
@@ -227,7 +227,7 @@ export function LeadCaptureForm({
                 value={formData.address}
                 onChange={handleChange}
                 className={inputClassName}
-                placeholder="123 Main Street, Dallas, TX"
+                placeholder="123 Main Street, Toronto, ON"
                 required
                 data-testid={`${testIdPrefix}-address-input`}
               />

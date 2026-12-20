@@ -1,10 +1,25 @@
 import { constructionEstimatorRepository } from './construction-estimator.repository';
 import { logger } from '../../common/utils/logger';
+import { prisma } from '../../config/database';
+import { NotFoundError } from '../../common/errors/HttpErrors';
+
+/** A client or lead linked to an estimate must belong to the same company. */
+export async function assertLinkedRecordsInTenant(tenantId: string, body: { clientId?: string | null; leadId?: string | null }) {
+    if (body.clientId) {
+        const client = await prisma.client.findFirst({ where: { id: body.clientId, tenantId }, select: { id: true } });
+        if (!client) throw new NotFoundError('Client not found');
+    }
+    if (body.leadId) {
+        const lead = await prisma.lead.findFirst({ where: { id: body.leadId, tenantId }, select: { id: true } });
+        if (!lead) throw new NotFoundError('Lead not found');
+    }
+}
 
 class ConstructionEstimatorService {
 
     // ── Create draft estimate ──
     async create(tenantId: string, createdBy: string, body: any) {
+        await assertLinkedRecordsInTenant(tenantId, body);
         const data = {
             tenant: { connect: { id: tenantId } },
             createdBy,
@@ -69,6 +84,7 @@ class ConstructionEstimatorService {
     async update(id: string, tenantId: string, body: any) {
         // Verify ownership
         const existing = await this.getById(id, tenantId);
+        await assertLinkedRecordsInTenant(tenantId, body);
 
         // 1. Update master fields
         const masterUpdate: any = {};

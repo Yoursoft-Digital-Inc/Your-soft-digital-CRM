@@ -121,6 +121,8 @@ export interface LeaveBalance {
   used: number;
   pending: number;
   available: number;
+  /** No yearly cap (Unpaid Leave): show "No limit" and never block a request. */
+  unlimited?: boolean;
 }
 
 export interface AttendanceSummary {

@@ -307,6 +307,16 @@ html.dark .zf-btn-secondary { color: var(--zf-ink-soft); }
   text-align: left;
 }
 
+/* Inputs with a leading icon keep their icon gutter: the standardizer's
+   `padding: 0 14px` would otherwise put the placeholder under the icon
+   ("nterprise", "ttps://", "hn Doe"). */
+.zf-scope .relative > input.pl-7:not([type="checkbox"]):not([type="radio"]) { padding-left: 1.75rem; }
+.zf-scope .relative > input.pl-8:not([type="checkbox"]):not([type="radio"]) { padding-left: 2rem; }
+.zf-scope .relative > input.pl-9:not([type="checkbox"]):not([type="radio"]) { padding-left: 2.25rem; }
+.zf-scope .relative > input.pl-10:not([type="checkbox"]):not([type="radio"]) { padding-left: 2.5rem; }
+.zf-scope .relative > input.pl-11:not([type="checkbox"]):not([type="radio"]) { padding-left: 2.75rem; }
+.zf-scope .relative > input.pl-12:not([type="checkbox"]):not([type="radio"]) { padding-left: 3rem; }
+
 .zf-scope input::placeholder,
 .zf-scope textarea::placeholder { color: hsl(var(--muted-foreground)); }
 html.dark .zf-scope input::placeholder,

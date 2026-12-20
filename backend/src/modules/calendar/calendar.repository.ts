@@ -2,6 +2,7 @@ import { Prisma, CalendarEventType } from '@prisma/client';
 import { CreateCalendarEventDto, UpdateCalendarEventDto, CalendarEventQueryDto } from './calendar.dto';
 import { prisma } from '../../config/database';
 import { NotFoundError } from '../../common/errors/HttpErrors';
+import { buildClientAccessWhere, buildLeadAccessWhere, DataAccessContext } from '../../common/access/data-access';
 const calendarEventInclude = {
     attendees: {
         include: {
@@ -22,6 +23,26 @@ const calendarEventInclude = {
     },
     createdBy: { include: { user: { select: { firstName: true, lastName: true } } } },
 };
+
+/**
+ * Own/assigned data scope for people without calendar.manage or full data access:
+ * events they created, attend, or that are linked to a lead or client they can see.
+ * Returns undefined when no restriction applies.
+ */
+export function calendarScopeFilter(
+    viewer: { employeeId?: string | null; canManage?: boolean; dataAccess?: DataAccessContext } | undefined,
+): Prisma.CalendarEventWhereInput | undefined {
+    if (!viewer || viewer.canManage || !viewer.dataAccess || viewer.dataAccess.hasFullAccess) return undefined;
+    const me = viewer.employeeId;
+    const or: Prisma.CalendarEventWhereInput[] = [
+        { leadId: { not: null }, lead: buildLeadAccessWhere(viewer.dataAccess) },
+        { clientId: { not: null }, client: buildClientAccessWhere(viewer.dataAccess) },
+    ];
+    if (me) {
+        or.unshift({ createdById: me }, { attendees: { some: { employeeId: me } } });
+    }
+    return { OR: or };
+}
 
 /**
  * Private events are visible only to their owner and attendees. Pass the
@@ -77,14 +98,14 @@ export class CalendarRepository {
         });
     }
 
-    async findById(id: string, tenantId: string, viewerEmployeeId?: string | null) {
+    async findById(id: string, tenantId: string, viewerEmployeeId?: string | null, scope?: Prisma.CalendarEventWhereInput) {
         return prisma.calendarEvent.findFirst({
-            where: { id, tenantId, ...(viewerEmployeeId !== undefined && privateEventFilter(viewerEmployeeId)) },
+            where: { id, tenantId, ...(viewerEmployeeId !== undefined && privateEventFilter(viewerEmployeeId)), ...(scope && { AND: [scope] }) },
             include: calendarEventInclude,
         });
     }
 
-    async findMany(tenantId: string, query: CalendarEventQueryDto, viewerEmployeeId?: string | null) {
+    async findMany(tenantId: string, query: CalendarEventQueryDto, viewerEmployeeId?: string | null, scope?: Prisma.CalendarEventWhereInput) {
         const { page = 1, limit = 50, startDate, endDate, eventType, category, priority, sortBy = 'startTime', sortOrder = 'asc' } = query;
         const where: Prisma.CalendarEventWhereInput = {
             tenantId,
@@ -94,6 +115,7 @@ export class CalendarRepository {
             ...(startDate && { startTime: { gte: new Date(startDate) } }),
             ...(endDate && { endTime: { lte: new Date(endDate) } }),
             ...(viewerEmployeeId !== undefined && privateEventFilter(viewerEmployeeId)),
+            ...(scope && { AND: [scope] }),
         };
         const [data, total] = await Promise.all([
             prisma.calendarEvent.findMany({ where, include: calendarEventInclude, orderBy: { [sortBy]: sortOrder }, skip: (page - 1) * limit, take: limit }),

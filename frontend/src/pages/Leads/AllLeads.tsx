@@ -390,6 +390,9 @@ const downloadCsv = (rows: Array<Array<unknown>>, fileName: string) => {
   window.URL.revokeObjectURL(url);
 };
 
+/** Import column key: case, spaces, "_" and "-" ignored, so "First Name", first_name and firstName match. */
+const canonicalImportKey = (value: string) => value.toLowerCase().replace(/[\s_-]+/g, "");
+
 const normalizeLookupKey = (value: string) =>
   value.trim().toLowerCase().replace(/\s+/g, " ");
 
@@ -4646,7 +4649,9 @@ const AllLeads = () => {
 
       if (file.name.toLowerCase().endsWith(".json")) {
         const parsed = JSON.parse(content);
-        importedRows = Array.isArray(parsed) ? parsed as Record<string, string>[] : [];
+        importedRows = (Array.isArray(parsed) ? parsed as Record<string, unknown>[] : []).map((item) =>
+          Object.fromEntries(Object.entries(item || {}).map(([key, value]) => [canonicalImportKey(key), value == null ? "" : String(value)]))
+        );
       } else {
         const csvRows = parseCsvText(content);
         if (csvRows.length < 2) {
@@ -4654,7 +4659,7 @@ const AllLeads = () => {
         }
 
         const [rawHeaders, ...dataRows] = csvRows;
-        const headers = rawHeaders.map((header) => normalizeLookupKey(header));
+        const headers = rawHeaders.map((header) => canonicalImportKey(header));
         importedRows = dataRows.map((row) =>
           headers.reduce<Record<string, string>>((accumulator, header, index) => {
             accumulator[header] = row[index] || "";
@@ -4677,8 +4682,8 @@ const AllLeads = () => {
       );
 
       const parsedLeads = importedRows.map((row, index) => {
-        const firstName = row["first name"] || row["firstname"] || row["first_name"] || row["firstName"] || "";
-        const lastName = row["last name"] || row["lastname"] || row["last_name"] || row["lastName"] || "";
+        const firstName = row["firstname"] || "";
+        const lastName = row["lastname"] || "";
         if (!firstName.trim() || !lastName.trim()) {
           throw new Error(`Row ${index + 2}: first name and last name are required.`);
         }
@@ -4694,20 +4699,20 @@ const AllLeads = () => {
           lastName: lastName.trim(),
           email: (row["email"] || "").trim() || undefined,
           phone: (row["phone"] || "").trim() || undefined,
-          companyName: (row["company name"] || row["company"] || row["companyName"] || "").trim(),
-          jobTitle: (row["job title"] || row["jobtitle"] || row["jobTitle"] || "").trim() || undefined,
+          companyName: (row["companyname"] || row["company"] || "").trim(),
+          jobTitle: (row["jobtitle"] || "").trim() || undefined,
           location: (row["location"] || "").trim() || undefined,
           status: normalizeLeadStatusValue(row["status"]),
           temperature: normalizeLeadTemperatureValue(row["temperature"]),
-          potentialValue: Number((row["potential value"] || row["value"] || row["potentialValue"] || "0").replace(/[^0-9.-]/g, "")) || 0,
-          assignedToId: employeeMap.get(normalizeLookupKey(row["assigned to"] || row["assignedto"] || row["assignedToId"] || "")) || undefined,
-          leadSourceId: leadSourceMap.get(normalizeLookupKey(row["lead source"] || row["source"] || row["leadSourceId"] || "")) || undefined,
-          propertyAddress: (row["property address"] || row["propertyaddress"] || row["propertyAddress"] || "").trim() || undefined,
+          potentialValue: Number((row["potentialvalue"] || row["value"] || "0").replace(/[^0-9.-]/g, "")) || 0,
+          assignedToId: employeeMap.get(normalizeLookupKey(row["assignedto"] || row["assignedtoid"] || "")) || undefined,
+          leadSourceId: leadSourceMap.get(normalizeLookupKey(row["leadsource"] || row["source"] || row["leadsourceid"] || "")) || undefined,
+          propertyAddress: (row["propertyaddress"] || "").trim() || undefined,
           city: (row["city"] || "").trim() || undefined,
           state: (row["state"] || "").trim() || undefined,
-          zipCode: (row["zip code"] || row["zipcode"] || row["postal code"] || row["zipCode"] || "").trim() || undefined,
-          serviceType: (row["service type"] || row["servicetype"] || row["serviceType"] || "").trim() || undefined,
-          isInsuranceClaim: (row["insurance claim"] || row["isinsuranceclaim"] || row["isInsuranceClaim"] || "").trim() || undefined,
+          zipCode: (row["zipcode"] || row["postalcode"] || "").trim() || undefined,
+          serviceType: (row["servicetype"] || "").trim() || undefined,
+          isInsuranceClaim: (row["insuranceclaim"] || row["isinsuranceclaim"] || "").trim() || undefined,
           notes: (row["notes"] || "").trim() || undefined,
           tagNames: parsedTagNames,
         };

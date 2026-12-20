@@ -64,6 +64,8 @@ export class SettingsRepository {
       await prisma.tenantSettings.create({
         data: {
           tenantId,
+          // A Canadian roofing CRM: new workspaces start in CAD.
+          currency: 'CAD',
           notificationSettings: withJson(DEFAULT_NOTIFICATION_SETTINGS),
           integrations: withJson({
             securitySettings: DEFAULT_SECURITY_SETTINGS,

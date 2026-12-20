@@ -200,7 +200,9 @@ function detectLocaleSettings(): OnboardingPayload["settings"] {
       : "DD/MM/YYYY";
 
   return {
-    currency: currencyByCountry[country] || "USD",
+    // A Canadian roofing CRM: CAD unless the browser names another listed
+    // country ("en-US" is the default locale for many Canadians).
+    currency: (country !== "US" && currencyByCountry[country]) || "CAD",
     timezone: detected.timezone,
     dateFormat,
   };

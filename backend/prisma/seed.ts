@@ -68,6 +68,11 @@ async function main() {
       invoiceNextNumber: 1001,
     },
   });
+  // Demo workspaces seeded before CAD became the default still say USD.
+  await prisma.tenantSettings.updateMany({
+    where: { tenantId: demoTenant.id, currency: 'USD' },
+    data: { currency: 'CAD' },
+  });
 
   // =========================================================================
   // 4. SEED ROLES FOR TENANT

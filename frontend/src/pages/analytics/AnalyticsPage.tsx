@@ -480,8 +480,10 @@ export default function AnalyticsPage() {
         const wonCount = wonLost ? wonLost.won : stageWon;
         const lostCount = wonLost ? wonLost.lost : stageLost;
         const totalPipeline = wonCount + lostCount + openCount || 1;
-        const winPct = Math.round((wonCount / totalPipeline) * 1000) / 10;
-        const lossPct = Math.round((lostCount / totalPipeline) * 1000) / 10;
+        // Win/loss rate = won (lost) ÷ decided deals, the same basis as Reports.
+        const decided = wonCount + lostCount || 1;
+        const winPct = Math.round((wonCount / decided) * 1000) / 10;
+        const lossPct = Math.round((lostCount / decided) * 1000) / 10;
         const openPct = Math.round((openCount / totalPipeline) * 1000) / 10;
         return { totalPipeline, wonCount, lostCount, openCount, winPct, lossPct, openPct };
     }, [pipelineStages, wonLost]);
@@ -707,9 +709,9 @@ export default function AnalyticsPage() {
                     <CardHead title="Win/Loss Analysis" sub={`Deals won ${winLoss.wonCount} · lost ${winLoss.lostCount} in this period · ${winLoss.openCount} open leads`} />
                     <div className="an-split">
                         {[
-                            { label: "Win Rate", value: winLoss.winPct, desc: "Deals won vs total", color: "var(--green)" },
-                            { label: "Loss Rate", value: winLoss.lossPct, desc: "Deals lost vs total", color: "var(--red)" },
-                            { label: "Still Open", value: winLoss.openPct, desc: "Deals in progress", color: "var(--amber)" },
+                            { label: "Win Rate", value: winLoss.winPct, desc: "Won vs won + lost", color: "var(--green)" },
+                            { label: "Loss Rate", value: winLoss.lossPct, desc: "Lost vs won + lost", color: "var(--red)" },
+                            { label: "Still Open", value: winLoss.openPct, desc: "Open share of all deals", color: "var(--amber)" },
                         ].map((item, i) => (
                             <div key={item.label} className="an-split-row rv" style={{ "--i": i + 1, "--sc": item.color } as CSSProperties}>
                                 <div>
@@ -723,7 +725,7 @@ export default function AnalyticsPage() {
                     <AnNote>
                         <strong>AI Insight:</strong>
                         {winLoss.wonCount > 0
-                            ? ` Win rate is ${winLoss.winPct}% with ${winLoss.wonCount} deal${winLoss.wonCount !== 1 ? 's' : ''} won out of ${winLoss.totalPipeline} total. ${winLoss.openCount > 0 ? `${winLoss.openCount} deal${winLoss.openCount !== 1 ? 's' : ''} still in progress.` : ''}`
+                            ? ` Win rate is ${winLoss.winPct}% with ${winLoss.wonCount} deal${winLoss.wonCount !== 1 ? 's' : ''} won out of ${winLoss.wonCount + winLoss.lostCount} decided. ${winLoss.openCount > 0 ? `${winLoss.openCount} deal${winLoss.openCount !== 1 ? 's' : ''} still in progress.` : ''}`
                             : ' No completed deals yet. Focus on moving leads through the pipeline to close your first deal.'}
                     </AnNote>
                 </Card>

@@ -44,6 +44,8 @@ export const AUTH_STORAGE_KEYS = {
 } as const;
 
 export const AUTH_ACCESS_UPDATED_EVENT = "zodo:auth-access-updated";
+/** Fired after the server refuses an action (403), so the shell re-reads the role's permissions. */
+export const ACCESS_DENIED_EVENT = "zodo:access-denied";
 
 function dispatchAccessUpdated(): void {
   if (typeof window !== "undefined") {
@@ -107,11 +109,25 @@ export function getRefreshToken(): string | null {
 export function updateStoredAccessContext(context: StoredAccessContext): void {
   const changed = [
     writeStoredValue(AUTH_STORAGE_KEYS.user, context.user),
-    writeStoredValue(AUTH_STORAGE_KEYS.employee, context.employee),
+    writeStoredValue(AUTH_STORAGE_KEYS.employee, mergeSameEmployee(context.employee)),
     writeStoredValue(AUTH_STORAGE_KEYS.tenant, context.tenant),
     writeStoredValue(AUTH_STORAGE_KEYS.permissions, context.permissions),
   ].some(Boolean);
   if (changed) dispatchAccessUpdated();
+}
+
+/**
+ * /permissions/current returns only the employee's id and role. Keep the other
+ * fields stored at login (number, department, position) for the same employee.
+ */
+function mergeSameEmployee(next: unknown): unknown {
+  if (!next || typeof next !== "object") return next;
+  const current = getStoredEmployee() as Record<string, unknown> | null;
+  const nextId = (next as { id?: unknown }).id;
+  if (current && typeof current === "object" && nextId && current.id === nextId) {
+    return { ...current, ...(next as Record<string, unknown>) };
+  }
+  return next;
 }
 
 export function clearAuthSession(): void {

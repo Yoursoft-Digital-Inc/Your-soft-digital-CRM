@@ -35,6 +35,8 @@ interface CheckInOutCardProps {
   timeZone?: string;
   isCheckedIn: boolean;
   checkInTime?: Date;
+  /** Last check-out of the day, when not checked in now. */
+  checkOutTime?: Date;
   workDate?: Date;
   workedHours?: number;
   workedMinutes?: number;
@@ -120,6 +122,7 @@ export const CheckInOutCard: React.FC<CheckInOutCardProps> = ({
   timeZone = 'UTC',
   isCheckedIn,
   checkInTime,
+  checkOutTime,
   workDate,
   workedHours = 0,
   workedMinutes,
@@ -229,7 +232,9 @@ export const CheckInOutCard: React.FC<CheckInOutCardProps> = ({
             <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Worked {workdayLabel}</p>
             <p className="mt-2 overflow-hidden text-ellipsis font-mono text-lg font-semibold text-foreground">{elapsedTime}</p>
             <p className="mt-2 break-words text-sm text-ink-2">
-              {checkInTime ? `Checked in at ${format(checkInTime, 'h:mm a')}` : 'No check-in recorded yet'}
+              {checkInTime
+                ? `Checked in at ${format(checkInTime, 'h:mm a')}${!isCheckedIn && checkOutTime ? `, out at ${format(checkOutTime, 'h:mm a')}` : ''}`
+                : 'No check-in recorded yet'}
             </p>
           </div>
           <div className="min-w-0 rounded-md border border-[rgba(15,23,42,0.06)] bg-card px-4 py-4">

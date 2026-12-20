@@ -21,7 +21,7 @@ export default function ContactPage() {
   const isEstimate = intent === "estimate" || Boolean(initialAddress);
   const title = isEstimate ? "Request your address-based estimate workflow" : "Start your ZODO free-trial conversation";
   const description = isEstimate
-    ? "Share the property and your team context so ZODO can continue the AI estimator story into a real sales conversation."
+    ? "Share the property and your team context so ZODO can turn your AI estimate into a real sales conversation."
     : "Use this page to capture serious roofing interest, start a trial conversation, or move toward a tailored walkthrough.";
   const submitLabel = isEstimate ? "Request Estimate" : "Start Free Trial";
 

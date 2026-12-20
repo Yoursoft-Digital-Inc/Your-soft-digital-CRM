@@ -1,4 +1,5 @@
 import { Prisma, TicketPriority, TicketStatus } from '@prisma/client';
+import { nextDocumentNumber } from '../../common/utils/document-number';
 import { prisma } from '../../config/database';
 import { BadRequestError, NotFoundError } from '../../common/errors/HttpErrors';
 import type {
@@ -115,8 +116,12 @@ async function createSystemNote(
 
 export class SupportTicketsRepository {
   private async generateTicketNumber(tx: Prisma.TransactionClient, tenantId: string): Promise<string> {
-    const count = await tx.supportTicket.count({ where: { tenantId } });
-    return `TK-${String(count + 1).padStart(4, '0')}`;
+    // Next after the highest issued number (count + 1 collided after a delete).
+    const issued = await tx.supportTicket.findMany({
+      where: { tenantId, ticketNumber: { startsWith: 'TK-' } },
+      select: { ticketNumber: true },
+    });
+    return nextDocumentNumber('TK-', issued.map((row) => row.ticketNumber), 4);
   }
 
   private async findExistingForRequester(

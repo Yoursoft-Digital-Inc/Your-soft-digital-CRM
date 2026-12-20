@@ -114,7 +114,13 @@ export async function closePaymentFollowUps(tenantId: string, projectId: string)
         where: { tenantId, projectId, status: { in: [...OPEN_TASK_STATUSES] } },
         select: { id: true, title: true },
     });
-    const ids = openTasks.filter((task) => PAYMENT_TASK_TITLE.test(task.title)).map((task) => task.id);
+    // Before the job is completed its final invoice may not exist yet, so a
+    // paid deposit only closes deposit tasks, not "Final payment collection".
+    const project = await prisma.project.findFirst({ where: { id: projectId, tenantId }, select: { status: true } });
+    const finalBilled = project?.status === 'COMPLETED';
+    const ids = openTasks
+        .filter((task) => /deposit/i.test(task.title) || (finalBilled && PAYMENT_TASK_TITLE.test(task.title)))
+        .map((task) => task.id);
     if (ids.length === 0) return 0;
     const result = await prisma.task.updateMany({
         where: { tenantId, id: { in: ids } },

@@ -1594,6 +1594,14 @@ const CreateInvoicePage = () => {
       setValue("pstEnabled", taxDefaults.pst > 0);
       setValue("pstRate", taxDefaults.pst);
     }
+    // Default terms quote the workspace deposit %, not a fixed 50%.
+    const depositPercent = Number(invoiceSettings?.defaultDepositPercent);
+    if (Number.isFinite(depositPercent) && depositPercent >= 0 && !getFieldState("terms").isDirty) {
+      const terms = getValues("terms") || "";
+      if (terms.includes("A deposit of 50% is required")) {
+        setValue("terms", terms.replace("A deposit of 50% is required", `A deposit of ${depositPercent}% is required`));
+      }
+    }
   }, [companyProfile, getFieldState, getValues, isEditMode, isProjectReviewMode, setValue]);
 
   useEffect(() => {

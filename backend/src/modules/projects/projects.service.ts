@@ -617,18 +617,22 @@ export class ProjectsService {
       // Jobs are created only when the deal is won (QA-1 #7): a draft or sent
       // estimate updates the job that already exists and never creates one
       // (that made jobs with no client, and a second job per extra quote).
-      const project = await this.findPipelineProject(tenantId, quote);
+      // Only the job explicitly linked to this quote. A job found through the
+      // client or lead is someone else's deal: adopting it re-priced an
+      // unrelated $12,000 job when a $1,130 quote was created (Final-B
+      // retest). Signing goes through findDealProject.
+      if (!quote.quoteId) return null;
+      const project = await prisma.project.findFirst({
+        where: { tenantId, quoteId: quote.quoteId, deletedAt: null, status: { not: 'ARCHIVED' } },
+        include: {
+          stage: true,
+          projectInspections: { select: { id: true }, take: 1 },
+          projectDocuments: { where: { category: 'INSPECTION_REPORT' }, select: { id: true }, take: 1 },
+        },
+        orderBy: { createdAt: 'desc' },
+      });
       if (!project) return null;
       const projectId = project.id;
-
-      if (!(project as any).quoteId && quote.quoteId) {
-        await projectsRepository.update(projectId, tenantId, {
-          quoteId: quote.quoteId,
-          contractValue: quote.total || undefined,
-          budget: quote.total || undefined,
-          estimatedCost: quote.total ? Math.round(Number(quote.total) * 0.65) : undefined,
-        });
-      }
 
       const hasInspection = await this.hasInspectionEvidence(project as any, tenantId);
       if (!hasInspection) {
@@ -740,6 +744,13 @@ export class ProjectsService {
 
   async create(tenantId: string, data: Record<string, any>, createdById?: string) {
     const dto = normalizeProjectDto(data);
+    // A hand-made job gets an invoice draft only when asked for
+    // (postCreateActions.generateInvoice === true); no flag means no draft.
+    const fields = this.asCustomFields(dto);
+    const actions = fields.postCreateActions && typeof fields.postCreateActions === 'object' ? fields.postCreateActions : {};
+    if (actions.generateInvoice !== true) {
+      dto.customFields = { ...fields, postCreateActions: { ...actions, generateInvoice: false } } as any;
+    }
     return this.guarded(async () => {
       const project = await projectsRepository.create(tenantId, dto, createdById);
       await this.runPostCreateActions(project as any, tenantId, createdById);

@@ -320,13 +320,14 @@ for (const path of ['/reports/sales', '/reports/revenue']) test(`${path} empty d
 
 test('sales summary cards display only returned metrics and accurate context', async () => {
   state.path = '/reports/sales';
-  state.api.getSalesSummary = () => ({ totalProjects: 9, completedProjects: 3, cancelledProjects: 1, openProjects: 5, totalRevenue: 42000, dealsWon: 3, dealsWonValue: 51000, winRate: 75, avgDealCycle: 17.5, avgDealSize: 17000 });
+  state.api.getSalesSummary = () => ({ totalProjects: 9, completedProjects: 3, cancelledProjects: 1, openProjects: 5, totalRevenue: 42000, dealsWon: 3, dealsWonValue: 51000, dealsLost: 1, winRate: 75, avgDealCycle: 17.5, avgDealSize: 17000 });
   await mount(ReportsPage);
   const values = reportCards().map(textOf);
   assert.match(values[0], /9 Total Projects 3 completed/);
   // #119: revenue is money received; deals won is its own figure.
   assert.match(values[1], /\$42\.0K Revenue \(paid\) Deals won: 3 · \$51\.0K/);
-  assert.match(values[2], /75% Win Rate 4 decided projects/);
+  // Retest-2: win rate is deals won vs deals lost.
+  assert.match(values[2], /75% Win Rate 4 decided deals \(won vs lost\)/);
   assert.match(values[3], /17\.5 days Avg Deal Cycle/);
   assert.match(values[4], /5 Active Deals/);
   assert.doesNotMatch(content(), /vs last period/);

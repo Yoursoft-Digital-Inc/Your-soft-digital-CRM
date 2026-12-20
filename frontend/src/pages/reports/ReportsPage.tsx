@@ -207,7 +207,7 @@ function SalesReportsPage() {
           : [
               { label: "Total Projects", value: formatNumber(summary.totalProjects), icon: "home", color: "var(--accent)", context: `${summary.completedProjects} completed` },
               { label: "Revenue (paid)", value: formatCurrency(summary.totalRevenue), icon: "dollar", color: "var(--green)", context: `Deals won: ${formatNumber(summary.dealsWon ?? summary.completedProjects)} · ${formatCurrency(summary.dealsWonValue ?? 0)}` },
-              { label: "Win Rate", value: `${summary.winRate}%`, icon: "target", color: "var(--amber)", context: `${summary.completedProjects + summary.cancelledProjects} decided projects` },
+              { label: "Win Rate", value: `${summary.winRate}%`, icon: "target", color: "var(--amber)", context: `${formatNumber((summary.dealsWon ?? 0) + (summary.dealsLost ?? 0))} decided deals (won vs lost)` },
               { label: "Avg Deal Cycle", value: `${summary.avgDealCycle} days`, icon: "clock", color: "var(--pink)", context: "Completed projects with a close date" },
               { label: "Active Deals", value: formatNumber(summary.openProjects), icon: "briefcase", color: "var(--blue)", context: "Open projects in selected scope" },
             ]
@@ -414,7 +414,7 @@ function SalesReportsPage() {
                             </div>
                           </td>
                           <td className="num">{rep.totalProjects}</td>
-                          <td className="num"><span className="chip green sm">{rep.wonProjects}</span></td>
+                          <td className="num"><span className="chip green sm">{rep.dealsWon ?? rep.wonProjects}</span></td>
                           <td className="num"><span className="chip red sm">{rep.lostProjects}</span></td>
                           <td className="num">{rep.openProjects}</td>
                           <td>

@@ -12,7 +12,7 @@ let tx: any, ticket: any;
 beforeEach(() => {
   ticket = { id: 'ticket', tenantId: 'tenant', status: 'RESOLVED', attachments: [oldFile], pageUrl: url,
     createdAt: new Date(), updatedAt: new Date(), messages: [], tags: [] };
-  tx = { supportTicket: { count: jest.fn().mockResolvedValue(1), create: jest.fn(), findFirst: jest.fn().mockResolvedValue(ticket),
+  tx = { supportTicket: { count: jest.fn().mockResolvedValue(1), findMany: jest.fn().mockResolvedValue([{ ticketNumber: 'TK-0001' }]), create: jest.fn(), findFirst: jest.fn().mockResolvedValue(ticket),
     updateMany: jest.fn().mockResolvedValue({ count: 1 }), findUniqueOrThrow: jest.fn().mockResolvedValue(ticket) }, ticketMessage: { create: jest.fn() } };
   (prisma.$transaction as jest.Mock).mockImplementation(fn => fn(tx));
 });

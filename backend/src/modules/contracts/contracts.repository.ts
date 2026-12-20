@@ -1,4 +1,5 @@
 import { Prisma, ContractStatus } from '@prisma/client';
+import { nextDocumentNumber } from '../../common/utils/document-number';
 import { CreateContractDto, UpdateContractDto, ContractQueryDto } from './contracts.dto';
 import { prisma } from '../../config/database';
 const contractInclude = {
@@ -6,9 +7,12 @@ const contractInclude = {
 };
 
 async function generateContractNumber(tenantId: string): Promise<string> {
-    const count = await prisma.contract.count({ where: { tenantId } });
-    const num = (count + 1).toString().padStart(5, '0');
-    return `CT-${num}`;
+    // Next after the highest issued number (count + 1 collided after a delete).
+    const issued = await prisma.contract.findMany({
+        where: { tenantId, contractNumber: { startsWith: 'CT-' } },
+        select: { contractNumber: true },
+    });
+    return nextDocumentNumber('CT-', issued.map((row) => row.contractNumber), 5);
 }
 
 export class ContractsRepository {

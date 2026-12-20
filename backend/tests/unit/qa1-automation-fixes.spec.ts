@@ -17,7 +17,7 @@ jest.doMock('../../src/common/events/event-bus', () => ({
 const db: any = {
   invoice: { findUnique: jest.fn(), findFirst: jest.fn(), findMany: jest.fn() },
   client: { findUnique: jest.fn() },
-  project: { findUnique: jest.fn() },
+  project: { findUnique: jest.fn(), findFirst: jest.fn() },
   employee: { findMany: jest.fn(), findFirst: jest.fn(), findUnique: jest.fn() },
   calendarEvent: { findFirst: jest.fn() },
   task: { findFirst: jest.fn(), findMany: jest.fn(), updateMany: jest.fn() },
@@ -200,6 +200,7 @@ describe('job completion side effects (#13, Final-C #2/#3)', () => {
   it('the final payment closes the open payment task', async () => {
     db.invoice.findUnique.mockResolvedValue({ total: 1582, amountPaid: 1582, currency: 'CAD', projectId: 'project-1', client: { clientName: 'QA2-Esign Co', id: 'client-1' }, notes: null });
     db.invoice.findMany.mockResolvedValue([]);
+    db.project.findFirst.mockResolvedValue({ status: 'COMPLETED' });
     db.task.findMany.mockResolvedValue([{ id: 'task-1', title: 'Collect final payment – X' }, { id: 'task-2', title: 'Issue warranty' }]);
     db.task.updateMany.mockResolvedValue({ count: 1 });
     await fire('invoice.statusChanged', { tenantId: 'tenant-1', invoiceId: 'inv-final', invoiceNumber: 'INV-0004', oldStatus: 'SENT', newStatus: 'PAID', clientId: 'client-1' });

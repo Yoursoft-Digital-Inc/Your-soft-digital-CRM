@@ -238,11 +238,11 @@ describe('Final-C: proposal accept / decline follow-through', () => {
 
   it('a declined proposal gives the follow-up to the proposal creator, on the lead, with a timeline entry', async () => {
     db.lead.findUnique.mockResolvedValue({ id: 'lead-1', firstName: 'Pat', lastName: 'Customer', status: 'PROPOSAL', assignedToId: 'owner-emp', assignedTo: { userId: 'owner-user' } });
-    db.proposal.findFirst.mockResolvedValue({ createdById: 'creator-emp' });
+    db.proposal.findFirst.mockResolvedValue({ createdById: 'creator-emp', proposalNumber: 'PR-2026-0004' });
     db.quote.findFirst.mockResolvedValue({ createdById: 'quote-emp' });
     await (new ProposalAutomationService() as any).handleProposalDeclined({ tenantId: 'tenant-1', leadId: 'lead-1', quoteId: 'quote-1', quoteNumber: 'QT-00007' });
     expect(tasksService.create).toHaveBeenCalledWith('tenant-1', expect.objectContaining({ assignedToId: 'creator-emp', leadId: 'lead-1' }));
-    expect(db.leadActivity.create).toHaveBeenCalledWith({ data: expect.objectContaining({ leadId: 'lead-1', title: 'Proposal QT-00007 declined' }) });
+    expect(db.leadActivity.create).toHaveBeenCalledWith({ data: expect.objectContaining({ leadId: 'lead-1', title: 'Proposal PR-2026-0004 declined' }) });
   });
 
   it('falls back to the lead owner when the proposal has no creator', async () => {

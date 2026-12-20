@@ -23,12 +23,14 @@ export class LeadsController {
       const employeeId = req.user!.employeeId!;
       const {
         skipDuplicateCheck = false,
+        confirmDuplicate = false,
         ...data
-      } = sanitizeBody<CreateLeadDto & { skipDuplicateCheck?: boolean }>(req.body);
+      } = sanitizeBody<CreateLeadDto & { skipDuplicateCheck?: boolean; confirmDuplicate?: boolean }>(req.body);
 
+      // confirmDuplicate (the user confirmed the duplicate warning) also skips the check.
       const lead = await leadsManager.createLead(
         req, tenantId, data as CreateLeadDto, employeeId,
-        { skipDuplicateCheck }
+        { skipDuplicateCheck: skipDuplicateCheck === true || confirmDuplicate === true }
       );
 
       sendCreated(res, lead, 'Lead created successfully');

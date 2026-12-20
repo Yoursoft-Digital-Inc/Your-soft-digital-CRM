@@ -431,24 +431,28 @@ export class AnalyticsRepository {
     // ── Top open deals (largest open jobs by contract value) ─────────────
 
     async getTopOpenDeals(tenantId: string, limit = 10) {
-        const rows = await prisma.project.findMany({
+        const candidates = await prisma.project.findMany({
             where: {
                 tenantId,
                 deletedAt: null,
                 status: { in: ['DRAFT', 'PENDING', 'APPROVED', 'SCHEDULED', 'IN_PROGRESS', 'PLANNING', 'ACTIVE', 'ON_HOLD'] },
                 contractValue: { gt: 0 },
-                NOT: { customFields: { path: ['jobTemplate'], equals: true } },
             },
             orderBy: { contractValue: 'desc' },
-            take: limit,
+            // Templates are left out below: a JSON-path NOT filter also drops
+            // every job without the key (NULL in Postgres), which emptied the list.
+            take: limit + 25,
             select: {
-                id: true, name: true, status: true, contractValue: true, progress: true,
+                id: true, name: true, status: true, contractValue: true, progress: true, customFields: true,
                 estimatedEndDate: true, endDate: true, salesRepId: true, projectManagerId: true,
                 client: { select: { clientName: true, companyName: true } },
                 stage: { select: { name: true } },
                 quote: { select: { status: true, currency: true } },
             },
         });
+        const rows = candidates
+            .filter((r) => !(r.customFields && typeof r.customFields === 'object' && (r.customFields as Record<string, unknown>).jobTemplate === true))
+            .slice(0, limit);
         const ownerIds = [...new Set(rows.map((r) => r.salesRepId || r.projectManagerId).filter(Boolean) as string[])];
         const owners = ownerIds.length
             ? await prisma.employee.findMany({

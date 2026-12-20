@@ -13,6 +13,7 @@ export interface SalesSummary {
   /** Completed jobs and their contract value — separate from revenue. */
   dealsWon?: number;
   dealsWonValue?: number;
+  dealsLost?: number;
   winRate: number;
   avgDealCycle: number;
   avgDealSize: number;
@@ -23,6 +24,8 @@ export interface SalesRepPerformance {
   name: string;
   totalProjects: number;
   wonProjects: number;
+  dealsWon?: number;
+  dealsLost?: number;
   lostProjects: number;
   openProjects: number;
   /** Revenue (paid) on invoices of this rep's jobs. */

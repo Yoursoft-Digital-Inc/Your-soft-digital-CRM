@@ -2,6 +2,7 @@ import {
     eventBus,
     DealWonEvent,
 } from '../../common/events/event-bus';
+import { nextDocumentNumber } from '../../common/utils/document-number';
 import { prisma } from '../../config/database';
 import { logger } from '../../common/utils/logger';
 import { notificationsService } from '../notifications/notifications.service';
@@ -109,8 +110,12 @@ export class DealConversionService {
                 });
 
                 // 2. Create Project
-                const projectCount = await tx.project.count({ where: { tenantId: event.tenantId } });
-                const projectNumber = `PRJ-${new Date().getFullYear()}-${String(projectCount + 1).padStart(4, '0')}`;
+                const projectPrefix = `PRJ-${new Date().getFullYear()}-`;
+                const issuedProjects = await tx.project.findMany({
+                    where: { tenantId: event.tenantId, projectNumber: { startsWith: projectPrefix } },
+                    select: { projectNumber: true },
+                });
+                const projectNumber = nextDocumentNumber(projectPrefix, issuedProjects.map((row) => row.projectNumber), 4);
 
                 const project = await tx.project.create({
                     data: {
@@ -134,8 +139,12 @@ export class DealConversionService {
                 });
 
                 // 3. Create Contract
-                const contractCount = await tx.contract.count({ where: { tenantId: event.tenantId } });
-                const contractNumber = `CTR-${new Date().getFullYear()}-${String(contractCount + 1).padStart(4, '0')}`;
+                const contractPrefix = `CTR-${new Date().getFullYear()}-`;
+                const issuedContracts = await tx.contract.findMany({
+                    where: { tenantId: event.tenantId, contractNumber: { startsWith: contractPrefix } },
+                    select: { contractNumber: true },
+                });
+                const contractNumber = nextDocumentNumber(contractPrefix, issuedContracts.map((row) => row.contractNumber), 4);
 
                 const contract = await tx.contract.create({
                     data: {

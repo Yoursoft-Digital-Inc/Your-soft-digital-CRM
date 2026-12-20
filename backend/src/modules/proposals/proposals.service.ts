@@ -1,4 +1,5 @@
 import { proposalsRepository } from './proposals.repository';
+import { nextDocumentNumber } from '../../common/utils/document-number';
 import { toProposalResponseDto } from './proposals.dto';
 import type { CreateProposalDto, UpdateProposalDto, ProposalQueryDto } from '@contracts/proposal';
 import { NotFoundError, BadRequestError, ConflictError } from '../../common/errors/HttpErrors';
@@ -54,9 +55,14 @@ export class ProposalsService {
         }
 
         // 4. Generate proposal number: PR-YYYY-NNNN
-        const year = new Date().getFullYear();
-        const count = await proposalsRepository.count(tenantId);
-        const proposalNumber = `PR-${year}-${String(count + 1).padStart(4, '0')}`;
+        //    Continue after the highest number issued this year (a row count
+        //    collided with an existing number after any deletion → 409).
+        const prefix = `PR-${new Date().getFullYear()}-`;
+        const issued = await (prisma as any).proposal.findMany({
+            where: { tenantId, proposalNumber: { startsWith: prefix } },
+            select: { proposalNumber: true },
+        }) as Array<{ proposalNumber: string }>;
+        const proposalNumber = nextDocumentNumber(prefix, issued.map((row) => row.proposalNumber), 4);
 
         // 5. Generate default scope of work
         const leadName = quote.lead

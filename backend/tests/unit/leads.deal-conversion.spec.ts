@@ -3,8 +3,8 @@ jest.mock('../../src/config/database', () => ({
     $transaction: jest.fn(), $queryRaw: jest.fn(),
     lead: { findFirst: jest.fn(), update: jest.fn() },
     client: { create: jest.fn() },
-    project: { count: jest.fn(), create: jest.fn() },
-    contract: { count: jest.fn(), create: jest.fn() },
+    project: { count: jest.fn(), findMany: jest.fn(), create: jest.fn() },
+    contract: { count: jest.fn(), findMany: jest.fn(), create: jest.fn() },
     employee: { findMany: jest.fn() },
   },
 }));
@@ -29,8 +29,10 @@ beforeEach(() => {
   db.lead.findFirst.mockResolvedValue(lead);
   db.client.create.mockResolvedValue({ id: 'client-1', clientName: 'Test Customer', clientType: 'INDIVIDUAL' });
   db.project.count.mockResolvedValue(0);
+  db.project.findMany.mockResolvedValue([]);
   db.project.create.mockResolvedValue({ id: 'project-1', name: 'Roof repair' });
   db.contract.count.mockResolvedValue(0);
+  db.contract.findMany.mockResolvedValue([]);
   db.contract.create.mockResolvedValue({ id: 'contract-1', title: 'Roof repair' });
   db.employee.findMany.mockResolvedValue([]);
   new DealConversionService().initialize();

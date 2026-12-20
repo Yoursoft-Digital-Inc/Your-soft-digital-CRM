@@ -1,4 +1,5 @@
 import { Prisma, ProjectStatus } from '@prisma/client';
+import { nextDocumentNumber } from '../../common/utils/document-number';
 import { prisma } from '../../config/database';
 import { BadRequestError } from '../../common/errors/HttpErrors';
 import { CreateProjectDto, ProjectQueryDto, toNumber, UpdateProjectDto } from './projects.dto';
@@ -794,6 +795,25 @@ export class ProjectsRepository {
       }
     }
 
+    // The stage follows the status: a completed job sits in the completed stage.
+    let completedStageId: string | undefined;
+    if (isCompleted) {
+      const [stage, current] = await Promise.all([
+        prisma.projectStage.findFirst({
+          where: { tenantId, OR: [{ slug: 'completed' }, { isCompleted: true }] },
+          orderBy: { order: 'desc' },
+          select: { id: true },
+        }),
+        prisma.project.findFirst({ where: { id, tenantId }, select: { stageId: true } }),
+      ]);
+      if (stage && current?.stageId !== stage.id) {
+        completedStageId = stage.id;
+        const now = new Date();
+        await prisma.projectStageHistory.updateMany({ where: { tenantId, projectId: id, exitedAt: null }, data: { exitedAt: now } });
+        await prisma.projectStageHistory.create({ data: { tenantId, projectId: id, stageId: stage.id, enteredAt: now } });
+      }
+    }
+
     return prisma.project.update({
       where: { id },
       data: {
@@ -802,6 +822,7 @@ export class ProjectsRepository {
         completedAt: isCompleted ? new Date() : null,
         archivedAt: isArchived ? new Date() : null,
         ...(customFields !== undefined && { customFields }),
+        ...(completedStageId && { stageId: completedStageId, progress: 100, completionPercentage: 100 }),
       },
       include: projectDetailInclude,
     });
@@ -821,11 +842,22 @@ export class ProjectsRepository {
   async softDelete(id: string, tenantId: string) {
     await this.ensureProject(id, tenantId);
 
+    // Archive from the list (DELETE) also remembers the status for Restore.
+    const current = await prisma.project.findFirst({ where: { id, tenantId }, select: { status: true, customFields: true } });
+    let customFields: Prisma.InputJsonValue | undefined;
+    if (current && current.status !== 'ARCHIVED') {
+      const fields = current.customFields && typeof current.customFields === 'object' && !Array.isArray(current.customFields)
+        ? current.customFields as Record<string, unknown>
+        : {};
+      customFields = { ...fields, statusBeforeArchive: current.status } as Prisma.InputJsonValue;
+    }
+
     return prisma.project.update({
       where: { id },
       data: {
         archivedAt: new Date(),
         status: 'ARCHIVED',
+        ...(customFields !== undefined && { customFields }),
       },
     });
   }
@@ -1665,8 +1697,12 @@ export class ProjectsRepository {
       ? toNumber(data.newContractValue)
       : previousContractValue + changeAmount;
 
-    const coCount = await prisma.changeOrder.count({ where: { tenantId, projectId } });
-    const changeOrderNumber = data.changeOrderNumber || `CO-${String(coCount + 1).padStart(3, '0')}`;
+    const issuedChangeOrders = data.changeOrderNumber ? [] : await prisma.changeOrder.findMany({
+      where: { tenantId, projectId, changeOrderNumber: { startsWith: 'CO-' } },
+      select: { changeOrderNumber: true },
+    });
+    const changeOrderNumber = data.changeOrderNumber
+      || nextDocumentNumber('CO-', issuedChangeOrders.map((row) => row.changeOrderNumber), 3);
 
     const changeOrder = await prisma.changeOrder.create({
       data: {

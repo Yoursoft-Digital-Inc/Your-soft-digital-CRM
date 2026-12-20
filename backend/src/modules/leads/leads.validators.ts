@@ -13,6 +13,7 @@ import {
 export const createLeadSchema = z.object({
   body: CreateLeadSchema.extend({
     skipDuplicateCheck: z.boolean().optional(),
+    confirmDuplicate: z.boolean().optional(),
   }),
 });
 

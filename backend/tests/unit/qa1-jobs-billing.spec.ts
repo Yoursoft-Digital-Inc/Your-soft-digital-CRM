@@ -56,17 +56,27 @@ describe('no job before the deal is won (#7)', () => {
     expect(repo.create).not.toHaveBeenCalled();
   });
 
-  it('a second quote for a won lead reuses its job instead of creating another', async () => {
+  it('a new quote never adopts a job found by client or lead (Final-B retest)', async () => {
+    // The client has a quote-less $12,000 job: a new $1,130 quote must not touch it.
+    db.project.findFirst.mockResolvedValue(null);
+    const result = await projectsService.syncEstimateToProject('tenant-1', { quoteId: 'quote-2', leadId: 'lead-1', clientId: 'client-1', total: 1130 });
+    expect(result).toBeNull();
+    const where = db.project.findFirst.mock.calls[0][0].where;
+    expect(where).toEqual(expect.objectContaining({ tenantId: 'tenant-1', quoteId: 'quote-2' }));
+    expect(JSON.stringify(where)).not.toMatch(/clientId|leadId/);
+    expect(repo.update).not.toHaveBeenCalled();
+    expect(repo.create).not.toHaveBeenCalled();
+  });
+
+  it('the job linked to the quote moves to the estimate stage without being re-priced', async () => {
     db.project.findFirst.mockResolvedValue({
-      id: 'project-1', quoteId: 'quote-1', clientId: 'client-1', leadId: 'lead-1',
+      id: 'project-1', quoteId: 'quote-2', clientId: 'client-1', leadId: 'lead-1',
       projectInspections: [{ id: 'pi-1' }], projectDocuments: [],
     });
     db.projectStage.findFirst.mockResolvedValue({ id: 'stage-estimate' });
     repo.findById.mockResolvedValue({ id: 'project-1', stage: { slug: 'estimate' } });
     const result = await projectsService.syncEstimateToProject('tenant-1', { quoteId: 'quote-2', leadId: 'lead-1', clientId: 'client-1', total: 900 });
     expect((result as any)?.id).toBe('project-1');
-    expect(repo.create).not.toHaveBeenCalled();
-    // The job keeps the quote it was won with.
     expect(repo.update).not.toHaveBeenCalled();
   });
 

@@ -61,6 +61,19 @@ function escapeCsv(value: string | number): string {
 
 // ─── Service ────────────────────────────────────────────────────────────────────
 
+
+/** Deals lost in the range: leads marked LOST (closed, else last updated, in range). */
+async function countDealsLost(tenantId: string, range: any, salesRepId?: string): Promise<number> {
+  return prisma.lead.count({
+    where: {
+      tenantId,
+      status: 'LOST',
+      ...(range && { OR: [{ closedAt: range }, { closedAt: null, updatedAt: range }] }),
+      ...(salesRepId && { assignedToId: salesRepId }),
+    },
+  });
+}
+
 class ReportsService {
 
   // ───────────────────────────────────────────────────────────────────────────
@@ -113,14 +126,17 @@ class ReportsService {
       }
     }
 
-    const decidedProjects = completedProjects + cancelledProjects;
-    const winRate = decidedProjects > 0 ? Math.round((completedProjects / decidedProjects) * 1000) / 10 : 0;
     const avgDealCycle = cycleCount > 0 ? Math.round((totalCycleDays / cycleCount) * 10) / 10 : 0;
     // Deals won: the shared definition (lead WON or quote/proposal signed or
     // accepted in the range), the same figure Analytics shows (#119).
     // Completed jobs stay a separate count.
     const won = await getDealsWon(tenantId, createdAtFilter, { salesRepId: filters.salesRepId });
     const avgDealSize = won.dealsWon > 0 ? Math.round(won.dealsWonValue / won.dealsWon) : 0;
+    // Win rate: deals won against deals lost (LOST leads), as in Analytics,
+    // so it can't contradict the Deals won figure.
+    const dealsLost = await countDealsLost(tenantId, createdAtFilter, filters.salesRepId);
+    const decidedDeals = won.dealsWon + dealsLost;
+    const winRate = decidedDeals > 0 ? Math.round((won.dealsWon / decidedDeals) * 1000) / 10 : 0;
 
     return {
       totalProjects,
@@ -130,6 +146,7 @@ class ReportsService {
       totalRevenue,
       dealsWon: won.dealsWon,
       dealsWonValue: won.dealsWonValue,
+      dealsLost,
       completedJobsValue: Math.round(dealsWonValue * 100) / 100,
       winRate,
       avgDealCycle,
@@ -207,15 +224,23 @@ class ReportsService {
     // Revenue per rep = payments received on invoices of the rep's jobs.
     const groups = Object.values(grouped);
     const paid = await Promise.all(groups.map((g) => sumPaidRevenue(tenantId, createdAtFilter, { salesRepId: g.salesRepId })));
+    // Won / win rate per rep use the shared deals-won definition, like the summary.
+    const repDeals = await Promise.all(groups.map(async (g) => ({
+      won: (await getDealsWon(tenantId, createdAtFilter, { salesRepId: g.salesRepId })).dealsWon,
+      lost: await countDealsLost(tenantId, createdAtFilter, g.salesRepId),
+    })));
 
     return groups.map((g, index) => {
-      const decided = g.wonProjects + g.lostProjects;
+      const { won: dealsWon, lost: dealsLost } = repDeals[index];
+      const decided = dealsWon + dealsLost;
       return {
         ...g,
+        dealsWon,
+        dealsLost,
         revenue: paid[index],
         wonValue: Math.round(g.wonValue * 100) / 100,
         pipeline: Math.round(g.pipeline * 100) / 100,
-        winRate: decided > 0 ? Math.round((g.wonProjects / decided) * 1000) / 10 : 0,
+        winRate: decided > 0 ? Math.round((dealsWon / decided) * 1000) / 10 : 0,
         avgDealSize: g.wonProjects > 0 ? Math.round(g.wonValue / g.wonProjects) : 0,
       };
     }).sort((a, b) => b.revenue - a.revenue);

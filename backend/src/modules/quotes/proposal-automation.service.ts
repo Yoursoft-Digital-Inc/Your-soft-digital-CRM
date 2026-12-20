@@ -370,6 +370,20 @@ export class ProposalAutomationService {
 
             if (!lead) return;
 
+            // The proposal's own number names it (PR-…), not the quote's.
+            const [proposalRecord, quoteRecord] = await Promise.all([
+                (prisma as any).proposal.findFirst({
+                    where: { tenantId: event.tenantId, quoteId: event.quoteId, leadId: event.leadId },
+                    select: { createdById: true, proposalNumber: true },
+                    orderBy: { createdAt: 'desc' },
+                }).catch(() => null),
+                prisma.quote.findFirst({
+                    where: { tenantId: event.tenantId, id: event.quoteId },
+                    select: { createdById: true },
+                }).catch(() => null),
+            ]);
+            const proposalNumber: string = proposalRecord?.proposalNumber || event.quoteNumber;
+
             if (lead.status !== 'LOST' && lead.status !== 'WON') {
                 await prisma.lead.update({
                     where: { id: event.leadId },
@@ -390,7 +404,7 @@ export class ProposalAutomationService {
                 activityLogger.log({
                     tenantId: event.tenantId, entityType: 'Lead', entityId: lead.id,
                     action: 'STATUS_CHANGE', module: 'leads',
-                    description: `Status: ${lead.status} → LOST (proposal ${event.quoteNumber} declined)`,
+                    description: `Status: ${lead.status} → LOST (proposal ${proposalNumber} declined)`,
                     metadata: { oldStatus: lead.status, newStatus: 'LOST', quoteId: event.quoteId },
                 });
             }
@@ -401,7 +415,7 @@ export class ProposalAutomationService {
             if (lead.assignedTo?.userId) {
                 await notificationsService.create({
                     title: '❌ Proposal Declined',
-                    message: `"${leadName}" has declined proposal ${event.quoteNumber}. Consider following up to understand their concerns or offer alternatives.`,
+                    message: `"${leadName}" has declined proposal ${proposalNumber}. Consider following up to understand their concerns or offer alternatives.`,
                     type: 'WARNING',
                     userId: lead.assignedTo.userId,
                     tenantId: event.tenantId,
@@ -414,23 +428,12 @@ export class ProposalAutomationService {
             //    owner), on the lead's timeline.
             const dueDate = new Date();
             dueDate.setDate(dueDate.getDate() + 2);
-            const [proposalRecord, quoteRecord] = await Promise.all([
-                (prisma as any).proposal.findFirst({
-                    where: { tenantId: event.tenantId, quoteId: event.quoteId, leadId: event.leadId },
-                    select: { createdById: true },
-                    orderBy: { createdAt: 'desc' },
-                }).catch(() => null),
-                prisma.quote.findFirst({
-                    where: { tenantId: event.tenantId, id: event.quoteId },
-                    select: { createdById: true },
-                }).catch(() => null),
-            ]);
             const followUpOwner = proposalRecord?.createdById || lead.assignedToId || quoteRecord?.createdById || null;
 
             await tasksService.create(event.tenantId, {
                 title: `📞 Follow up on declined proposal: ${leadName}`,
                 description: [
-                    `Proposal ${event.quoteNumber} was declined by "${leadName}".`,
+                    `Proposal ${proposalNumber} was declined by "${leadName}".`,
                     '',
                     'Recommended actions:',
                     '• Call to understand concerns',
@@ -448,9 +451,9 @@ export class ProposalAutomationService {
                 data: {
                     leadId: event.leadId,
                     type: 'status_change',
-                    title: `Proposal ${event.quoteNumber} declined`,
-                    description: `The customer declined proposal ${event.quoteNumber}. The lead is now LOST and a follow-up task was created.`,
-                    metadata: { quoteId: event.quoteId, quoteNumber: event.quoteNumber, trigger: 'proposal.declined' },
+                    title: `Proposal ${proposalNumber} declined`,
+                    description: `The customer declined proposal ${proposalNumber}. The lead is now LOST and a follow-up task was created.`,
+                    metadata: { quoteId: event.quoteId, quoteNumber: event.quoteNumber, proposalNumber, trigger: 'proposal.declined' },
                 },
             }).catch((err: any) => logger.warn('[ProposalAutomation] Lead timeline entry failed', { ...ctx, err: err?.message }));
 
@@ -461,7 +464,7 @@ export class ProposalAutomationService {
                 entityId: event.leadId,
                 action: 'STATUS_CHANGE',
                 module: 'proposal-automation',
-                description: `Proposal ${event.quoteNumber} declined — lead marked LOST`,
+                description: `Proposal ${proposalNumber} declined — lead marked LOST`,
                 metadata: { quoteId: event.quoteId, quoteNumber: event.quoteNumber },
             });
         } catch (err) {

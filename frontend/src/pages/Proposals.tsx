@@ -15,6 +15,7 @@ import {
 } from "@/features/proposals/services/proposals-service";
 import { StateCard } from "./analytics/parts";
 import "./analytics/analytics-page.css";
+import "./proposals-planora.css";
 
 const STATUS_TONES: Record<string, string> = {
   DRAFT: "muted",
@@ -40,7 +41,9 @@ const DELIVERY_OPTIONS: Array<{ value: ProposalDeliveryMethod; label: string }> 
 ];
 
 const money = (value: number) => `$${Number(value || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-const day = (value?: string | null) => (value ? new Date(value).toLocaleDateString() : "—");
+// "Dec 21, 2026": unambiguous for Canadian users (never 12/21/2026).
+const day = (value?: string | null) =>
+  value ? new Date(value).toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric" }) : "—";
 const statusLabel = (status: string) => status.charAt(0) + status.slice(1).toLowerCase();
 const canSend = (status: string) => ["DRAFT", "GENERATED", "SENT", "VIEWED"].includes(status);
 
@@ -135,7 +138,36 @@ export default function ProposalsPage() {
           <Card className="an-table-card" d={80}>
             <CardHead title="All proposals" sub={`${visible.length} of ${(proposals || []).length} proposals`} />
             {visible.length ? (
-              <div className="table-wrap">
+              <>
+              {/* Phones: one card per proposal (the 7-column table does not fit). */}
+              <ul className="pp-cards">
+                {visible.map((proposal) => (
+                  <li key={proposal.id} className="pp-card">
+                    <div className="pp-card-top">
+                      <button type="button" className="pp-name touch-exempt" onClick={() => setViewing(proposal)}>
+                        <strong>{proposal.proposalNumber}</strong>
+                      </button>
+                      <Chip tone={STATUS_TONES[proposal.status] || "muted"} dot>{statusLabel(proposal.status)}</Chip>
+                    </div>
+                    <Link to={`/leads/${proposal.leadId}`} className="pp-name pp-customer touch-exempt">{proposal.leadName}</Link>
+                    {proposal.propertyAddress ? <small className="muted">{proposal.propertyAddress}</small> : null}
+                    <dl className="pp-card-stats">
+                      <div><dt>Total</dt><dd>{money(proposal.quoteTotal)}</dd></div>
+                      <div><dt>Estimate</dt><dd>{proposal.quoteNumber || "—"}</dd></div>
+                      <div><dt>Sent</dt><dd>{day(proposal.sentAt)}</dd></div>
+                    </dl>
+                    <div className="pp-card-actions">
+                      <button type="button" className="btn ghost sm" onClick={() => setViewing(proposal)}>View</button>
+                      {canUpdate && canSend(proposal.status) ? (
+                        <button type="button" className="btn outline sm" onClick={() => setSending(proposal)}>
+                          {proposal.status === "SENT" || proposal.status === "VIEWED" ? "Resend" : "Send"}
+                        </button>
+                      ) : null}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <div className="table-wrap pp-table">
                 <table className="table an-table">
                   <thead>
                     <tr>
@@ -152,18 +184,18 @@ export default function ProposalsPage() {
                     {visible.map((proposal, i) => (
                       <tr key={proposal.id} style={{ "--i": i } as CSSProperties}>
                         <td>
-                          <button type="button" className="link-btn" onClick={() => setViewing(proposal)}>
+                          <button type="button" className="pp-name nowrap touch-exempt" onClick={() => setViewing(proposal)}>
                             <strong>{proposal.proposalNumber}</strong>
                           </button>
                         </td>
                         <td>
-                          <Link to={`/leads/${proposal.leadId}`} className="link-btn">{proposal.leadName}</Link>
+                          <Link to={`/leads/${proposal.leadId}`} className="pp-name pp-customer touch-exempt">{proposal.leadName}</Link>
                           {proposal.propertyAddress ? <small className="muted" style={{ display: "block" }}>{proposal.propertyAddress}</small> : null}
                         </td>
                         <td>{proposal.quoteNumber || "—"}</td>
-                        <td className="num">{money(proposal.quoteTotal)}</td>
+                        <td className="num nowrap">{money(proposal.quoteTotal)}</td>
                         <td><Chip tone={STATUS_TONES[proposal.status] || "muted"} dot>{statusLabel(proposal.status)}</Chip></td>
-                        <td>{day(proposal.sentAt)}</td>
+                        <td className="nowrap">{day(proposal.sentAt)}</td>
                         <td>
                           <div style={{ display: "flex", gap: 6, justifyContent: "flex-end" }}>
                             <button type="button" className="btn ghost sm" onClick={() => setViewing(proposal)}>View</button>
@@ -179,6 +211,7 @@ export default function ProposalsPage() {
                   </tbody>
                 </table>
               </div>
+              </>
             ) : (
               <Empty icon="file" title="No proposals" body="Proposals are created from an estimate once the roof report is ready." />
             )}

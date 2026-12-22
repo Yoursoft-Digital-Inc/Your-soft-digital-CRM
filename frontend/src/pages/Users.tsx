@@ -166,6 +166,7 @@ import {
   type ApiPermission,
   type ApiRole,
 } from "@/pages/roles/roles-api";
+import { API_ORIGIN } from "@/services/api/config";
 
 type UserStatus = "active" | "inactive" | "pending" | "suspended";
 type BulkAction = "activate" | "deactivate" | "suspend";
@@ -224,6 +225,35 @@ const STATUS_OPTIONS: Array<{ value: UserStatus; label: string }> = [
   { value: "pending", label: "Pending" },
   { value: "suspended", label: "Suspended" },
 ];
+
+// Uploaded photos are stored as "/uploads/..." paths served by the API, not
+// by the web app, so point them at the API origin.
+function resolveAvatarUrl(value?: string | null): string | null {
+  if (!value) return null;
+  if (/^(https?:|data:|blob:)/i.test(value)) return value;
+  return `${API_ORIGIN}${value.startsWith("/") ? value : `/${value}`}`;
+}
+
+// A photo that cannot be loaded (deleted file, no access) falls back to the
+// initials avatar instead of a broken-image icon with spilling alt text.
+function AvatarPhoto({
+  src,
+  alt,
+  className,
+  wrapClassName,
+  fallback,
+}: {
+  src?: string | null;
+  alt?: string;
+  className?: string;
+  wrapClassName?: string;
+  fallback: React.ReactNode;
+}) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  if (!src || failedSrc === src) return <>{fallback}</>;
+  const img = <img src={src} alt={alt || ""} className={className} onError={() => setFailedSrc(src)} />;
+  return wrapClassName ? <span className={wrapClassName}>{img}</span> : img;
+}
 
 function getInitials(name: string): string {
   return name
@@ -351,7 +381,7 @@ function mapUserRecord(user: WorkspaceUserEntity): UserRecord {
     roleName: user.role?.name || "Staff",
     department: user.department || "",
     position: user.position || "",
-    avatarUrl: user.avatar,
+    avatarUrl: resolveAvatarUrl(user.avatar),
     status: toUiStatus(user),
     lastLogin,
     createdAt: user.createdAt,
@@ -558,13 +588,12 @@ const UserCard = ({
     >
       <span className="co-band" aria-hidden="true" />
       <div className="co-top rv" style={{ "--i": 0 } as React.CSSProperties}>
-        {user.avatarUrl ? (
-          <span className="avatar tm-emp-photo">
-            <img src={user.avatarUrl} alt={user.fullName} />
-          </span>
-        ) : (
-          <TplAvatar name={name} hue={hueFrom(name)} size={50} online={user.isOnline} />
-        )}
+        <AvatarPhoto
+          src={user.avatarUrl}
+          alt={user.fullName}
+          wrapClassName="avatar tm-emp-photo"
+          fallback={<TplAvatar name={name} hue={hueFrom(name)} size={50} online={user.isOnline} />}
+        />
         <button type="button" className="co-name tm-name-btn" onClick={onView}>
           <h3>{user.fullName}</h3>
           <small>{[user.position || "Team Member", user.department].filter(Boolean).join(" · ")}</small>
@@ -636,17 +665,16 @@ const UserRow = ({
       <TableCell>
         <div className="flex cursor-pointer items-center gap-3" onClick={onView}>
           <div className="relative">
-            {user.avatarUrl ? (
-              <img
-                src={user.avatarUrl}
-                alt={user.fullName}
-                className="h-10 w-10 rounded-md object-cover"
-              />
-            ) : (
+            <AvatarPhoto
+              src={user.avatarUrl}
+              alt={user.fullName}
+              className="h-10 w-10 rounded-md object-cover"
+              fallback={(
               <div className="flex h-10 w-10 items-center justify-center rounded-md bg-soft text-sm font-bold text-foreground">
                 {getInitials(user.fullName)}
               </div>
             )}
+            />
             {user.isOnline && (
               <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-white bg-green-500" />
             )}
@@ -680,11 +708,11 @@ const UserRow = ({
       <TableCell>
         <div className="space-y-1">
           <p className="text-sm text-muted-foreground">{getRelativeTime(user.lastLogin)}</p>
-          <p className="text-xs text-faint">{metrics.loginCount} logins logged</p>
+          <p className="text-xs text-faint">{metrics.loginCount} {metrics.loginCount === 1 ? "login" : "logins"} logged</p>
         </div>
       </TableCell>
       <TableCell className="text-right">
-        <div className="flex items-center justify-end gap-1 opacity-0 transition-opacity group-hover:opacity-100">
+        <div className="flex items-center justify-end gap-1">
           <TooltipProvider>
             <Tooltip>
               <TooltipTrigger asChild>
@@ -1302,17 +1330,16 @@ const UserProfileDialog = ({
           <div className="relative -mt-16 mb-6">
             <div className="flex items-end gap-6">
               <div className="relative">
-                {user.avatarUrl ? (
-                  <img
-                    src={user.avatarUrl}
-                    alt={user.fullName}
-                    className="h-28 w-28 rounded-md border-4 border-white object-cover shadow-lg"
-                  />
-                ) : (
+                <AvatarPhoto
+                  src={user.avatarUrl}
+                  alt={user.fullName}
+                  className="h-28 w-28 rounded-md border-4 border-white object-cover shadow-lg"
+                  fallback={(
                   <div className="flex h-28 w-28 items-center justify-center rounded-md border-4 border-white bg-soft text-3xl font-bold text-foreground shadow-lg">
                     {getInitials(user.fullName)}
                   </div>
                 )}
+                />
                 {user.isOnline && (
                   <span className="absolute bottom-1 right-1 h-5 w-5 rounded-full border-4 border-white bg-green-500" />
                 )}
@@ -1895,7 +1922,7 @@ const DepartmentsSection = ({
                     size="icon"
                     className={cn(
                       "h-8 w-8 rounded-md transition-opacity",
-                      isMobile ? "opacity-100" : "opacity-0 group-hover:opacity-100",
+                      isMobile ? "opacity-100" : "opacity-60 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100",
                     )}
                     onClick={(event) => event.stopPropagation()}
                   >
@@ -2024,17 +2051,16 @@ const ActivityLogSection = ({
             return (
               <div key={log.id} className="rounded-2xl border border-[rgba(15,23,42,0.06)] bg-card p-4 shadow-sm">
                 <div className="flex items-start gap-3">
-                  {user?.avatarUrl ? (
-                    <img
-                      src={user.avatarUrl}
-                      alt={user.fullName}
-                      className="h-10 w-10 rounded-xl object-cover"
-                    />
-                  ) : (
+                  <AvatarPhoto
+                    src={user?.avatarUrl}
+                    alt={user?.fullName}
+                    className="h-10 w-10 rounded-xl object-cover"
+                    fallback={(
                     <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-soft text-xs font-bold text-foreground">
                       {getInitials(actorName)}
                     </div>
                   )}
+                  />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-3">
                       <p className="font-medium text-foreground">{actorName}</p>
@@ -2086,17 +2112,16 @@ const ActivityLogSection = ({
                   <TableRow key={log.id} className="hover:bg-soft">
                     <TableCell>
                       <div className="flex items-center gap-3">
-                        {user?.avatarUrl ? (
-                          <img
-                            src={user.avatarUrl}
-                            alt={user.fullName}
-                            className="h-8 w-8 rounded-md object-cover"
-                          />
-                        ) : (
+                        <AvatarPhoto
+                          src={user?.avatarUrl}
+                          alt={user?.fullName}
+                          className="h-8 w-8 rounded-md object-cover"
+                          fallback={(
                           <div className="flex h-8 w-8 items-center justify-center rounded-md bg-soft text-xs font-bold text-foreground">
                             {getInitials(actorName)}
                           </div>
                         )}
+                        />
                         <span className="font-medium text-foreground">
                           {actorName}
                         </span>

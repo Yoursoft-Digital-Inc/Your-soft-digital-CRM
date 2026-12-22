@@ -35,6 +35,7 @@ const mocks = {
     'updateUser', 'updateUserRole', 'updateUserStatus']),
   '@/pages/roles/roles-api': service(['createRole', 'deleteRole', 'fetchAllPermissions', 'fetchEmployees', 'fetchRoles', 'updateRole']),
   '@/features/settings/services/settings-service': service(['exportAuditLogs', 'getAuditLogs']),
+  '@/services/api/config': "export const API_ORIGIN = 'http://api.test';",
   '@/components/ui/use-toast': 'export const useToast = () => ({ toast: globalThis.usersActionTest.toast });',
   '@/hooks/useIsMobile': 'export const useIsMobile = () => ({ isMobile: globalThis.usersActionTest.mobile });',
   '@/features/demo/DemoContext': 'export const isDemoPath = path => /^\\/demo(?:\\/|$)/.test(path);',

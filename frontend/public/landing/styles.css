@@ -5752,3 +5752,23 @@ img.clock {
     white-space: nowrap;
   }
 }
+
+/* Mobile menu industry list (narrow left column): labels wrap onto two lines
+   and the "Coming soon" badge sits under the name, instead of every label
+   being cut to "Real Estate …". */
+@media (max-width: 480px) {
+  .mobile-nav-tab-item span {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    text-align: left;
+  }
+  .mobile-nav-tab-item .mobile-coming-soon {
+    display: flex;
+    margin: 3px 0 0;
+    padding: 2px 6px;
+    font-size: 9px;
+  }
+}

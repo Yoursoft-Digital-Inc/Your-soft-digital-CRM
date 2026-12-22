@@ -1,7 +1,7 @@
 import { GuidanceRoot } from "@/features/guidance/GuidanceRoot";
 // src/App.tsx
 
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -1408,22 +1408,43 @@ const AppRoutes = () => {
   );
 };
 
+/**
+ * The marketing site and customer-facing links are designed light only. A
+ * workspace theme of Dark or System (on a dark OS) used to switch their text
+ * to dark-theme colours on the light page, so those routes force light; the
+ * saved workspace theme is untouched.
+ */
+const RoutedThemeProvider = ({ children }: { children: ReactNode }) => {
+  const { pathname } = useLocation();
+  return (
+    <ThemeProvider
+      attribute="class"
+      defaultTheme="light"
+      enableSystem
+      storageKey={WORKSPACE_THEME_STORAGE_KEY}
+      forcedTheme={isPublicPath(pathname) ? "light" : undefined}
+    >
+      {children}
+    </ThemeProvider>
+  );
+};
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <ThemeProvider attribute="class" defaultTheme="light" enableSystem storageKey={WORKSPACE_THEME_STORAGE_KEY}>
-      <TooltipProvider>
-        <Toaster />
-        <Sonner />
-        <BrowserRouter>
+    <BrowserRouter>
+      <RoutedThemeProvider>
+        <TooltipProvider>
+          <Toaster />
+          <Sonner />
             <WorkspaceBrandingProvider>
               <CopilotContextProvider>
                 <WorkspaceThemeSync />
                 <NotificationProvider><AppRoutes /></NotificationProvider>
               </CopilotContextProvider>
             </WorkspaceBrandingProvider>
-        </BrowserRouter>
-      </TooltipProvider>
-    </ThemeProvider>
+        </TooltipProvider>
+      </RoutedThemeProvider>
+    </BrowserRouter>
   </QueryClientProvider>
 );
 

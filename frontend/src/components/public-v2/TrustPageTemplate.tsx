@@ -164,7 +164,7 @@ export function TrustPageTemplate({ content }: { content: TrustPageContent }) {
       <section className="bg-hero-bg py-20 md:py-24">
         <SectionShell className="grid gap-6 lg:grid-cols-[1fr_1fr]">
           <div className="rounded-[2rem] bg-section-dark p-8 text-section-dark-foreground shadow-[0_24px_60px_rgba(15,23,42,0.16)] md:p-10">
-            <p className="text-xs font-bold uppercase tracking-[0.24em] text-brand-green">Need help?</p>
+            <p className="text-xs font-bold uppercase tracking-[0.24em] text-violet-300">Need help?</p>
             <h2 className="mt-4 text-4xl font-bold tracking-tight text-white">
               Questions about trust, platform use, or data handling?
             </h2>

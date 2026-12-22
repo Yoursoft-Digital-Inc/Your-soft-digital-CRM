@@ -152,10 +152,10 @@ function FeatureCommandCenter() {
           </span>
         </div>
 
-        <div className="mt-6 grid gap-3 sm:grid-cols-5">
+        <div className="mt-6 grid gap-3 sm:grid-cols-5 lg:grid-cols-3 xl:grid-cols-5">
           {stages.map((stage, index) => (
             <div key={stage} className="rounded-2xl border border-border/60 bg-card p-3">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 sm:flex-col sm:items-start sm:gap-1.5">
                 <span
                   className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
                     index < 3 ? "bg-brand-cyan text-white" : "bg-secondary text-muted-foreground"

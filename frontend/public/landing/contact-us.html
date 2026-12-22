@@ -1076,5 +1076,9 @@
     })();
   </script>
 <script src="contact-dialog.js"></script>
+<script>
+  // Draw the <i data-lucide> icons (the library was loaded but never run on this page).
+  if (window.lucide) window.lucide.createIcons();
+</script>
 </body>
 </html>

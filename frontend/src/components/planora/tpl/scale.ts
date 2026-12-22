@@ -1,7 +1,11 @@
 // Ported from the Planora template (lib/scale.js). Keep in step with the template; app data comes in through props.
 /* Shared chart maths. */
-/** Catmull-Rom → cubic Bézier, for soft curves through every point. */
-export const smooth = (pts, t = 0.18) => {
+/**
+ * Catmull-Rom → cubic Bézier, for soft curves through every point.
+ * CRM: `monotone` keeps each segment's control points between its two end
+ * values, so a curve never dips below $0 or overshoots a peak between months.
+ */
+export const smooth = (pts, t = 0.18, monotone = false) => {
   if (pts.length < 2) return ''
   let d = `M ${pts[0][0]} ${pts[0][1]}`
   for (let i = 0; i < pts.length - 1; i++) {
@@ -9,7 +13,15 @@ export const smooth = (pts, t = 0.18) => {
     const p1 = pts[i]
     const p2 = pts[i + 1]
     const p3 = pts[i + 2] ?? p2
-    d += ` C ${p1[0] + (p2[0] - p0[0]) * t} ${p1[1] + (p2[1] - p0[1]) * t} ${p2[0] - (p3[0] - p1[0]) * t} ${p2[1] - (p3[1] - p1[1]) * t} ${p2[0]} ${p2[1]}`
+    let c1y = p1[1] + (p2[1] - p0[1]) * t
+    let c2y = p2[1] - (p3[1] - p1[1]) * t
+    if (monotone) {
+      const lo = Math.min(p1[1], p2[1])
+      const hi = Math.max(p1[1], p2[1])
+      c1y = Math.min(hi, Math.max(lo, c1y))
+      c2y = Math.min(hi, Math.max(lo, c2y))
+    }
+    d += ` C ${p1[0] + (p2[0] - p0[0]) * t} ${c1y} ${p2[0] - (p3[0] - p1[0]) * t} ${c2y} ${p2[0]} ${p2[1]}`
   }
   return d
 }

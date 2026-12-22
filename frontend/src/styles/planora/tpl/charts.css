@@ -132,6 +132,11 @@
   pointer-events: none;
   animation: tpl-popIn 0.25s var(--spring) both;
 }
+/* The Activity page also has an .ac-end (its "end of feed" note, margin-top: 16px);
+   keep the chart's end dot centred on the line's last point. */
+.pl-tpl .ac-plot > .ac-end {
+  margin: -6.5px 0 0 -6.5px;
+}
 .pl-tpl .ac-end {
   animation:
     tpl-popIn 0.5s var(--spring) both calc(var(--base, 0ms) + var(--d, 0ms) + 1700ms * var(--stagger, 1)),

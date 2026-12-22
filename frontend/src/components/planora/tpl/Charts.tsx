@@ -1,7 +1,7 @@
 // Ported from the Planora template (components/Charts.jsx). Keep in step with the template; app data comes in through props.
 /* Plain-SVG charts. No chart library: every chart is a few dozen
    lines, animates with CSS and reads its colours from tokens. */
-import { useId, useMemo, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { CountUp } from './ui'
 import { clamp, cx } from './format'
 import { niceMax, niceScale, smooth } from './scale'
@@ -24,11 +24,26 @@ export function AreaChart({ labels, series, height = 240, format = (v) => v, tic
   const y = (v) => top + (1 - (v - lo) / (hi - lo)) * (H - top - bottom)
   const tf = tickFormat ?? format
 
+  // CRM: thin the x labels to the drawn width so they never run together on
+  // phones (12 months in 300px, or full "2026-01" dates). Never fewer than `every`.
+  const plotRef = useRef(null)
+  const [plotW, setPlotW] = useState(0)
+  useEffect(() => {
+    const el = plotRef.current
+    if (!el || typeof ResizeObserver === 'undefined') return undefined
+    const ro = new ResizeObserver(([entry]) => setPlotW(entry.contentRect.width))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  const labelPx = Math.max(...labels.map((lb) => String(lb).length), 1) * 7.5 + 24
+  const step = plotW > 0 && n > 1 ? Math.max(every, Math.ceil(n / Math.max(1, Math.floor(plotW / labelPx)))) : every
+  const skipLabel = (i) => i !== n - 1 && (i % step !== 0 || n - 1 - i < step)
+
   const lines = useMemo(
     () =>
       series.map((s) => {
         const pts = s.values.map((v, i) => [x(i), y(v)])
-        const d = smooth(pts)
+        const d = smooth(pts, 0.18, true)
         return { ...s, d, area: `${d} L ${W} ${H} L 0 ${H} Z`, last: pts[pts.length - 1] }
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -51,11 +66,12 @@ export function AreaChart({ labels, series, height = 240, format = (v) => v, tic
           </span>
         ))}
       </div>
-      <div className="ac-plot" style={{ height: H }} onMouseMove={move} onMouseLeave={() => setHover(null)}>
+      <div className="ac-plot" ref={plotRef} style={{ height: H }} onMouseMove={move} onMouseLeave={() => setHover(null)}>
         {ticks.map((t) => (
           <i key={t} className="ac-grid" style={{ top: `${(y(t) / H) * 100}%` }} />
         ))}
-        <svg className="ac-svg" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" width="100%" height={H} role="img" aria-label={series.map((s) => s.name).join(' vs ')}>
+        {/* Inline height: app CSS (`.zodo-crm-v2 svg { height: auto }`) would otherwise scale the plot to the viewBox ratio and off its axis. */}
+        <svg className="ac-svg" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" width="100%" height={H} style={{ height: H }} role="img" aria-label={series.map((s) => s.name).join(' vs ')}>
           <defs>
             {lines.map((l, i) => (
               <linearGradient key={l.name} id={`${id}-g${i}`} x1="0" y1="0" x2="0" y2="1">
@@ -106,7 +122,7 @@ export function AreaChart({ labels, series, height = 240, format = (v) => v, tic
       </div>
       <div className="ac-labels" aria-hidden="true">
         {labels.map((lb, i) => (
-          <span key={`${lb}-${i}`} className={cx(hover === i && 'hot', i % every !== 0 && i !== n - 1 && 'skip')} style={{ left: `${(x(i) / W) * 100}%` }}>
+          <span key={`${lb}-${i}`} className={cx(hover === i && 'hot', skipLabel(i) && 'skip')} style={{ left: `${(x(i) / W) * 100}%` }}>
             {lb}
           </span>
         ))}

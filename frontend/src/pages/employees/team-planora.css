@@ -1241,3 +1241,22 @@
 .pl-tpl .tm-role-stats .tm-role-created {
   grid-column: 1 / -1;
 }
+
+/* Users table: the Actions column stays pinned to the right edge while the
+   rest of the table scrolls sideways (tablets), so row actions are always
+   reachable without swiping (UI-109). */
+.pl-tpl .tm-legacy-table :is(th, td).tm-actions-col {
+  position: sticky;
+  right: 0;
+  z-index: 1;
+  background: var(--card);
+}
+@media (max-width: 1279px) {
+  /* Edge shadow only where the table can scroll under the column. */
+  .pl-tpl .tm-legacy-table :is(th, td).tm-actions-col {
+    box-shadow: -10px 0 12px -12px rgb(15 23 42 / 0.35);
+  }
+}
+.pl-tpl .tm-legacy-table tr:hover > td.tm-actions-col {
+  background: var(--soft);
+}

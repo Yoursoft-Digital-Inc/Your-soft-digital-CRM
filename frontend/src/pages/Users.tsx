@@ -711,7 +711,7 @@ const UserRow = ({
           <p className="text-xs text-faint">{metrics.loginCount} {metrics.loginCount === 1 ? "login" : "logins"} logged</p>
         </div>
       </TableCell>
-      <TableCell className="text-right">
+      <TableCell className="tm-actions-col text-right">
         <div className="flex items-center justify-end gap-1">
           <TooltipProvider>
             <Tooltip>
@@ -3110,7 +3110,7 @@ export default function UsersPage() {
                         <TableHead>Department</TableHead>
                         <TableHead>Status</TableHead>
                         <TableHead>Last Login</TableHead>
-                        <TableHead className="text-right">Actions</TableHead>
+                        <TableHead className="tm-actions-col text-right">Actions</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>

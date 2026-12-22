@@ -50,7 +50,8 @@
   /* template pages bleed to the screen edge by the gutter (dashboard boards) */
   --pad-r: var(--pl-pad-r);
   min-width: 0;
-  padding: 28px var(--pl-pad-r) 40px clamp(10px, 1.6vw, 26px);
+  /* Bottom room for the floating Zodo AI button, so it never covers the last row or a page's end actions. */
+  padding: 28px var(--pl-pad-r) 96px clamp(10px, 1.6vw, 26px);
 }
 
 .pl-main {
@@ -616,6 +617,12 @@
   outline-offset: 2px;
 }
 
+/* The top-bar assistant button replaces the floating one only where the dock sits at the bottom. */
+.pl-icon-btn.is-ai {
+  display: none;
+  color: var(--pl-accent-text, var(--pl-accent));
+}
+
 .pl-icon-btn.is-gear:hover svg {
   transform: rotate(90deg);
   transition: transform 0.6s var(--pl-spring);
@@ -979,6 +986,10 @@
 
   .pl-seg button span {
     display: none;
+  }
+
+  .pl-icon-btn.is-ai {
+    display: inline-grid;
   }
 
   .pl-seg button {

@@ -93,6 +93,7 @@ const ClientDetailPage = lazy(() => import("./pages/ClientDetail"));
 const CreateInvoice = lazy(() => import("./components/invoices/CreateInvoice"));
 const Index = lazy(() => import("./pages/Index"));
 const NotFound = lazy(() => import("./pages/NotFound"));
+const PublicPageChrome = lazy(() => import("./components/public-v2/PublicPageChrome"));
 const ProjectsPage = lazy(() => import("./pages/Projects"));
 const ProjectDetailPage = lazy(() => import("./pages/ProjectDetail"));
 const ClientListPage = lazy(() => import("./pages/ClientList"));
@@ -344,8 +345,10 @@ const AppRoutes = () => {
     isOnboardingRequired() &&
     !isDemoPath(location.pathname) &&
     !isPublicPath(location.pathname);
+  // The workspace frame (dock, top bar, AI assistant) is for signed-in users
+  // and the demo only; a signed-out visitor on /help or a 404 gets public chrome.
   const showPersistentSidebar = useMemo(
-    () => !isPublicPath(location.pathname),
+    () => !isPublicPath(location.pathname) && (isDemoPath(location.pathname) || Boolean(getAccessToken())),
     [location.pathname],
   );
   const demoMode = isDemoPath(location.pathname);
@@ -1382,6 +1385,10 @@ const AppRoutes = () => {
         >
           {routesContent}
         </WorkspaceShell>
+      ) : location.pathname === "/help" ? (
+        <Suspense fallback={null}>
+          <PublicPageChrome>{routesContent}</PublicPageChrome>
+        </Suspense>
       ) : (
         routesContent
       )}
@@ -1396,7 +1403,7 @@ const AppRoutes = () => {
         onToggleSidebar={toggleAppSidebar}
       />
       <SessionTakeoverGuard />
-      <GlobalAiFloatingButton />
+      <GlobalAiFloatingButton enabled={showPersistentSidebar && !demoMode} />
     </>
   );
 };

@@ -16,6 +16,7 @@ import {
   Search,
   Settings,
   SlidersHorizontal,
+  Sparkles,
   Sun,
   Zap,
   type LucideIcon,
@@ -32,6 +33,7 @@ import { fromDemoPath } from "./navigation";
 import { useWorkspaceNavigation } from "./WorkspaceNavigation";
 import type { NavItem } from "./navigation";
 import { prefetchProps } from "@/lib/route-prefetch";
+import { openAiShortcutPanel } from "@/lib/app-shortcuts";
 
 interface WorkspaceTopBarProps {
   onOpenSearch: () => void;
@@ -245,6 +247,12 @@ export function WorkspaceTopBar({ onOpenSearch, onCreate, onSave, onExport }: Wo
       <div className="pl-top-actions">
         <ThemeSwitch />
         {isDemoPath(location.pathname) ? <DemoNotificationBell buttonClassName="pl-bell" /> : <NotificationBell buttonClassName="pl-bell" />}
+        {/* Phones and portrait tablets: the assistant lives here instead of a floating button over the page. */}
+        {demo ? null : (
+          <button type="button" className="pl-icon-btn is-ai" onClick={openAiShortcutPanel} aria-label="Open Zodo AI assistant" title="Zodo AI" style={{ "--i": 1 } as React.CSSProperties}>
+            <Sparkles size={20} strokeWidth={1.9} aria-hidden />
+          </button>
+        )}
         <Link to={hrefFor("/settings")} className="pl-icon-btn is-gear" aria-label="Settings" style={{ "--i": 2 } as React.CSSProperties}>
           <Settings size={22} strokeWidth={1.9} aria-hidden />
         </Link>

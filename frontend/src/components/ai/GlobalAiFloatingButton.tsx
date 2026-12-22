@@ -6,64 +6,49 @@ import { useLocation } from "react-router-dom";
 import { AiCopilotPanel } from "./AiCopilotPanel";
 import { cn } from "@/lib/utils";
 import { APP_SHORTCUT_EVENTS } from "@/lib/app-shortcuts";
-import useIsMobile from "@/hooks/useIsMobile";
 
-// Pages where the FAB should NOT appear (public/auth routes)
-const HIDDEN_ROUTES = new Set([
-    "/",
-    "/payment-result",
-    "/login",
-    "/signin",
-    "/signup",
-    "/forgot-password",
-    "/reset-password",
-    "/auth/callback",
-    "/onboarding",
-    "/features",
-    "/resources",
-    "/integrations",
-    "/product",
-    "/product.html",
-    "/solutions",
-    "/ai-estimator",
-    "/pricing",
-    "/contact",
-    "/contact-us",
-    "/book-demo",
-    "/about",
-    "/about-us",
-    "/about-us.html",
-    "/whats-new",
-    "/blog",
-    "/sign-in.html",
-    "/privacy-policy",
-    "/cookie-policy",
-    "/accessibility",
-    "/terms-of-service",
-    "/security",
-    "/compare",
-]);
+/** Phones and portrait tablets (the dock moves to the bottom): the assistant opens from the top bar instead. */
+const COMPACT_QUERY = "(max-width: 860px)";
 
-export function GlobalAiFloatingButton() {
+/** Open modals, sheets, drawers and dialogs: the button hides so it never sits over them. */
+const OVERLAY_SELECTOR = [
+    '[aria-modal="true"]',
+    '[role="dialog"][data-state="open"]',
+    '[role="alertdialog"][data-state="open"]',
+    ".veil:not(.out)",
+    "dialog[open]",
+].join(",");
+
+/** Create / edit forms and wizards end in a Save or Next bar in the bottom-right corner. */
+const FORM_ROUTE = /\/(?:add|new|create|edit)(?:\/|$)/;
+
+function useMediaQuery(query: string) {
+    const [matches, setMatches] = useState(() => typeof window !== "undefined" && window.matchMedia(query).matches);
+    useEffect(() => {
+        const media = window.matchMedia(query);
+        const update = () => setMatches(media.matches);
+        update();
+        media.addEventListener("change", update);
+        return () => media.removeEventListener("change", update);
+    }, [query]);
+    return matches;
+}
+
+/**
+ * The Zodo AI launcher for signed-in workspace pages. `enabled` is false on
+ * public, signed-out and demo pages (customer quote/proposal links, marketing
+ * site, Help Center signed out). The panel itself can still be opened from the
+ * top bar or the shortcut wherever the button is hidden.
+ */
+export function GlobalAiFloatingButton({ enabled = true }: { enabled?: boolean }) {
     const [isOpen, setIsOpen] = useState(false);
     const [isHovered, setIsHovered] = useState(false);
     const [showPulse, setShowPulse] = useState(true);
     const [hasInlineLauncher, setHasInlineLauncher] = useState(false);
+    const [overlayOpen, setOverlayOpen] = useState(false);
     const location = useLocation();
-    const { isMobile } = useIsMobile();
-    const isRoofEstimatorRoute = location.pathname.startsWith("/roof-estimator");
-
-    // Hide on public routes
-    const isHiddenRoute =
-        HIDDEN_ROUTES.has(location.pathname) ||
-        location.pathname === "/demo" ||
-        location.pathname.startsWith("/demo/") ||
-        location.pathname.startsWith("/compare/") ||
-        location.pathname.startsWith("/blog/") ||
-        location.pathname.startsWith("/product/") ||
-        location.pathname.startsWith("/solutions/") ||
-        location.pathname.startsWith("/quote/") ||
-        location.pathname.startsWith("/estimate/sign/");
+    const compact = useMediaQuery(COMPACT_QUERY);
+    const isFormRoute = FORM_ROUTE.test(location.pathname);
 
     // Stop the attention pulse after 8 seconds
     useEffect(() => {
@@ -77,22 +62,39 @@ export function GlobalAiFloatingButton() {
     }, [location.pathname]);
 
     useEffect(() => {
+        if (!enabled) return undefined;
         const updatePageAction = () => {
             const inline = document.querySelector<HTMLElement>("[data-inline-ai-launcher]");
             const rect = inline?.getBoundingClientRect();
             setHasInlineLauncher(Boolean(rect && rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.top < window.innerHeight));
+            setOverlayOpen(Boolean(document.querySelector(OVERLAY_SELECTOR) || document.querySelector("[data-hide-ai-fab]")));
+        };
+        // DOM changes come in bursts (animations toggle classes); check once per frame.
+        let frame = 0;
+        const schedule = () => {
+            if (frame) return;
+            frame = window.requestAnimationFrame(() => {
+                frame = 0;
+                updatePageAction();
+            });
         };
         updatePageAction();
-        const observer = new MutationObserver(updatePageAction);
-        observer.observe(document.body, { childList: true, subtree: true });
-        window.addEventListener("resize", updatePageAction);
-        window.addEventListener("scroll", updatePageAction, true);
+        const observer = new MutationObserver(schedule);
+        observer.observe(document.body, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            attributeFilter: ["data-state", "aria-modal", "open", "class"],
+        });
+        window.addEventListener("resize", schedule);
+        window.addEventListener("scroll", schedule, true);
         return () => {
+            if (frame) window.cancelAnimationFrame(frame);
             observer.disconnect();
-            window.removeEventListener("resize", updatePageAction);
-            window.removeEventListener("scroll", updatePageAction, true);
+            window.removeEventListener("resize", schedule);
+            window.removeEventListener("scroll", schedule, true);
         };
-    }, [location.pathname]);
+    }, [enabled, location.pathname]);
 
     useEffect(() => {
         const handleOpen = () => setIsOpen(true);
@@ -107,27 +109,23 @@ export function GlobalAiFloatingButton() {
         };
     }, []);
 
-    if (isHiddenRoute) return null;
+    if (!enabled) return null;
+
+    const showButton = !isOpen && !hasInlineLauncher && !compact && !overlayOpen && !isFormRoute;
 
     return (
         <>
             {/* Floating Action Button */}
             <AnimatePresence>
-                {!isOpen && !hasInlineLauncher && (
+                {showButton && (
                     <motion.div
                         initial={{ scale: 0, opacity: 0 }}
                         animate={{ scale: 1, opacity: 1 }}
                         exit={{ scale: 0, opacity: 0 }}
                         transition={{ type: "spring", damping: 20, stiffness: 300 }}
-                        className="fixed right-4 z-[9998] md:right-6"
+                        // Below dialogs (z-50) and toasts, so it never covers a modal or a toast's close button.
+                        className="fixed bottom-6 right-6 z-40"
                         data-testid="global-ai-fab"
-                        style={{
-                            bottom: isMobile
-                                ? isRoofEstimatorRoute
-                                    ? "calc(env(safe-area-inset-bottom, 0px) + var(--mobile-browser-bottom-offset, 0px) + 108px)"
-                                    : "calc(env(safe-area-inset-bottom, 0px) + var(--mobile-browser-bottom-offset, 0px) + 96px)"
-                                : "24px",
-                        }}
                     >
                         {/* Pulse ring */}
                         {showPulse && (

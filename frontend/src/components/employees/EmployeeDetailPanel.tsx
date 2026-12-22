@@ -409,11 +409,17 @@ export const EmployeeDetailPanel: React.FC<EmployeeDetailPanelProps> = ({
                         Address
                       </h3>
                       <div className="bg-white/5 rounded-md p-4">
-                        <p className="text-foreground">{employee.address.street}</p>
-                        <p className="text-foreground">
-                          {[[employee.address?.city, employee.address?.state].filter(Boolean).join(", "), employee.address?.zipCode].filter(Boolean).join(" ") || "Not provided"}
-                        </p>
-                        <p className="text-foreground">{employee.address.country}</p>
+                        {[employee.address?.street, employee.address?.city, employee.address?.state, employee.address?.zipCode, employee.address?.country].some(Boolean) ? (
+                          <>
+                            {employee.address?.street ? <p className="text-foreground">{employee.address.street}</p> : null}
+                            <p className="text-foreground">
+                              {[[employee.address?.city, employee.address?.state].filter(Boolean).join(", "), employee.address?.zipCode].filter(Boolean).join(" ")}
+                            </p>
+                            {employee.address?.country ? <p className="text-foreground">{employee.address.country}</p> : null}
+                          </>
+                        ) : (
+                          <p className="text-muted-foreground">No address</p>
+                        )}
                       </div>
                     </div>
 
@@ -428,16 +434,18 @@ export const EmployeeDetailPanel: React.FC<EmployeeDetailPanelProps> = ({
                         <div className="flex items-center gap-2 mb-2">
                           <Shield className="w-4 h-4 text-red-500" />
                           <span className="font-medium text-foreground">
-                            {employee.emergencyContact.name}
+                            {employee.emergencyContact?.name || "No emergency contact"}
                           </span>
                         </div>
-                        <p className="text-sm text-ink-2 mb-1">
-                          {employee.emergencyContact.relationship}
-                        </p>
-                        <div className="flex items-center gap-2 text-ink-2">
-                          <Phone className="w-4 h-4 text-muted-foreground" />
-                          <span>{employee.emergencyContact.phone}</span>
-                        </div>
+                        {employee.emergencyContact?.relationship ? (
+                          <p className="text-sm text-ink-2 mb-1">{employee.emergencyContact.relationship}</p>
+                        ) : null}
+                        {employee.emergencyContact?.phone ? (
+                          <div className="flex items-center gap-2 text-ink-2">
+                            <Phone className="w-4 h-4 text-muted-foreground" />
+                            <span>{employee.emergencyContact.phone}</span>
+                          </div>
+                        ) : null}
                       </div>
                     </div>
                   </TabsContent>

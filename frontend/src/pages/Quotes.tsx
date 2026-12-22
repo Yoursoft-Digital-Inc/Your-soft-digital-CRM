@@ -179,7 +179,7 @@ const QuoteRow = ({ quote, isSelected, onSelect, onView, onEdit, onDelete, onSen
       className="fin-click"
       onClick={onView}>
       <td onClick={e => e.stopPropagation()}>
-        <Checkbox checked={isSelected} onCheckedChange={onSelect} aria-label={`Select ${quote.quoteNumber}`} />
+        <Checkbox className="touch-exempt" checked={isSelected} onCheckedChange={onSelect} aria-label={`Select ${quote.quoteNumber}`} />
       </td>
       <td>
         <div className="person">
@@ -192,7 +192,7 @@ const QuoteRow = ({ quote, isSelected, onSelect, onView, onEdit, onDelete, onSen
           </div>
         </div>
       </td>
-      <td>
+      <td className="qt-client-cell">
         <div className="person">
           <Avatar name={recipient || "?"} size={32} />
           <div className="person-text">
@@ -201,7 +201,7 @@ const QuoteRow = ({ quote, isSelected, onSelect, onView, onEdit, onDelete, onSen
           </div>
         </div>
       </td>
-      <td>
+      <td className="qt-job-col">
         <div className="person-text qt-job">
           <strong className="fin-clip">{quote.projectName || "No job linked"}</strong>
           <small className="fin-clip">
@@ -226,7 +226,7 @@ const QuoteRow = ({ quote, isSelected, onSelect, onView, onEdit, onDelete, onSen
       <td className="num">
         <div className="person-text">
           <strong>{formatCurrency(quote.total)}</strong>
-          <small>{quote.items.length} items</small>
+          <small>{quote.items.length} {quote.items.length === 1 ? "item" : "items"}</small>
         </div>
       </td>
       <td className="td-menu" onClick={e => e.stopPropagation()}>
@@ -1780,11 +1780,12 @@ const QuotesPage = () => {
                         <th className="td-menu">
                           <Checkbox checked={selectedQuotes.size === paginatedQuotes.length && paginatedQuotes.length > 0}
                             onCheckedChange={toggleSelectAll}
+                            className="touch-exempt"
                             aria-label="Select all quotes on this page" />
                         </th>
                         <th>Quote</th>
                         <th>Client / Lead</th>
-                        <th>Job &amp; Roof</th>
+                        <th className="qt-job-col">Job &amp; Roof</th>
                         <th>Valid Until</th>
                         <th>Status</th>
                         <th className="num">Amount</th>

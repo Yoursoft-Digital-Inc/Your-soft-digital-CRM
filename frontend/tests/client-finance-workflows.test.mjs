@@ -572,7 +572,7 @@ test('invoice activity, payment methods, and collected total derive from real re
   assert.match(content, /BANK TRANSFER50%/);
   assert.doesNotMatch(content, /No invoice activity|No payment methods|INV001/);
   const paid = mounted.root.findAllByType(invoices.StatCard).find((node) => node.props.title === 'Paid');
-  assert.equal(paid.props.value, '$250');
+  assert.equal(paid.props.value, '$250.00');
 });
 
 test('quote statistics have no fabricated period trends', async () => {
@@ -894,9 +894,9 @@ test('unpaid invoice amount cells do not render a stray zero and partial invoice
   const props = { invoice: invoices.normalizeInvoice(invoice('INV-2026-0662', { total: 1017, amountPaid: 0 })), isSelected: false };
   await mount(invoices.InvoiceRow, props);
   const amountCell = () => mounted.root.findAllByType('td').find((node) => node.props.className.includes('text-right'));
-  assert.equal(text(amountCell()), '$1,017');
+  assert.equal(text(amountCell()), '$1,017.00');
   await update(invoices.InvoiceRow, { ...props, invoice: { ...props.invoice, amountPaid: 100 } });
-  assert.equal(text(amountCell()), '$1,017Due: $917');
+  assert.equal(text(amountCell()), '$1,017.00Due: $917.00');
 });
 
 for (const [status, canSend, canMarkPaid, label] of [

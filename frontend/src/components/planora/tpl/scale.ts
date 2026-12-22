@@ -51,7 +51,8 @@ export const niceMax = (v) => {
   if (v <= 0) return 1
   const p = Math.pow(10, Math.floor(Math.log10(v)))
   const n = v / p
-  const step = n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10
+  // Finer steps so the tallest bar fills most of its track (63.6K -> 70K, not 100K).
+  const step = [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find((s) => n <= s) ?? 10
   return step * p
 }
 

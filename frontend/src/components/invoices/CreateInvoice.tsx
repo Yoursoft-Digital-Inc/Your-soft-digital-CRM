@@ -981,12 +981,12 @@ const LineItemRow = ({
       className="group"
     >
       {/* Drag Handle */}
-      <td className="py-3 px-2 w-8">
+      <td className="li-grip py-3 px-2 w-8">
         <GripVertical size={16} className="text-ink-2 cursor-grab opacity-0 group-hover:opacity-100 transition-opacity" />
       </td>
 
       {/* Item Name */}
-      <td className="py-3 px-2">
+      <td className="li-desc py-3 px-2">
         <div className="space-y-1">
           <div className="relative">
             <Input
@@ -1007,7 +1007,7 @@ const LineItemRow = ({
       </td>
 
       {/* Quantity */}
-      <td className="py-3 px-2 w-24">
+      <td className="li-qty py-3 px-2 w-24" data-label="Qty">
         <Input
           type="number"
           {...register(`items.${index}.quantity`)}
@@ -1018,7 +1018,7 @@ const LineItemRow = ({
       </td>
 
       {/* Rate */}
-      <td className="py-3 px-2 w-32">
+      <td className="li-rate py-3 px-2 w-32" data-label="Rate">
         <div className="relative">
           <span className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-2 text-sm">$</span>
           <Input
@@ -1032,12 +1032,12 @@ const LineItemRow = ({
       </td>
 
       {/* Amount */}
-      <td className="py-3 px-2 w-28 text-right">
+      <td className="li-amount py-3 px-2 w-28 text-right" data-label="Amount">
         <span className="text-sm font-medium">{formatCurrency(amount)}</span>
       </td>
 
       {/* Tax */}
-      <td className="py-3 px-2 w-28 text-right">
+      <td className="li-tax py-3 px-2 w-28 text-right" data-label="Tax">
         <span className="text-sm text-muted-foreground">
           {taxRates.hst > 0
             ? formatCurrency(hst)
@@ -1047,12 +1047,12 @@ const LineItemRow = ({
       </td>
 
       {/* Total */}
-      <td className="py-3 px-2 w-32 text-right">
+      <td className="li-total py-3 px-2 w-32 text-right" data-label="Total">
         <span className="text-sm font-bold text-foreground">{formatCurrency(total)}</span>
       </td>
 
       {/* Actions */}
-      <td className="py-3 px-2 w-12">
+      <td className="li-remove py-3 px-2 w-12">
         <button type="button" onClick={remove} aria-label={`Remove line item ${index + 1}`} className="icon-btn fin-icon-danger-hover">
           <TplIcon name="trash" size={15} />
         </button>
@@ -1313,7 +1313,7 @@ const InvoicePreview = ({
         <div className="w-72 space-y-2">
           <div className="flex justify-between text-sm">
             <span className="text-muted-foreground">Subtotal</span>
-            <span className="text-slate-200">{formatCurrency(totals.subtotal)}</span>
+            <span className="text-foreground">{formatCurrency(totals.subtotal)}</span>
           </div>
           {totals.discount > 0 && (
             <div className="flex justify-between text-sm text-red-600">
@@ -1324,14 +1324,14 @@ const InvoicePreview = ({
           {taxRates.hst > 0 ? (
             <div className="flex justify-between text-sm">
               <span className="text-muted-foreground">HST ({taxRates.hst}%)</span>
-              <span className="text-slate-200">{formatCurrency(totals.hst)}</span>
+              <span className="text-foreground">{formatCurrency(totals.hst)}</span>
             </div>
           ) : (
             <>
               {taxRates.gst > 0 && (
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">{taxRates.taxType === "Tax" ? "Tax" : "GST"} ({taxRates.gst}%)</span>
-                  <span className="text-slate-200">{formatCurrency(totals.gst)}</span>
+                  <span className="text-foreground">{formatCurrency(totals.gst)}</span>
                 </div>
               )}
               {taxRates.pst > 0 && (
@@ -1339,7 +1339,7 @@ const InvoicePreview = ({
                   <span className="text-muted-foreground">
                     {data.clientProvince === "QC" ? "QST" : "PST"} ({taxRates.pst}%)
                   </span>
-                  <span className="text-slate-200">{formatCurrency(totals.pst)}</span>
+                  <span className="text-foreground">{formatCurrency(totals.pst)}</span>
                 </div>
               )}
             </>
@@ -1354,7 +1354,7 @@ const InvoicePreview = ({
       {/* Total in Words */}
       <div className="mt-6 p-4 bg-white/5 rounded-md">
         <p className="text-xs text-muted-foreground uppercase mb-1">Amount in Words</p>
-        <p className="text-sm text-slate-200 italic">{numberToWords(totals.total)}</p>
+        <p className="text-sm text-foreground italic">{numberToWords(totals.total)}</p>
       </div>
 
       {/* Notes & Terms */}
@@ -2637,7 +2637,7 @@ const CreateInvoicePage = () => {
                         <div className="p-4 bg-white/5 rounded-md space-y-3">
                           <div className="flex justify-between text-sm">
                             <span className="text-muted-foreground">Subtotal</span>
-                            <span className="font-medium text-slate-200">{formatCurrency(totals.subtotal)}</span>
+                            <span className="font-medium text-foreground">{formatCurrency(totals.subtotal)}</span>
                           </div>
 
                           {totals.discount > 0 && (
@@ -2650,14 +2650,14 @@ const CreateInvoicePage = () => {
                           {taxRates.hst > 0 ? (
                             <div className="flex justify-between text-sm">
                               <span className="text-muted-foreground">HST ({taxRates.hst}%)</span>
-                              <span className="font-medium text-slate-200">{formatCurrency(totals.hst)}</span>
+                              <span className="font-medium text-foreground">{formatCurrency(totals.hst)}</span>
                             </div>
                           ) : (
                             <>
                               {taxRates.gst > 0 && (
                                 <div className="flex justify-between text-sm">
                                   <span className="text-muted-foreground">{taxRates.taxType === "Tax" ? "Tax" : "GST"} ({taxRates.gst}%)</span>
-                                  <span className="font-medium text-slate-200">{formatCurrency(totals.gst)}</span>
+                                  <span className="font-medium text-foreground">{formatCurrency(totals.gst)}</span>
                                 </div>
                               )}
                               {taxRates.pst > 0 && (
@@ -2665,7 +2665,7 @@ const CreateInvoicePage = () => {
                                   <span className="text-muted-foreground">
                                     {clientProvince === "QC" ? "QST" : "PST"} ({taxRates.pst}%)
                                   </span>
-                                  <span className="font-medium text-slate-200">{formatCurrency(totals.pst)}</span>
+                                  <span className="font-medium text-foreground">{formatCurrency(totals.pst)}</span>
                                 </div>
                               )}
                             </>

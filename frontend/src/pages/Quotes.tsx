@@ -179,7 +179,7 @@ const QuoteRow = ({ quote, isSelected, onSelect, onView, onEdit, onDelete, onSen
       className="fin-click"
       onClick={onView}>
       <td onClick={e => e.stopPropagation()}>
-        <Checkbox checked={isSelected} onCheckedChange={onSelect} aria-label={`Select ${quote.quoteNumber}`} />
+        <Checkbox className="touch-exempt" checked={isSelected} onCheckedChange={onSelect} aria-label={`Select ${quote.quoteNumber}`} />
       </td>
       <td>
         <div className="person">
@@ -192,7 +192,7 @@ const QuoteRow = ({ quote, isSelected, onSelect, onView, onEdit, onDelete, onSen
           </div>
         </div>
       </td>
-      <td>
+      <td className="qt-client-cell">
         <div className="person">
           <Avatar name={recipient || "?"} size={32} />
           <div className="person-text">
@@ -201,7 +201,7 @@ const QuoteRow = ({ quote, isSelected, onSelect, onView, onEdit, onDelete, onSen
           </div>
         </div>
       </td>
-      <td>
+      <td className="qt-job-col">
         <div className="person-text qt-job">
           <strong className="fin-clip">{quote.projectName || "No job linked"}</strong>
           <small className="fin-clip">
@@ -226,7 +226,7 @@ const QuoteRow = ({ quote, isSelected, onSelect, onView, onEdit, onDelete, onSen
       <td className="num">
         <div className="person-text">
           <strong>{formatCurrency(quote.total)}</strong>
-          <small>{quote.items.length} items</small>
+          <small>{quote.items.length} {quote.items.length === 1 ? "item" : "items"}</small>
         </div>
       </td>
       <td className="td-menu" onClick={e => e.stopPropagation()}>
@@ -605,7 +605,8 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
             </DialogDescription>
           </DialogHeader>
         </div>
-        <form onSubmit={handleSubmit} className="zf-body space-y-5">
+        <form onSubmit={handleSubmit}>
+          <div className="zf-body space-y-5">
             {/* Client & Project Info */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div><Label className="zf-label-row">Quote Title *</Label>
@@ -644,7 +645,7 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
             {/* Client / Lead Selector */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <Label className="text-xs text-ink-2">
+                <Label className="zf-label-row">
                   {recipientType === "client" ? "Client Name *" : "Lead Name *"}
                 </Label>
                 <div className="relative mt-1">
@@ -821,12 +822,12 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
                 </div>
               ) : (
                 <div className="border border-[rgba(15,23,42,0.06)] rounded-md overflow-x-auto">
-                  <table className="w-full min-w-[640px] text-sm">
+                  <table className="w-full min-w-[520px] text-sm">
                     <thead><tr className="bg-soft text-ink-2">
                       <th className="text-left px-3 py-2 text-xs font-medium">Description</th>
-                      <th className="text-center px-3 py-2 text-xs font-medium w-20">Qty</th>
-                      <th className="text-right px-3 py-2 text-xs font-medium w-32">Rate</th>
-                      <th className="text-right px-3 py-2 text-xs font-medium w-32">Amount</th>
+                      <th className="text-center px-2 py-2 text-xs font-medium w-20">Qty</th>
+                      <th className="text-right px-2 py-2 text-xs font-medium w-28">Rate</th>
+                      <th className="text-right px-2 py-2 text-xs font-medium w-28 whitespace-nowrap">Amount</th>
                       <th className="w-10"></th>
                     </tr></thead>
                     <tbody>
@@ -834,11 +835,11 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
                         <tr key={item.id} className="border-t border-[rgba(15,23,42,0.06)]">
                           <td className="px-3 py-2"><Input value={item.description} onChange={e => updateItem(idx, "description", e.target.value)}
                             placeholder="Tear-off, underlayment, shingles, flashing, cleanup" className="h-8 rounded-md text-sm" /></td>
-                          <td className="px-3 py-2"><Input type="number" value={item.quantity} onChange={e => updateItem(idx, "quantity", Number(e.target.value))}
+                          <td className="px-2 py-2"><Input type="number" value={item.quantity} onChange={e => updateItem(idx, "quantity", Number(e.target.value))}
                             className="h-8 rounded-md text-sm text-center" min={0.01} step="any" /></td>
-                          <td className="px-3 py-2"><Input type="number" value={item.rate} onChange={e => updateItem(idx, "rate", Number(e.target.value))}
+                          <td className="px-2 py-2"><Input type="number" value={item.rate} onChange={e => updateItem(idx, "rate", Number(e.target.value))}
                             className="h-8 rounded-md text-sm text-right tabular-nums" min={0} step="any" /></td>
-                          <td className="px-3 py-2 text-right font-medium text-foreground whitespace-nowrap tabular-nums">{formatCurrency(item.amount)}</td>
+                          <td className="px-2 py-2 text-right font-medium text-foreground whitespace-nowrap tabular-nums">{formatCurrency(item.amount)}</td>
                           <td className="px-2 py-2">
                             {formData.items.length > 1 && (
                               <button type="button" onClick={() => removeItem(idx)} className="p-1 rounded hover:bg-destructive/10 text-muted-foreground hover:text-destructive"><X size={14} /></button>
@@ -855,7 +856,7 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
                 <div className="w-full space-y-2 sm:w-64">
                   <div className="flex justify-between text-sm"><span className="text-ink-2">Subtotal</span><span className="font-medium">{formatCurrency(subtotal)}</span></div>
                   <div className="flex items-center justify-between gap-3 text-sm">
-                    <span className="text-ink-2">Tax (%)</span>
+                    <span className="text-ink-2 whitespace-nowrap">Tax (%)</span>
                     <Input type="number" value={formData.tax} onChange={e => setFormData(p => ({ ...p, tax: Number(e.target.value) }))}
                       className="w-16 h-7 text-xs text-center rounded-md" min={0} max={100} step="any" />
                     <span className="font-medium w-20 text-right">{formatCurrency(taxAmount)}</span>
@@ -918,6 +919,7 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
                   placeholder="Material deposit, scheduling, workmanship warranty, and final payment terms..." className="mt-1 rounded-md h-20" />
               </div>
             </div>
+          </div>
           <DialogFooter className={cn("zf-footer", isMobile && "flex-col")}>
             <Button type="button" variant="outline" onClick={onClose} disabled={saving} className={cn("zf-btn zf-btn-secondary rounded-md", isMobile && "w-full")}>Cancel</Button>
             <Button type="submit" disabled={saving || !formData.title || !hasRecipient}
@@ -1780,11 +1782,12 @@ const QuotesPage = () => {
                         <th className="td-menu">
                           <Checkbox checked={selectedQuotes.size === paginatedQuotes.length && paginatedQuotes.length > 0}
                             onCheckedChange={toggleSelectAll}
+                            className="touch-exempt"
                             aria-label="Select all quotes on this page" />
                         </th>
                         <th>Quote</th>
                         <th>Client / Lead</th>
-                        <th>Job &amp; Roof</th>
+                        <th className="qt-job-col">Job &amp; Roof</th>
                         <th>Valid Until</th>
                         <th>Status</th>
                         <th className="num">Amount</th>

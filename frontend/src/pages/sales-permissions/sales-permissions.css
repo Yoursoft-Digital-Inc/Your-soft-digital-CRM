@@ -458,7 +458,7 @@
   font-size: 14px;
 }
 .sp-quick small {
-  color: hsl(var(--primary));
+  color: rgb(255 255 255 / 0.9);
   font-size: 11px;
 }
 .sp-quick a {

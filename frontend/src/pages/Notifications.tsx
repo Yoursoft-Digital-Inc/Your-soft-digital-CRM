@@ -114,7 +114,7 @@ const TONE_VAR: Record<string, string> = {
 };
 
 const categoryMeta: Record<string, { label: string; tone: string }> = {
-  finance: { label: "Payments", tone: "green" },
+  finance: { label: "Finance", tone: "green" },
   projects: { label: "Projects", tone: "accent" },
   clients: { label: "Clients", tone: "blue" },
   meetings: { label: "Meetings", tone: "red" },
@@ -126,7 +126,7 @@ const categoryMeta: Record<string, { label: string; tone: string }> = {
 
 const categoryOptions = [
   { value: "", label: "All Categories" },
-  { value: "finance", label: "Payments" },
+  { value: "finance", label: "Finance" },
   { value: "projects", label: "Projects" },
   { value: "clients", label: "Clients" },
   { value: "meetings", label: "Meetings" },
@@ -134,7 +134,7 @@ const categoryOptions = [
 ];
 
 const quickFilters = [
-  { label: "Payments", category: "finance", icon: "dollar", tone: "green" },
+  { label: "Finance", category: "finance", icon: "dollar", tone: "green" },
   { label: "Projects", category: "projects", icon: "home", tone: "accent" },
   { label: "Clients", category: "clients", icon: "user", tone: "blue" },
   { label: "Meetings", category: "meetings", icon: "calendar", tone: "red" },
@@ -154,14 +154,26 @@ const STATUS_TABS: Array<{ value: StatusFilter; label: string }> = [
 const isNotificationType = (value: string): value is Notification["type"] =>
   Object.prototype.hasOwnProperty.call(typeLooks, value);
 
+/** Each row already shows a category icon, so a leading emoji in the title
+ * ("🆕 Client Onboarding Started") is dropped: one icon per item. */
+const cleanTitle = (title: string) =>
+  title.replace(/^(?:[\p{Extended_Pictographic}\uFE0F\u200D]|\s)+/u, "");
+
+/** Older lifecycle notifications stored raw stage codes
+ * ("moved from NEW_CUSTOMER → ONBOARDING"); show readable labels. */
+const stageLabel = (code: string) =>
+  code === "VIP" ? "VIP" : code.charAt(0) + code.slice(1).toLowerCase().replace(/_/g, " ");
+const cleanMessage = (message: string) =>
+  message.replace(/\bmoved from ([A-Z][A-Z_]+) → ([A-Z][A-Z_]+)/g, (_, from: string, to: string) => `moved from ${stageLabel(from)} to ${stageLabel(to)}`);
+
 /** Normalise an API record into the local Notification shape */
 const normalise = (n: Record<string, any>): Notification => {
   const type = typeof n.type === "string" ? n.type.toLowerCase() : "info";
   return {
     id: n.id,
     type: isNotificationType(type) ? type : "info",
-    title: n.title ?? "",
-    message: n.message ?? n.description ?? "",
+    title: cleanTitle(String(n.title ?? "")),
+    message: cleanMessage(String(n.message ?? n.description ?? "")),
     timestamp: n.createdAt ?? n.timestamp ?? new Date().toISOString(),
     read: n.isRead ?? n.read ?? false,
     starred: n.starred ?? false,
@@ -492,8 +504,6 @@ const NotificationsPage = () => {
     { label: "Read", value: readCount, goal: stats.total, color: "var(--blue)" },
     { label: "Starred", value: stats.starred, goal: stats.total, color: "var(--amber)" },
   ];
-  const inbox = notifications.filter(n => !n.archived);
-  const kindCounts = ROOF_KIND_KEYS.map(kind => ({ kind, ...ROOF_KINDS[kind], count: inbox.filter(n => roofKind(n) === kind).length }));
   const kpis: Array<{ id: StatusFilter; label: string; value: number; note: string; icon: string; color: string }> = [
     { id: "unread", label: "Unread", value: stats.unread, note: "New notifications", icon: "bell", color: "var(--accent)" },
     { id: "starred", label: "Starred", value: stats.starred, note: "Important updates", icon: "star", color: "var(--amber)" },
@@ -643,15 +653,6 @@ const NotificationsPage = () => {
                     </li>
                   ))}
                 </ul>
-              </div>
-              <div className="ntp-kinds" aria-label="Roofing events in your inbox">
-                {kindCounts.map(k => (
-                  <span key={k.kind} className="ntp-kind" style={{ "--tc": TONE_VAR[k.tone] } as CSSProperties} title={k.label}>
-                    <Icon name={k.icon} size={15} />
-                    <b>{k.count}</b>
-                    <small>{k.label}</small>
-                  </span>
-                ))}
               </div>
             </Card>
 

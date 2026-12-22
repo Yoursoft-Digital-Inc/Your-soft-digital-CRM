@@ -104,3 +104,11 @@
     display: none;
   }
 }
+
+/* Phones: one integration per row so status chips and action buttons fit
+   inside the card (a legacy .zodo-crm-v2 .ig-page rule forced 2 columns). */
+@media (max-width: 640px) {
+  .pl-tpl.igx-root .ig-page .ig-grid:not(.ig-list) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

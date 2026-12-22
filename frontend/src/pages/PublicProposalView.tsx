@@ -15,8 +15,15 @@ import {
   type PublicProposal,
 } from "@/features/proposals/services/proposals-service";
 
+/** Customer-facing money: "$24,000.00" (the currency code is shown once, on the Total). */
 const money = (value: number, currency = "CAD") =>
-  `${currency} ${Number(value || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  new Intl.NumberFormat("en-CA", {
+    style: "currency",
+    currency: currency || "CAD",
+    currencyDisplay: "narrowSymbol",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(Number(value || 0));
 
 export default function PublicProposalView() {
   const [searchParams] = useSearchParams();
@@ -129,31 +136,33 @@ export default function PublicProposalView() {
 
       {quote ? (
         <section className="rounded-md border">
+          <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b text-left">
-                <th className="p-3">Description</th>
-                <th className="p-3 text-right">Qty</th>
-                <th className="p-3 text-right">Price</th>
-                <th className="p-3 text-right">Amount</th>
+                <th className="px-2 py-3 sm:p-3">Description</th>
+                <th className="px-2 py-3 sm:p-3 text-right">Qty</th>
+                <th className="px-2 py-3 sm:p-3 text-right">Price</th>
+                <th className="px-2 py-3 sm:p-3 text-right">Amount</th>
               </tr>
             </thead>
             <tbody>
               {quote.items.map((item, i) => (
                 <tr key={i} className="border-b">
-                  <td className="p-3">{item.description}</td>
-                  <td className="p-3 text-right">{item.quantity}</td>
-                  <td className="p-3 text-right">{money(item.unitPrice, quote.currency)}</td>
-                  <td className="p-3 text-right">{money(item.total, quote.currency)}</td>
+                  <td className="px-2 py-3 sm:p-3">{item.description}</td>
+                  <td className="px-2 py-3 sm:p-3 text-right">{item.quantity}</td>
+                  <td className="px-2 py-3 sm:p-3 text-right whitespace-nowrap">{money(item.unitPrice, quote.currency)}</td>
+                  <td className="px-2 py-3 sm:p-3 text-right whitespace-nowrap">{money(item.total, quote.currency)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
+          </div>
           <div className="space-y-1 p-3 text-right text-sm">
             <div>Subtotal {money(quote.subtotal, quote.currency)}</div>
             {quote.discountAmount > 0 ? <div>Discount - {money(quote.discountAmount, quote.currency)}</div> : null}
             <div>Tax {money(quote.taxAmount, quote.currency)}</div>
-            <div className="text-base font-semibold">Total {money(quote.total, quote.currency)}</div>
+            <div className="text-base font-semibold">Total ({quote.currency || "CAD"}) {money(quote.total, quote.currency)}</div>
           </div>
         </section>
       ) : null}

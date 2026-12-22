@@ -11,7 +11,8 @@
   height: auto;
   min-height: 0;
   overflow: visible;
-  background: var(--page);
+  /* Same page background as every other screen (no grey slab). */
+  background: transparent;
 }
 .pl-tpl.pchat.chat-reference-page > .main {
   height: auto;
@@ -28,6 +29,15 @@
 }
 .pl-tpl .pchat-grid > .card {
   min-width: 0;
+}
+/* Empty conversation list: the empty state fills the column and sits in
+   its middle (the empty list no longer pushes it to the bottom). */
+.pl-tpl .pchat-list .ms-convs:empty {
+  display: none;
+}
+.pl-tpl .pchat-list > .empty {
+  flex: 1;
+  align-content: center;
 }
 .pl-tpl .pchat-state {
   min-height: 360px;

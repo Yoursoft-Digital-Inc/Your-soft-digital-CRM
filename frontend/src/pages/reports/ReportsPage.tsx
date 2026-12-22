@@ -273,14 +273,30 @@ function SalesReportsPage() {
         sub={isRevenueReport ? "Reps ranked by payments received on their jobs" : "Percentage of closed deals won per rep"}
       />
       {repBars.length > 0 ? (
-        <div className="rv" style={{ "--i": 1 } as CSSProperties}>
-          <Bars
-            data={repBars}
-            height={isRevenueReport ? 300 : 268}
-            highlight={topBar}
-            format={isRevenueReport ? formatCurrency : (v: number) => `${Math.round(v)}%`}
-          />
-        </div>
+        <>
+          <div className="rv rp-vbars" style={{ "--i": 1 } as CSSProperties}>
+            <Bars
+              data={repBars}
+              height={isRevenueReport ? 300 : 268}
+              highlight={topBar}
+              format={isRevenueReport ? formatCurrency : (v: number) => `${Math.round(v)}%`}
+            />
+          </div>
+          {/* Phones: horizontal bars with the full rep name and the value. */}
+          <ul className="rp-hbars">
+            {repChartRows.map((rep, i) => {
+              const value = repBars[i].v;
+              const max = isRevenueReport ? Math.max(1, ...repBars.map((bar) => bar.v)) : 100;
+              return (
+                <li key={`${rep.name}-${i}`} className={cx(i === topBar && "hl")}>
+                  <span className="rp-hbar-name">{rep.name || "Unknown"}</span>
+                  <b>{isRevenueReport ? formatCurrency(value) : `${Math.round(value)}%`}</b>
+                  <span className="rp-hbar-track"><i style={{ width: `${Math.min(100, (value / max) * 100)}%` }} /></span>
+                </li>
+              );
+            })}
+          </ul>
+        </>
       ) : (
         <div className="an-chart-empty">
           <Empty icon="users" title="No rep data available" />

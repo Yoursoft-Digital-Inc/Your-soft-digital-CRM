@@ -75,6 +75,7 @@ import { stage6ProjectWorkflowService } from '../projects/stage6-project-workflo
 import { seedProjectStages } from '../projects/seed-project-stages';
 import { liveInvoiceSyncService } from '../projects/live-invoice-sync.service';
 import { autoInvoiceService } from '../projects/auto-invoice.service';
+import { clientLifecycleNotificationText } from '../../common/utils/lifecycle-labels';
 
 /** A quote is won when it is accepted (manually) or signed (e-signature). */
 export function isDealWonQuoteStatus(status: string | null | undefined): boolean {
@@ -1618,17 +1619,12 @@ export class AutomationService {
                         select: { userId: true },
                     });
 
-                    const stageLabels: Record<string, string> = {
-                        VIP: '🌟 Client Promoted to VIP',
-                        AT_RISK: '⚠️ Client Moved to At Risk',
-                        CHURNED: '🔴 Client Churned',
-                        ONBOARDING: '🆕 Client Onboarding Started',
-                    };
+                    const { title, message } = clientLifecycleNotificationText(event);
 
                     for (const admin of adminEmployees) {
                         await notificationsService.create({
-                            title: stageLabels[event.newStage] || `Client Lifecycle: ${event.newStage}`,
-                            message: `"${event.clientName || 'Unknown'}" moved from ${event.previousStage} → ${event.newStage}.`,
+                            title,
+                            message,
                             type: event.newStage === 'VIP' ? 'SUCCESS' : 'INFO',
                             userId: admin.userId,
                             tenantId: event.tenantId,

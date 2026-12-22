@@ -386,6 +386,10 @@
   font-size: 12px;
   color: var(--muted);
 }
+.pl-tpl .st-audit .st-audit-c-user,
+.pl-tpl .st-audit .st-audit-c-when {
+  white-space: nowrap;
+}
 
 /* Billing: Stripe status strip */
 .pl-tpl .stp-notice:empty {
@@ -522,5 +526,70 @@
   }
   .pl-tpl .stp-themes {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Billing status pill sits under the label (in place of the description). */
+.pl-tpl .st-tab-txt .st-tab-badge {
+  display: block;
+  width: fit-content;
+  padding-block: 1px;
+  line-height: 12px;
+  white-space: nowrap;
+}
+
+/* Audit log on phones: one stacked row per event (event, then user and
+   time on one line) instead of a squeezed 4-column table. */
+@media (max-width: 640px) {
+  .pl-tpl .table-wrap:has(> .st-audit) {
+    overflow: visible;
+  }
+  .pl-tpl .table.st-audit {
+    min-width: 0;
+    width: 100%;
+  }
+  .pl-tpl .table.st-audit,
+  .pl-tpl .table.st-audit tbody {
+    display: block;
+  }
+  .pl-tpl .table.st-audit thead {
+    display: none;
+  }
+  .pl-tpl .table.st-audit tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "ev ev"
+      "user when";
+    gap: 4px 12px;
+    padding: 12px 2px;
+    border-bottom: 1px solid var(--line);
+  }
+  .pl-tpl .table.st-audit tr:last-child {
+    border-bottom: 0;
+  }
+  .pl-tpl .table.st-audit td {
+    padding: 0;
+    border: 0;
+    font-size: 12.5px;
+  }
+  .pl-tpl .table.st-audit .st-audit-c-ev {
+    grid-area: ev;
+  }
+  .pl-tpl .table.st-audit .st-audit-c-user {
+    grid-area: user;
+    color: var(--ink-2);
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .pl-tpl .table.st-audit .st-audit-c-ip {
+    display: none;
+  }
+  .pl-tpl .table.st-audit .st-audit-c-when {
+    grid-area: when;
+    color: var(--muted);
+    white-space: nowrap;
   }
 }

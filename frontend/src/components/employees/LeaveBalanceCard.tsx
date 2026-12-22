@@ -29,7 +29,7 @@ export const LeaveBalanceCard: React.FC<LeaveBalanceCardProps> = ({ balances }) 
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <span className="text-lg">{config.icon}</span>
-                  <span className="font-medium text-slate-200">{config.label}</span>
+                  <span className="font-medium text-ink-2">{config.label}</span>
                 </div>
                 <div className="text-right">
                   {balance.unlimited ? (

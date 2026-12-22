@@ -89,6 +89,37 @@
   text-overflow: ellipsis;
 }
 
+/* Tablet: drop the Job / Property column and the client email so Due date,
+   Status, Amount and the row actions stay on screen. */
+@media (max-width: 1099px) {
+  .pl-tpl .inv-page .inv-table .inv-job-col,
+  .pl-tpl .inv-page .inv-table .inv-job-cell {
+    display: none;
+  }
+  .pl-tpl .inv-page .inv-table .inv-client-cell .person-text small {
+    display: none;
+  }
+  .pl-tpl .inv-page .inv-table .fin-row-ic,
+  .pl-tpl .inv-page .inv-table .inv-client-cell .person > :first-child {
+    display: none;
+  }
+  .pl-tpl .inv-page .inv-table .fin-row-actions .icon-btn {
+    min-width: 34px;
+    min-height: 34px;
+  }
+  .pl-tpl .inv-page .inv-table :is(th, td) {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  .pl-tpl .inv-page .inv-table .inv-client-cell .person-text strong {
+    display: block;
+    max-width: 140px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
 /* Icon-only view switch: the finance sheet's Radix-tab padding would squash the icons */
 .pl-tpl .inv-page .seg.icons button[role="tab"] {
   padding: 0;
@@ -181,6 +212,16 @@
 }
 .pl-tpl .inv-page .inv-m-card .co-stats > div {
   min-width: 0;
+}
+/* Phone card values wrap instead of being cut ("20 Dec 2...") */
+.pl-tpl .inv-page .inv-m-card .co-stats dd {
+  font-size: 13px;
+  white-space: normal;
+  text-overflow: clip;
+}
+.pl-tpl .inv-page .inv-m-card .co-stats {
+  gap: 6px;
+  padding: 12px;
 }
 
 /* ---------------- Invoice detail (/invoice/:id) ---------------- */

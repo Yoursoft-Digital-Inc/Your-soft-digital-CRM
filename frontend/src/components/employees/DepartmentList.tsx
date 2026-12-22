@@ -31,7 +31,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Department } from './types';
-import { formatCurrency, getInitials } from './utils';
+import { formatCurrency, getDepartmentBadge, getDepartmentBadgeInk, getInitials } from './utils';
 
 interface DepartmentListProps {
   departments: Department[];
@@ -73,11 +73,12 @@ export const DepartmentList: React.FC<DepartmentListProps> = ({
                   style={{ backgroundColor: `${department.color}20` }}
                 >
                   <span
-                    className="text-xl font-bold"
-                    style={{ color: department.color }}
-                  >
-                    {department.code}
-                  </span>
+                className="text-sm font-extrabold"
+                style={{ color: getDepartmentBadgeInk(department.color) }}
+                title={department.code}
+              >
+                {getDepartmentBadge(department.code, department.name)}
+              </span>
                 </div>
 
                 {/* Department Info */}
@@ -245,11 +246,12 @@ export const DepartmentList: React.FC<DepartmentListProps> = ({
                       style={{ backgroundColor: `${department.color}20` }}
                     >
                       <span
-                        className="text-sm font-bold"
-                        style={{ color: department.color }}
-                      >
-                        {department.code}
-                      </span>
+                className="text-sm font-extrabold"
+                style={{ color: getDepartmentBadgeInk(department.color) }}
+                title={department.code}
+              >
+                {getDepartmentBadge(department.code, department.name)}
+              </span>
                     </div>
                     <div>
                       <p className="font-medium text-foreground">{department.name}</p>
@@ -274,7 +276,7 @@ export const DepartmentList: React.FC<DepartmentListProps> = ({
                           }
                         </AvatarFallback>
                       </Avatar>
-                      <span className="text-sm text-slate-200">
+                      <span className="text-sm text-ink-2">
                         {department.headName}
                       </span>
                     </div>

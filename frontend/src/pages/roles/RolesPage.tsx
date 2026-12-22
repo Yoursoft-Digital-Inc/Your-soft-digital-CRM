@@ -504,7 +504,7 @@ export default function RolesPage() {
                                         return (
                                             <Card key={role.id} className="co-card tm-role-card" d={200 + Math.min(index, 8) * 50} style={{ "--lc": color } as CSSProperties}>
                                                 <span className="co-band" aria-hidden="true" />
-                                                <div className="co-top rv" style={{ "--i": 0 } as CSSProperties}>
+                                                <div className="co-top tm-role-top rv" style={{ "--i": 0 } as CSSProperties}>
                                                     <span className="logo tm-role-logo" style={{ width: 46, height: 46, "--lc": color } as CSSProperties}><Icon name={roleIcon} size={21} /></span>
                                                     <div className="co-name">
                                                         <h4>{role.name}</h4>
@@ -517,10 +517,10 @@ export default function RolesPage() {
                                                     <b>{Math.round(share * 100)}%</b>
                                                     <Progress value={share * 100} color={color} thin />
                                                 </div>
-                                                <dl className="co-stats rv" style={{ "--i": 2 } as CSSProperties}>
-                                                    <div><dt>Users</dt><dd>{usersCount} user{usersCount !== 1 ? "s" : ""} assigned</dd></div>
-                                                    <div><dt>Permissions</dt><dd>{permCount} permissions</dd></div>
-                                                    <div><dt>Created</dt><dd>{new Date(role.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</dd></div>
+                                                <dl className="co-stats co-stats-2 tm-role-stats rv" style={{ "--i": 2 } as CSSProperties}>
+                                                    <div><dt>Users</dt><dd>{usersCount} user{usersCount !== 1 ? "s" : ""}</dd></div>
+                                                    <div><dt>Permissions</dt><dd>{permCount}</dd></div>
+                                                    <div className="tm-role-created"><dt>Created</dt><dd>{new Date(role.createdAt).toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric" })}</dd></div>
                                                 </dl>
                                                 <div className="co-foot rv wtp-row" style={{ "--i": 3 } as CSSProperties}>
                                                     <button type="button" onClick={() => { setMatrixRole(role.id); setActiveTab("permissions"); }} className="btn soft sm">

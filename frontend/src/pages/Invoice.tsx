@@ -261,11 +261,11 @@ const getInitials = (name: string) => {
 };
 
 const formatCurrency = (amount?: number, currency = "CAD") => {
-  if (amount === undefined || amount === null) return "$0";
+  if (amount === undefined || amount === null) return "$0.00";
   return new Intl.NumberFormat("en-CA", {
     style: "currency",
     currency: currency,
-    minimumFractionDigits: 0,
+    minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(amount);
 };
@@ -649,7 +649,7 @@ const InvoiceRow = ({
       onClick={onView}
     >
       <td className="td-menu" onClick={(e) => e.stopPropagation()}>
-        <Checkbox checked={isSelected} onCheckedChange={onSelect} aria-label={`Select ${invoice.invoiceNumber}`} />
+        <Checkbox className="touch-exempt" checked={isSelected} onCheckedChange={onSelect} aria-label={`Select ${invoice.invoiceNumber}`} />
       </td>
       <td className="inv-number-cell">
         <div className="person">
@@ -971,7 +971,8 @@ const MobileInvoiceCard = ({
           </span>
           <div className="co-name">
             <h4>{invoice.invoiceNumber}</h4>
-            <small>{invoice.clientName} · Due {invoice.dueDate ? formatDate(invoice.dueDate) : "-"}</small>
+            <small>{invoice.clientName}</small>
+            <small className={cn("inv-m-due", overdue && "fin-text-red")}>Due {invoice.dueDate ? formatDate(invoice.dueDate) : "-"}</small>
           </div>
           <span className="fin-svc-menu">
             <InvoiceStatusChip invoice={invoice} />
@@ -2354,12 +2355,13 @@ const InvoicePage = () => {
                                   paginatedInvoices.length > 0
                                 }
                                 onCheckedChange={handleSelectAll}
+                                className="touch-exempt"
                                 aria-label="Select all invoices on this page"
                               />
                             </th>
                             <th>Invoice</th>
                             <th>Client</th>
-                            <th>Job / Property</th>
+                            <th className="inv-job-col">Job / Property</th>
                             <th>Due Date</th>
                             <th>Status</th>
                             <th className="num">Amount</th>

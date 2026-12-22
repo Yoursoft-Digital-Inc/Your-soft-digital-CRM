@@ -115,22 +115,22 @@ const settingsTabs: SettingsTabItem[] = [
   { id: "appearance", label: "Appearance", description: "Theme, colour and motion", icon: "palette" },
   { id: "company", label: "Company Profile", description: "Branding and contact info", icon: "building" },
   { id: "billing", label: "Billing & Plans", description: "Plan limits and usage", icon: "receipt" },
-  { id: "email", label: "Email Settings", description: "Personal mailbox, sync, and templates", icon: "mail" },
+  { id: "email", label: "Email Settings", description: "Mailbox, sync and templates", icon: "mail" },
   { id: "security", label: "Security", description: "Sessions, policies, and audit", icon: "shield" },
   { id: "notifications", label: "Notifications", description: "Workspace alerts", icon: "bell" },
-  { id: "team", label: "Team Management", description: "Invite and manage workspace members", icon: "users" },
+  { id: "team", label: "Team Management", description: "Invite and manage members", icon: "users" },
 ];
 
 const integrationsTab: ExternalTabItem = {
   id: "integrations-external",
   label: "Integrations",
-  description: "Connected apps and external tools",
+  description: "Connected apps and tools",
   icon: "plug",
   path: "/workspace/integrations",
 };
 
 const routeMap: Record<string, SettingsTab> = {
-  "/settings": "email",
+  "/settings": "general",
   "/settings/general": "general",
   "/settings/appearance": "appearance",
   "/settings/company": "company",
@@ -236,7 +236,27 @@ function formatDateTime(value?: string | null): string {
   if (!value) return "Never";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleString();
+  // Unambiguous for Canadian users: "Dec 22, 2026, 4:50 p.m."
+  return date.toLocaleString("en-CA", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
+}
+
+const AUDIT_MODULE_LABELS: Record<string, string> = {
+  auth: "Account",
+  "stage5-conversion": "Deal conversion",
+  "stage6-workflow": "Project workflow",
+  "deal-conversion": "Deal conversion",
+};
+
+/** "auth" / "LOGIN" style audit codes as readable words ("Account · Login"). */
+function humanizeAuditCode(code?: string | null): string {
+  if (!code) return "";
+  const words = code.replace(/[-_]+/g, " ").trim().toLowerCase();
+  return words ? words.charAt(0).toUpperCase() + words.slice(1) : "";
+}
+
+function auditCategory(module?: string | null, action?: string | null): string {
+  const moduleLabel = (module && AUDIT_MODULE_LABELS[module]) || humanizeAuditCode(module);
+  return [moduleLabel, humanizeAuditCode(action)].filter(Boolean).join(" · ");
 }
 
 function formatPlanLimit(value: number | null, formatter?: (amount: number) => string): string {
@@ -1595,15 +1615,15 @@ export default function SettingsPage() {
                 <tbody>
                   {auditLogs.map((log) => (
                     <tr key={log.id}>
-                      <td>
+                      <td className="st-audit-c-ev">
                         <span className="st-audit-ev">
                           <b>{log.description}</b>
-                          <small>{log.module} • {log.action}</small>
+                          <small>{auditCategory(log.module, log.action)}</small>
                         </span>
                       </td>
-                      <td>{log.user ? `${log.user.firstName} ${log.user.lastName}` : "System"}</td>
-                      <td>{log.ipAddress || "Unknown"}</td>
-                      <td>{formatDateTime(log.createdAt)}</td>
+                      <td className="st-audit-c-user">{log.user ? `${log.user.firstName} ${log.user.lastName}` : "System"}</td>
+                      <td className="st-audit-c-ip">{log.ipAddress || "Unknown"}</td>
+                      <td className="st-audit-c-when">{formatDateTime(log.createdAt)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -1987,9 +2007,13 @@ export default function SettingsPage() {
                         <span className="st-tab-ic"><Icon name={tab.icon} size={18} /></span>
                         <span className="st-tab-txt">
                           <strong>{tab.label}</strong>
-                          <small>{tab.description}</small>
+                          {/* A billing status pill takes the description line so every item keeps one height. */}
+                          {tab.id === "billing" && billing && !billingActive ? (
+                            <em className="st-tab-badge" title={tab.description}>{formatBillingStatus(billing.status)}</em>
+                          ) : (
+                            <small>{tab.description}</small>
+                          )}
                         </span>
-                        {tab.id === "billing" && billing && !billingActive ? <em className="st-tab-badge">{formatBillingStatus(billing.status)}</em> : null}
                         {!internal ? <Icon name="arrowUpRight" size={15} className="st-tab-out" /> : null}
                       </button>
                     );

@@ -68,6 +68,33 @@
 .pl-tpl .qt-page .qt-job {
   max-width: 230px;
 }
+/* Tablet: drop the Job & Roof column and the row icons so Status, Amount
+   and the row actions stay on screen without sideways scrolling. */
+@media (max-width: 1099px) {
+  .pl-tpl .qt-page .qt-table {
+    min-width: 0;
+  }
+  .pl-tpl .qt-page .qt-table .qt-job-col,
+  .pl-tpl .qt-page .qt-table .fin-row-ic,
+  .pl-tpl .qt-page .qt-table .qt-client-cell .person > :first-child {
+    display: none;
+  }
+  .pl-tpl .qt-page .qt-table :is(th, td) {
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+  .pl-tpl .qt-page .qt-table .fin-row-actions :is(button, .icon-btn) {
+    min-width: 34px;
+    min-height: 34px;
+  }
+  .pl-tpl .qt-page .qt-table .fin-clip {
+    display: block;
+    max-width: 112px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
 .pl-tpl .qt-page .qt-roof-tag {
   display: inline-flex;
   align-items: center;

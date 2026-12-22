@@ -336,3 +336,56 @@
   font-weight: 650;
   color: var(--ink-2);
 }
+
+/* Reports: rep chart as horizontal bars on phones (full names + values). */
+.pl-tpl .rp-hbars {
+  display: none;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+@media (max-width: 640px) {
+  .pl-tpl .rp-vbars {
+    display: none;
+  }
+  .pl-tpl .rp-hbars {
+    display: grid;
+    gap: 12px;
+  }
+  .pl-tpl .rp-hbars li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 5px 10px;
+    align-items: baseline;
+    font-size: 13px;
+  }
+  .pl-tpl .rp-hbar-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--ink-2);
+    font-weight: 550;
+  }
+  .pl-tpl .rp-hbars b {
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .pl-tpl .rp-hbar-track {
+    grid-column: 1 / -1;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--soft);
+    overflow: hidden;
+  }
+  .pl-tpl .rp-hbar-track i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--accent);
+    opacity: 0.55;
+  }
+  .pl-tpl .rp-hbars li.hl .rp-hbar-track i {
+    opacity: 1;
+  }
+}

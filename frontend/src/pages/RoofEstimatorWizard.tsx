@@ -1677,6 +1677,7 @@ export default function RoofEstimatorWizard() {
                   <label style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer", fontSize: 13 }}>
                     <input
                       type="checkbox"
+                      className="re-check touch-exempt"
                       checked={emailQuoteToClient}
                       onChange={(e) => setEmailQuoteToClient(e.target.checked)}
                       disabled={saving}
@@ -1987,6 +1988,7 @@ function Step1ClientInfo({
               : `No ${selectionLabel.toLowerCase()}s match the current filter.`}
           >
             <select
+              className="re-select"
               value={selectedRecordId || "none"}
               onChange={(e) => {
                 const value = e.target.value;
@@ -2163,7 +2165,7 @@ function Step2Address({ data, up, onAddressInput, onSelectAddress, eagleViewLoad
           <NumberInput value={data.roofAreaSqft} onChange={(v) => up("roofAreaSqft", v)} suffix="sq ft" />
         </Field>
         <Field label="Pitch" compact={isCompact}>
-          <select value={data.pitch} onChange={(e) => up("pitch", e.target.value)} style={isCompact ? inputStyleCompact : inputStyle}>
+          <select className="re-select" value={data.pitch} onChange={(e) => up("pitch", e.target.value)} style={isCompact ? inputStyleCompact : inputStyle}>
             <option value="">Select pitch</option>
             {["3/12","4/12","5/12","6/12","7/12","8/12","9/12","10/12","11/12","12/12"].map((p) => (
               <option key={p} value={p}>{p}</option>
@@ -2171,7 +2173,7 @@ function Step2Address({ data, up, onAddressInput, onSelectAddress, eagleViewLoad
           </select>
         </Field>
         <Field label="Roof Type" compact={isCompact}>
-          <select value={data.roofType} onChange={(e) => up("roofType", e.target.value)} style={isCompact ? inputStyleCompact : inputStyle}>
+          <select className="re-select" value={data.roofType} onChange={(e) => up("roofType", e.target.value)} style={isCompact ? inputStyleCompact : inputStyle}>
             {["gable","hip","flat","mansard","gambrel","shed"].map((t) => (
               <option key={t} value={t}>{t.charAt(0).toUpperCase() + t.slice(1)}</option>
             ))}
@@ -2190,7 +2192,7 @@ function Step2Address({ data, up, onAddressInput, onSelectAddress, eagleViewLoad
 
       <Field label="Tear-off Required?" compact={isCompact}>
         <label style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer", fontSize: isCompact ? 12 : 13 }}>
-          <input type="checkbox" checked={data.tearOffRequired} onChange={(e) => up("tearOffRequired", e.target.checked)} />
+          <input type="checkbox" className="re-check touch-exempt" checked={data.tearOffRequired} onChange={(e) => up("tearOffRequired", e.target.checked)} />
           Yes, existing roof needs to be removed
         </label>
       </Field>

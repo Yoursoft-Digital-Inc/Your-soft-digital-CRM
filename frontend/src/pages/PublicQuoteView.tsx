@@ -132,6 +132,15 @@ const formatDate = (value?: string | null) =>
     ? new Date(value).toLocaleDateString("en-CA", { year: "numeric", month: "long", day: "numeric" })
     : "-";
 
+// Older auto-generated proposals stored the internal estimation method in
+// their notes; that is CRM detail, not something the homeowner should read.
+const customerScopeText = (value?: string | null) =>
+  (value || "")
+    .split("\n")
+    .filter((line) => !/^\s*estimation method\s*:/i.test(line))
+    .join("\n")
+    .trim();
+
 const formatNumber = (value?: number | null, maximumFractionDigits = 0) =>
   value === null || value === undefined
     ? "-"
@@ -481,7 +490,7 @@ export default function PublicQuoteView() {
               <div className="mb-6">
                 <p className="text-sm font-semibold text-foreground mb-2">Scope of Work</p>
                 <div className="p-4 bg-soft rounded-md text-sm text-ink-2 whitespace-pre-line">
-                  {quote.scopeOfWork || quote.notes || "Scope is defined by the approved line items below."}
+                  {customerScopeText(quote.scopeOfWork) || customerScopeText(quote.notes) || "Scope is defined by the approved line items below."}
                 </div>
               </div>
 
@@ -650,7 +659,21 @@ export default function PublicQuoteView() {
 
               <div className="mb-6">
                 <p className="text-sm font-semibold text-foreground mb-2">Line Items</p>
-                <div className="border border-[rgba(15,23,42,0.06)] rounded-md overflow-hidden">
+                {/* Phones: one stacked row per item so the amount is always visible. */}
+                <ul className="sm:hidden border border-[rgba(15,23,42,0.06)] rounded-md divide-y divide-[rgba(15,23,42,0.06)]">
+                  {quote.items.map((item, index) => (
+                    <li key={`${item.description}-${index}`} className="px-4 py-3 text-sm">
+                      <p className="text-foreground break-words">{item.description}</p>
+                      <div className="mt-1 flex items-baseline justify-between gap-3">
+                        <span className="text-ink-2">
+                          {item.quantity} × {formatCurrency(item.unitPrice, quote.currency)}
+                        </span>
+                        <span className="font-medium text-foreground whitespace-nowrap">{formatCurrency(item.total, quote.currency)}</span>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+                <div className="hidden sm:block border border-[rgba(15,23,42,0.06)] rounded-md overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="bg-soft">
@@ -712,19 +735,16 @@ export default function PublicQuoteView() {
           <div className="space-y-6">
             <div className="bg-card rounded-md border border-[rgba(15,23,42,0.06)] p-6">
               <p className="text-sm font-semibold text-foreground mb-4">Contract Status</p>
-              <div className="grid grid-cols-2 gap-3 mb-4">
+              <div className="grid grid-cols-2 gap-3">
                 <div className="p-3 bg-soft rounded-md">
-                  <p className="text-xs text-muted-foreground">Views</p>
-                  <p className="text-sm font-semibold text-foreground">{quote.viewCount}</p>
+                  <p className="text-xs text-muted-foreground">Status</p>
+                  <p className="text-sm font-semibold text-foreground">{badge.label}</p>
                 </div>
                 <div className="p-3 bg-soft rounded-md">
                   <p className="text-xs text-muted-foreground">Total</p>
                   <p className="text-sm font-semibold text-foreground">{formatCurrency(quote.total, quote.currency)}</p>
                 </div>
               </div>
-              {quote.lastViewedAt && (
-                <p className="text-xs text-muted-foreground">Last viewed on {formatDate(quote.lastViewedAt)}</p>
-              )}
             </div>
 
             <div className="bg-card rounded-md border border-[rgba(15,23,42,0.06)] p-6">

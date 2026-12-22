@@ -430,6 +430,9 @@
 }
 .pl-tpl .form {
   display: grid;
+  /* A single shrinkable column: a wide child (segmented tabs, chip rows)
+     scrolls or wraps inside the form instead of widening it past a modal. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
 

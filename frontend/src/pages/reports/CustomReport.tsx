@@ -291,13 +291,7 @@ export default function CustomReport() {
                 </select>
               </CardHead>
               {chartData.some((d) => d.v > 0) ? (
-                <>
-                  {/* Each bar's value, aligned with the bar columns below. */}
-                  <div className="cr-bar-values" aria-hidden="true">
-                    {chartData.map((d) => <span key={d.label}>{compactMetric(d.v)}</span>)}
-                  </div>
-                  <Bars data={chartData} height={260} format={(v: number) => formatMetric(chartMetric, v)} />
-                </>
+                <Bars data={chartData} height={260} format={compactMetric} />
               ) : (
                 <div className="an-chart-empty"><Empty icon="chart" title="Nothing in this range" /></div>
               )}

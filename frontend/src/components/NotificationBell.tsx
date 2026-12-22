@@ -250,7 +250,7 @@ export function NotificationBell({
         {unreadCount > 0 && (
           <span
             className={cn(
-              "absolute -top-1.5 -right-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-white bg-[#FF7B36] px-1 text-[9px] font-bold leading-none text-white",
+              "absolute -top-1.5 -right-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-white bg-[#c2410c] px-1 text-[10px] font-bold leading-none text-white",
               badgeClassName,
             )}
           >

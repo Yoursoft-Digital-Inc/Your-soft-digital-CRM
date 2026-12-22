@@ -519,3 +519,25 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* "Show more" under a paged file list */
+.pl-tpl .fmx-more {
+  display: flex;
+  justify-content: center;
+  padding: 16px 0 4px;
+}
+/* Phones: the two filter selects share a row at a readable width; sort
+   direction and layout switch wrap to the next row. */
+@media (max-width: 640px) {
+  .pl-tpl .fmx-toolbar .select {
+    flex: 1 1 calc(50% - 5px);
+  }
+}
+/* Row/tile checkboxes keep their drawn size on touch widths (the global
+   44px touch-target rule would turn them into large empty squares). */
+@media (max-width: 1024px) {
+  .pl-tpl :is(.fmx-table, .fmx-tile) .check {
+    min-width: 0;
+    min-height: 0;
+  }
+}

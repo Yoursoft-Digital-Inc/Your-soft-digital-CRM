@@ -290,12 +290,17 @@ const getRelativeTime = (date: Date): string => {
   const now = new Date();
   const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000);
 
+  const ago = (value: number, unit: string) => `${value} ${unit}${value === 1 ? "" : "s"} ago`;
   if (diffInSeconds < 60) return "Just now";
-  if (diffInSeconds < 3600) return `${Math.floor(diffInSeconds / 60)} mins ago`;
-  if (diffInSeconds < 86400) return `${Math.floor(diffInSeconds / 3600)} hours ago`;
-  if (diffInSeconds < 604800) return `${Math.floor(diffInSeconds / 86400)} days ago`;
-  return date.toLocaleDateString();
+  if (diffInSeconds < 3600) return ago(Math.floor(diffInSeconds / 60), "min");
+  if (diffInSeconds < 86400) return ago(Math.floor(diffInSeconds / 3600), "hour");
+  if (diffInSeconds < 604800) return ago(Math.floor(diffInSeconds / 86400), "day");
+  return date.toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric" });
 };
+
+const FILE_PAGE_SIZE = 24;
+
+const filesLabel = (count?: number | null) => `${count ?? 0} ${count === 1 ? "file" : "files"}`;
 
 // ============================================
 // ROOFING FILE CATEGORIES + TEMPLATE TILES
@@ -429,7 +434,7 @@ const FolderTile = ({
       <div className="fmx-tile-body">
         <strong title={folder.name}>{folder.name}</strong>
         <small>
-          {folder.filesCount ?? 0} files · {folder.modified}
+          {filesLabel(folder.filesCount)} · {folder.modified}
         </small>
         <div className="fmx-tile-foot">
           {folder.shared ? <span className="chip blue">Shared</span> : <span className="chip muted">{office ? "Office" : "Job folder"}</span>}
@@ -560,7 +565,7 @@ const ItemRow = ({
               {item.name}
               {item.starred ? <Icon name="star" size={12} className="fmx-starred" /> : null}
             </strong>
-            <small>{isFolder ? `${item.filesCount ?? 0} files` : `${(item.fileType || "file").toUpperCase()} · ${item.sizeFormatted}`}</small>
+            <small>{isFolder ? filesLabel(item.filesCount) : `${(item.fileType || "file").toUpperCase()} · ${item.sizeFormatted}`}</small>
           </div>
         </div>
       </td>
@@ -1195,7 +1200,10 @@ const FileManagerPage = () => {
         : null;
 
   // State
-  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  // Phones start in the compact list; large job-folder cards make a very long page there.
+  const [viewMode, setViewMode] = useState<"grid" | "list">(() =>
+    typeof window !== "undefined" && window.innerWidth < 768 ? "list" : "grid",
+  );
   const [searchTerm, setSearchTerm] = useState("");
   const [activeTab, setActiveTab] = useState("all");
   const [sortBy, setSortBy] = useState("modified");
@@ -1852,6 +1860,16 @@ const FileManagerPage = () => {
 
 
   const visibleItems = [...filteredFolders, ...filteredFiles];
+  // Render the list in pages so a workspace with hundreds of job folders
+  // does not build one enormous page; "Show more" reveals the next page.
+  const [renderLimit, setRenderLimit] = useState(FILE_PAGE_SIZE);
+  useEffect(() => {
+    setRenderLimit(FILE_PAGE_SIZE);
+  }, [currentFolderId, searchTerm, activeTab, categoryFilter, sortBy, sortOrder]);
+  const shownFolders = filteredFolders.slice(0, renderLimit);
+  const shownFiles = filteredFiles.slice(0, Math.max(0, renderLimit - filteredFolders.length));
+  const shownItems = visibleItems.slice(0, renderLimit);
+  const hiddenCount = visibleItems.length - shownItems.length;
   const allOn = visibleItems.length > 0 && visibleItems.every((item) => selectedItems.includes(item.id));
   const someOn = selectedItems.length > 0;
   const hasItems = visibleItems.length > 0;
@@ -2132,7 +2150,7 @@ const FileManagerPage = () => {
                           <span>{filteredFolders.length} folders</span>
                         </header>
                         <div className="fmx-grid">
-                          {filteredFolders.map((folder, index) => (
+                          {shownFolders.map((folder, index) => (
                             <FolderTile
                               key={folder.id}
                               folder={folder}
@@ -2145,14 +2163,14 @@ const FileManagerPage = () => {
                         </div>
                       </section>
                     )}
-                    {filteredFiles.length > 0 && (
+                    {shownFiles.length > 0 && (
                       <section className="fmx-section">
                         <header className="fmx-sec">
                           <h2>Files</h2>
                           <span>{filteredFiles.length} files</span>
                         </header>
                         <div className="fmx-grid">
-                          {filteredFiles.map((file, index) => (
+                          {shownFiles.map((file, index) => (
                             <FileTile
                               key={file.id}
                               file={file}
@@ -2183,7 +2201,7 @@ const FileManagerPage = () => {
                         </tr>
                       </thead>
                       <tbody>
-                        {visibleItems.map((item, index) => (
+                        {shownItems.map((item, index) => (
                           <ItemRow
                             key={`${item.type}-${item.id}`}
                             item={item}
@@ -2197,6 +2215,13 @@ const FileManagerPage = () => {
                     </table>
                   </div>
                 )}
+                {hasItems && hiddenCount > 0 ? (
+                  <div className="fmx-more">
+                    <button type="button" className="btn outline sm" onClick={() => setRenderLimit((limit) => limit + FILE_PAGE_SIZE)}>
+                      Show more ({hiddenCount} remaining)
+                    </button>
+                  </div>
+                ) : null}
               </div>
             </Card>
           </div>

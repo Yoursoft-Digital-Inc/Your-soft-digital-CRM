@@ -321,6 +321,11 @@ function escapeHtml(value: string): string {
     .replace(/'/g, "&#39;");
 }
 
+/** Developer diagnostics (raw API payload, pixel area) are only shown when
+ * the editor is opened with ?debug=1; users never see them. */
+const SHOW_DEBUG_PANELS =
+  typeof window !== "undefined" && new URLSearchParams(window.location.search).get("debug") === "1";
+
 export default function EstimateModule(): JSX.Element {
   const { toast } = useToast();
   const { branding: workspaceBranding } = useWorkspaceBranding();
@@ -1144,10 +1149,10 @@ export default function EstimateModule(): JSX.Element {
   return (
     <section className="mx-auto flex w-full max-w-[1500px] flex-col gap-4 p-4 lg:p-6">
       <header className="rounded-xl border bg-card p-4">
-        <h2 className="text-xl font-semibold text-slate-900">Roof Polygon Editor</h2>
-        <p className="mt-1 text-sm text-slate-600">
-          Edit the AI roof outline over satellite imagery. Every vertex change updates the live
-          `saveEstimate` API payload.
+        <h2 className="text-xl font-semibold text-foreground">Roof Polygon Editor</h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Edit the AI roof outline over satellite imagery. Drag the corner points to match the
+          roof; the area and price update as you go.
         </p>
       </header>
 
@@ -1156,7 +1161,7 @@ export default function EstimateModule(): JSX.Element {
           <div className="rounded-xl border bg-card p-4">
             <div className="grid grid-cols-1 items-end gap-3 md:grid-cols-[1fr_auto_auto_auto]">
               <div>
-                <Label className="text-xs text-slate-500">Property Address</Label>
+                <Label className="text-xs text-muted-foreground">Property Address</Label>
                 <div className="relative mt-1" ref={addressAutocompleteRef}>
                   <MapPin className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                   <Input
@@ -1180,13 +1185,13 @@ export default function EstimateModule(): JSX.Element {
                   />
 
                   {showAddressSuggestions && (
-                    <div className="absolute z-50 mt-1 max-h-64 w-full overflow-y-auto rounded-md border border-slate-200 bg-card shadow-lg">
+                    <div className="absolute z-50 mt-1 max-h-64 w-full overflow-y-auto rounded-md border border-border bg-card shadow-lg">
                       {addressSuggestions.map((suggestion, index) => (
                         <button
                           key={`${suggestion.placeId}-${index}`}
                           type="button"
                           onClick={() => handleAddressSuggestionSelect(suggestion)}
-                          className="flex w-full items-center gap-2 border-b border-slate-100 px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50 last:border-b-0"
+                          className="flex w-full items-center gap-2 border-b border-border px-3 py-2 text-left text-sm text-foreground hover:bg-muted last:border-b-0"
                         >
                           <MapPin className="h-3.5 w-3.5 flex-shrink-0 text-slate-400" />
                           <span className="truncate">{suggestion.description}</span>
@@ -1217,7 +1222,7 @@ export default function EstimateModule(): JSX.Element {
                 Save Estimate
               </Button>
             </div>
-            <p className="mt-2 flex items-center gap-2 text-[11px] text-slate-500">
+            <p className="mt-2 flex items-center gap-2 text-[11px] text-muted-foreground">
               <span>{addressHelperText}</span>
               {precisionBadge && (
                 <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium ${precisionBadge.color}`}>
@@ -1236,10 +1241,10 @@ export default function EstimateModule(): JSX.Element {
                     <MapPin className="h-4 w-4 text-blue-600" />
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-slate-700">
+                    <p className="text-xs font-medium text-foreground">
                       {satellite.formattedAddress}
                     </p>
-                    <p className="text-[10px] text-slate-500">
+                    <p className="text-[10px] text-muted-foreground">
                       {satellite.latitude.toFixed(6)}, {satellite.longitude.toFixed(6)}
                       {satellite.placeId && (
                         <span className="ml-2 text-blue-500">• Place ID verified</span>
@@ -1260,7 +1265,7 @@ export default function EstimateModule(): JSX.Element {
                     </span>
                   )}
                   {parcelData && !parcelData.parcelPolygon && !loadingParcel && (
-                    <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-medium text-slate-500">
+                    <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
                       No parcel data
                     </span>
                   )}
@@ -1273,7 +1278,7 @@ export default function EstimateModule(): JSX.Element {
           {satellite && (
             <div className="rounded-xl border bg-card p-4">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
+                <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
                   <Satellite className="h-4 w-4 text-orange-500" />
                   EagleView Report
                 </h3>
@@ -1303,50 +1308,50 @@ export default function EstimateModule(): JSX.Element {
               ) : (
                 <div className="space-y-2">
                   <div className="grid grid-cols-2 gap-2 text-xs">
-                    <div className="rounded-lg bg-slate-50 p-2">
+                    <div className="rounded-lg bg-muted p-2">
                       <div className="text-[10px] text-slate-400">Order ID</div>
-                      <div className="font-mono text-slate-700 truncate">{eagleViewOrder.orderId}</div>
+                      <div className="font-mono text-foreground truncate">{eagleViewOrder.orderId}</div>
                     </div>
-                    <div className="rounded-lg bg-slate-50 p-2">
+                    <div className="rounded-lg bg-muted p-2">
                       <div className="text-[10px] text-slate-400">Report ID</div>
-                      <div className="font-mono text-slate-700 truncate">{eagleViewOrder.reportIds?.[0] || '—'}</div>
+                      <div className="font-mono text-foreground truncate">{eagleViewOrder.reportIds?.[0] || '—'}</div>
                     </div>
                   </div>
 
                   {eagleViewReport && (
                     <div className="grid grid-cols-2 gap-2 text-xs">
-                      <div className="rounded-lg bg-slate-50 p-2">
+                      <div className="rounded-lg bg-muted p-2">
                         <div className="text-[10px] text-slate-400">Status</div>
-                        <div className="font-medium text-slate-700">{eagleViewReport.displayStatus || eagleViewReport.status}</div>
+                        <div className="font-medium text-foreground">{eagleViewReport.displayStatus || eagleViewReport.status}</div>
                       </div>
                       {eagleViewReport.area && (
-                        <div className="rounded-lg bg-slate-50 p-2">
+                        <div className="rounded-lg bg-muted p-2">
                           <div className="text-[10px] text-slate-400">Total Area</div>
-                          <div className="font-medium text-slate-700">{eagleViewReport.area}</div>
+                          <div className="font-medium text-foreground">{eagleViewReport.area}</div>
                         </div>
                       )}
                       {eagleViewReport.pitch && (
-                        <div className="rounded-lg bg-slate-50 p-2">
+                        <div className="rounded-lg bg-muted p-2">
                           <div className="text-[10px] text-slate-400">Pitch</div>
-                          <div className="font-medium text-slate-700">{eagleViewReport.pitch}</div>
+                          <div className="font-medium text-foreground">{eagleViewReport.pitch}</div>
                         </div>
                       )}
                       {eagleViewReport.totalRoofFacets && (
-                        <div className="rounded-lg bg-slate-50 p-2">
+                        <div className="rounded-lg bg-muted p-2">
                           <div className="text-[10px] text-slate-400">Facets</div>
-                          <div className="font-medium text-slate-700">{eagleViewReport.totalRoofFacets}</div>
+                          <div className="font-medium text-foreground">{eagleViewReport.totalRoofFacets}</div>
                         </div>
                       )}
                       {eagleViewReport.lengthRidge && (
-                        <div className="rounded-lg bg-slate-50 p-2">
+                        <div className="rounded-lg bg-muted p-2">
                           <div className="text-[10px] text-slate-400">Ridge</div>
-                          <div className="font-medium text-slate-700">{eagleViewReport.lengthRidge}</div>
+                          <div className="font-medium text-foreground">{eagleViewReport.lengthRidge}</div>
                         </div>
                       )}
                       {eagleViewReport.lengthValley && (
-                        <div className="rounded-lg bg-slate-50 p-2">
+                        <div className="rounded-lg bg-muted p-2">
                           <div className="text-[10px] text-slate-400">Valley</div>
-                          <div className="font-medium text-slate-700">{eagleViewReport.lengthValley}</div>
+                          <div className="font-medium text-foreground">{eagleViewReport.lengthValley}</div>
                         </div>
                       )}
                     </div>
@@ -1354,7 +1359,7 @@ export default function EstimateModule(): JSX.Element {
 
                   {eagleViewImageUrl && (
                     <div className="rounded-lg border overflow-hidden">
-                      <div className="text-[10px] font-medium text-slate-500 px-2 py-1 bg-slate-50">EagleView Aerial</div>
+                      <div className="text-[10px] font-medium text-muted-foreground px-2 py-1 bg-muted">EagleView Aerial</div>
                       <img
                         src={eagleViewImageUrl}
                         alt="EagleView aerial view"
@@ -1384,7 +1389,7 @@ export default function EstimateModule(): JSX.Element {
           {eagleViewReport && eagleViewReport.area && (
             <div className="rounded-xl border bg-card p-4">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
+                <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
                   <Calculator className="h-4 w-4 text-emerald-500" />
                   Material Estimate
                 </h3>
@@ -1416,7 +1421,7 @@ export default function EstimateModule(): JSX.Element {
               )}
 
               {calculatingMaterials && (
-                <div className="flex items-center justify-center py-4 text-sm text-slate-500">
+                <div className="flex items-center justify-center py-4 text-sm text-muted-foreground">
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Calculating...
                 </div>
               )}
@@ -1443,20 +1448,20 @@ export default function EstimateModule(): JSX.Element {
                   <div className="rounded-lg border">
                     <table className="w-full text-[11px]">
                       <thead>
-                        <tr className="border-b bg-slate-50">
-                          <th className="text-left px-2 py-1.5 font-medium text-slate-500">Material</th>
-                          <th className="text-right px-2 py-1.5 font-medium text-slate-500">Qty</th>
-                          <th className="text-right px-2 py-1.5 font-medium text-slate-500">Unit $</th>
-                          <th className="text-right px-2 py-1.5 font-medium text-slate-500">Total</th>
+                        <tr className="border-b bg-muted">
+                          <th className="text-left px-2 py-1.5 font-medium text-muted-foreground">Material</th>
+                          <th className="text-right px-2 py-1.5 font-medium text-muted-foreground">Qty</th>
+                          <th className="text-right px-2 py-1.5 font-medium text-muted-foreground">Unit $</th>
+                          <th className="text-right px-2 py-1.5 font-medium text-muted-foreground">Total</th>
                         </tr>
                       </thead>
                       <tbody>
                         {materialEstimate.materials.map((m, i) => (
                           <tr key={i} className="border-b last:border-0">
-                            <td className="px-2 py-1.5 text-slate-700 font-medium">{m.item}</td>
-                            <td className="px-2 py-1.5 text-right text-slate-600">{m.quantity} {m.unit}</td>
-                            <td className="px-2 py-1.5 text-right text-slate-600">${m.unitPrice}</td>
-                            <td className="px-2 py-1.5 text-right text-slate-700 font-medium">${m.total.toLocaleString()}</td>
+                            <td className="px-2 py-1.5 text-foreground font-medium">{m.item}</td>
+                            <td className="px-2 py-1.5 text-right text-muted-foreground">{m.quantity} {m.unit}</td>
+                            <td className="px-2 py-1.5 text-right text-muted-foreground">${m.unitPrice}</td>
+                            <td className="px-2 py-1.5 text-right text-foreground font-medium">${m.total.toLocaleString()}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -1465,27 +1470,27 @@ export default function EstimateModule(): JSX.Element {
 
                   {/* Cost summary */}
                   <div className="space-y-1 text-xs">
-                    <div className="flex justify-between text-slate-600">
+                    <div className="flex justify-between text-muted-foreground">
                       <span>Materials</span>
                       <span>${materialEstimate.materialCost.toLocaleString()}</span>
                     </div>
-                    <div className="flex justify-between text-slate-600">
+                    <div className="flex justify-between text-muted-foreground">
                       <span>Labor ({materialEstimate.adjustedSq} SQ)</span>
                       <span>${materialEstimate.laborCost.toLocaleString()}</span>
                     </div>
-                    <div className="flex justify-between text-slate-600">
+                    <div className="flex justify-between text-muted-foreground">
                       <span>Tear-off & Disposal</span>
                       <span>${materialEstimate.removalCost.toLocaleString()}</span>
                     </div>
-                    <div className="flex justify-between text-slate-500 border-t pt-1">
+                    <div className="flex justify-between text-muted-foreground border-t pt-1">
                       <span>Subtotal</span>
                       <span>${materialEstimate.subtotal.toLocaleString()}</span>
                     </div>
-                    <div className="flex justify-between text-slate-500">
+                    <div className="flex justify-between text-muted-foreground">
                       <span>HST (13%)</span>
                       <span>${materialEstimate.tax.toLocaleString()}</span>
                     </div>
-                    <div className="flex justify-between font-bold text-slate-900 border-t pt-1 text-sm">
+                    <div className="flex justify-between font-bold text-foreground border-t pt-1 text-sm">
                       <span>Total Estimate</span>
                       <span>${materialEstimate.totalEstimate.toLocaleString()}</span>
                     </div>
@@ -1843,7 +1848,7 @@ export default function EstimateModule(): JSX.Element {
               }
             />
           ) : (
-            <div className="flex min-h-[640px] items-center justify-center rounded-xl border border-dashed bg-card text-sm text-slate-500">
+            <div className="flex min-h-[640px] items-center justify-center rounded-xl border border-dashed bg-card text-sm text-muted-foreground">
               Select an address suggestion, then click Load Satellite.
             </div>
           )}
@@ -1851,22 +1856,24 @@ export default function EstimateModule(): JSX.Element {
 
         <aside className="space-y-3">
           <div className="rounded-xl border bg-card p-4">
-            <h3 className="text-sm font-semibold text-slate-800">Live Calculation</h3>
+            <h3 className="text-sm font-semibold text-foreground">Live Calculation</h3>
             <div className="mt-3 space-y-2 text-sm">
               <div className="flex justify-between">
-                <span className="text-slate-500">Zoom</span>
-                <span className="font-medium text-slate-800">{zoom}</span>
+                <span className="text-muted-foreground">Zoom</span>
+                <span className="font-medium text-foreground">{zoom}</span>
+              </div>
+              {SHOW_DEBUG_PANELS ? (
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Pixel Area</span>
+                  <span className="font-medium text-foreground">{polygonAreaPixels.toFixed(1)} px²</span>
+                </div>
+              ) : null}
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Roof Area</span>
+                <span className="font-semibold text-foreground">{polygonAreaSqFt.toLocaleString()} sq ft</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Pixel Area</span>
-                <span className="font-medium text-slate-800">{polygonAreaPixels.toFixed(1)} px2</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">Roof Area</span>
-                <span className="font-semibold text-slate-900">{polygonAreaSqFt.toLocaleString()} sq ft</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">Price / sq ft</span>
+                <span className="text-muted-foreground">Price / sq ft</span>
                 <Input
                   value={pricePerSqft}
                   onChange={(event) => {
@@ -1887,7 +1894,7 @@ export default function EstimateModule(): JSX.Element {
           </div>
 
           <div className="rounded-xl border bg-card p-4">
-            <Label className="text-xs text-slate-500">Estimate Notes</Label>
+            <Label className="text-xs text-muted-foreground">Estimate Notes</Label>
             <textarea
               value={notes}
               onChange={(event) => {
@@ -1897,7 +1904,7 @@ export default function EstimateModule(): JSX.Element {
                 }
               }}
               rows={3}
-              className="mt-1 w-full rounded-md border border-slate-200 px-3 py-2 text-sm outline-none ring-primary/20 focus:ring"
+              className="mt-1 w-full rounded-md border border-border px-3 py-2 text-sm outline-none ring-primary/20 focus:ring"
               placeholder="Optional contractor notes..."
             />
           </div>
@@ -1905,12 +1912,12 @@ export default function EstimateModule(): JSX.Element {
           <div className="rounded-xl border bg-card p-4">
             <div className="mb-3 flex items-center gap-2">
               <Users className="h-4 w-4 text-primary" />
-              <h3 className="text-sm font-semibold text-slate-800">Proposal Form & PDF</h3>
+              <h3 className="text-sm font-semibold text-foreground">Proposal Form & PDF</h3>
             </div>
 
             <div className="space-y-3">
               <div>
-                <Label className="text-xs text-slate-500">Recipient Type</Label>
+                <Label className="text-xs text-muted-foreground">Recipient Type</Label>
                 <Select
                   value={recipientType}
                   onValueChange={(value) => handleRecipientTypeChange(value as RecipientType)}
@@ -1926,7 +1933,7 @@ export default function EstimateModule(): JSX.Element {
               </div>
 
               <div>
-                <Label className="text-xs text-slate-500">
+                <Label className="text-xs text-muted-foreground">
                   {recipientType === "client" ? "Client" : "Lead"}
                 </Label>
                 <Select
@@ -1967,7 +1974,7 @@ export default function EstimateModule(): JSX.Element {
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <Label className="text-xs text-slate-500">Proposal #</Label>
+                  <Label className="text-xs text-muted-foreground">Proposal #</Label>
                   <Input
                     value={proposalNumber}
                     onChange={(event) => setProposalNumber(event.target.value)}
@@ -1975,7 +1982,7 @@ export default function EstimateModule(): JSX.Element {
                   />
                 </div>
                 <div>
-                  <Label className="text-xs text-slate-500">Valid Until</Label>
+                  <Label className="text-xs text-muted-foreground">Valid Until</Label>
                   <Input
                     type="date"
                     value={proposalValidUntil}
@@ -1986,7 +1993,7 @@ export default function EstimateModule(): JSX.Element {
               </div>
 
               <div>
-                <Label className="text-xs text-slate-500">Proposal Title</Label>
+                <Label className="text-xs text-muted-foreground">Proposal Title</Label>
                 <Input
                   value={proposalTitle}
                   onChange={(event) => setProposalTitle(event.target.value)}
@@ -1995,7 +2002,7 @@ export default function EstimateModule(): JSX.Element {
               </div>
 
               <div>
-                <Label className="text-xs text-slate-500">Issue Date</Label>
+                <Label className="text-xs text-muted-foreground">Issue Date</Label>
                 <Input
                   type="date"
                   value={proposalIssueDate}
@@ -2005,7 +2012,7 @@ export default function EstimateModule(): JSX.Element {
               </div>
 
               <div>
-                <Label className="text-xs text-slate-500">Your Company Name</Label>
+                <Label className="text-xs text-muted-foreground">Your Company Name</Label>
                 <Input
                   value={proposalCompanyName}
                   onChange={(event) => setProposalCompanyName(event.target.value)}
@@ -2015,7 +2022,7 @@ export default function EstimateModule(): JSX.Element {
 
               <div className="grid grid-cols-1 gap-2">
                 <div>
-                  <Label className="text-xs text-slate-500">
+                  <Label className="text-xs text-muted-foreground">
                     {recipientType === "client" ? "Client Name" : "Lead Name"}
                   </Label>
                   <Input
@@ -2025,7 +2032,7 @@ export default function EstimateModule(): JSX.Element {
                   />
                 </div>
                 <div>
-                  <Label className="text-xs text-slate-500">Client Company</Label>
+                  <Label className="text-xs text-muted-foreground">Client Company</Label>
                   <Input
                     value={proposalClientCompany}
                     onChange={(event) => setProposalClientCompany(event.target.value)}
@@ -2036,7 +2043,7 @@ export default function EstimateModule(): JSX.Element {
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <Label className="text-xs text-slate-500">Client Email</Label>
+                  <Label className="text-xs text-muted-foreground">Client Email</Label>
                   <Input
                     type="email"
                     value={proposalClientEmail}
@@ -2045,7 +2052,7 @@ export default function EstimateModule(): JSX.Element {
                   />
                 </div>
                 <div>
-                  <Label className="text-xs text-slate-500">Client Phone</Label>
+                  <Label className="text-xs text-muted-foreground">Client Phone</Label>
                   <Input
                     value={proposalClientPhone}
                     onChange={(event) => setProposalClientPhone(event.target.value)}
@@ -2055,23 +2062,23 @@ export default function EstimateModule(): JSX.Element {
               </div>
 
               <div>
-                <Label className="text-xs text-slate-500">Scope of Work</Label>
+                <Label className="text-xs text-muted-foreground">Scope of Work</Label>
                 <textarea
                   value={proposalScope}
                   onChange={(event) => setProposalScope(event.target.value)}
                   rows={3}
-                  className="mt-1 w-full rounded-md border border-slate-200 px-3 py-2 text-sm outline-none ring-primary/20 focus:ring"
+                  className="mt-1 w-full rounded-md border border-border px-3 py-2 text-sm outline-none ring-primary/20 focus:ring"
                   placeholder="Describe work included in this proposal..."
                 />
               </div>
 
               <div>
-                <Label className="text-xs text-slate-500">Terms & Conditions</Label>
+                <Label className="text-xs text-muted-foreground">Terms & Conditions</Label>
                 <textarea
                   value={proposalTerms}
                   onChange={(event) => setProposalTerms(event.target.value)}
                   rows={3}
-                  className="mt-1 w-full rounded-md border border-slate-200 px-3 py-2 text-sm outline-none ring-primary/20 focus:ring"
+                  className="mt-1 w-full rounded-md border border-border px-3 py-2 text-sm outline-none ring-primary/20 focus:ring"
                   placeholder="Payment terms, validity, assumptions..."
                 />
               </div>
@@ -2108,15 +2115,17 @@ export default function EstimateModule(): JSX.Element {
             </div>
           </div>
 
+          {SHOW_DEBUG_PANELS ? (
           <div className="rounded-xl border bg-card p-4">
-            <h3 className="text-sm font-semibold text-slate-800">API Payload Preview</h3>
-            <p className="mt-1 text-xs text-slate-500">
+            <h3 className="text-sm font-semibold text-foreground">API Payload Preview</h3>
+            <p className="mt-1 text-xs text-muted-foreground">
               Updated directly from editor `onChange` and ready for `POST /roof-estimator`.
             </p>
             <pre className="mt-3 max-h-[360px] overflow-auto rounded-md bg-slate-900 p-3 text-[11px] leading-4 text-slate-100">
               {JSON.stringify(draftPayload, null, 2)}
             </pre>
           </div>
+          ) : null}
         </aside>
       </div>
     </section>

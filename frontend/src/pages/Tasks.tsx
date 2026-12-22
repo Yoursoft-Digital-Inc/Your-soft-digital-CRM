@@ -674,13 +674,39 @@ const TasksEmpty = ({ loading }: { loading: boolean }) => (
   </Card>
 );
 
+/** Lists render a page of tasks at a time ("Show more"), so 450+ tasks never build one 24,000px table. */
+const TASK_PAGE = 50;
+function usePagedTasks(rows: Task[], hl: string | null) {
+  const [limit, setLimit] = useState(TASK_PAGE);
+  // A new filter, tab or search starts again at the first page.
+  useEffect(() => setLimit(TASK_PAGE), [rows.length]);
+  // A linked task (?task=...) must be on screen to be highlighted.
+  const hlIndex = hl ? rows.findIndex((t) => t.id === hl) : -1;
+  const shown = Math.max(limit, hlIndex + 1);
+  return { visible: rows.slice(0, shown), more: rows.length - shown, showMore: () => setLimit(shown + TASK_PAGE) };
+}
+
+function ShowMoreTasks({ shown, total, onMore }: { shown: number; total: number; onMore: () => void }) {
+  if (shown >= total) return null;
+  return (
+    <div className="tl-more">
+      <span>Showing {shown} of {total} tasks</span>
+      <button type="button" className="btn outline sm" onClick={onMore}>
+        Show {Math.min(TASK_PAGE, total - shown)} more
+      </button>
+    </div>
+  );
+}
+
 function TplGrid({ rows, now, hl, initial, actions, loading }: {
   rows: Task[]; now: number; hl: string | null; initial: Set<string> | null; actions: TaskActions; loading: boolean;
 }) {
+  const { visible, showMore } = usePagedTasks(rows, hl);
   if (loading || !rows.length) return <TasksEmpty loading={loading} />;
   return (
+    <>
     <div className="tgrid" data-testid="tasks-grid">
-      {rows.map((t, i) => (
+      {visible.map((t, i) => (
         <TplTaskCard
           key={t.id}
           t={t}
@@ -696,10 +722,13 @@ function TplGrid({ rows, now, hl, initial, actions, loading }: {
         />
       ))}
     </div>
+    <ShowMoreTasks shown={visible.length} total={rows.length} onMore={showMore} />
+    </>
   );
 }
 
 function TplList({ rows, now, hl, actions, loading }: { rows: Task[]; now: number; hl: string | null; actions: TaskActions; loading: boolean }) {
+  const { visible, showMore } = usePagedTasks(rows, hl);
   if (loading || !rows.length) return <TasksEmpty loading={loading} />;
   return (
     <Card className="tlist" d={300}>
@@ -709,16 +738,16 @@ function TplList({ rows, now, hl, actions, loading }: { rows: Task[]; now: numbe
             <tr>
               <th className="col-check"><span className="sr-only">Complete</span></th>
               <th>Task</th>
-              <th>Status</th>
+              <th className="hide-sm">Status</th>
               <th className="hide-sm">Priority</th>
-              <th>Due</th>
+              <th className="hide-sm">Due</th>
               <th className="hide-md">Progress</th>
               <th className="hide-sm">Assignees</th>
               <th className="col-menu"><span className="sr-only">Actions</span></th>
             </tr>
           </thead>
           <tbody>
-            {rows.map((t, i) => {
+            {visible.map((t, i) => {
               const done = t.status === "completed";
               const late = isOverdue(t);
               const due = t.dueDate ? t.dueDate.getTime() : null;
@@ -753,9 +782,18 @@ function TplList({ rows, now, hl, actions, loading }: { rows: Task[]; now: numbe
                           <Icon name="briefcase" size={12} /> {t.project}
                         </span>
                       ) : null}
+                      {/* Phones: the Status, Priority, Due and Assignee columns are hidden, so show them under the title. */}
+                      <span className="tl-meta">
+                        <Chip tone={late ? "red" : status.tone} dot>
+                          {late ? "Overdue" : status.label}
+                        </Chip>
+                        <TaskPriority value={t.priority} />
+                        {due == null ? null : <span className={cx("tl-meta-due", late && "late")}>Due {dateShort(due)}</span>}
+                        {t.assignees?.length ? <span className="tl-meta-who">{t.assignees.map((a) => a.name).join(", ")}</span> : null}
+                      </span>
                     </span>
                   </td>
-                  <td>
+                  <td className="hide-sm">
                     <Chip tone={late ? "red" : status.tone} dot>
                       {late ? "Overdue" : status.label}
                     </Chip>
@@ -763,7 +801,7 @@ function TplList({ rows, now, hl, actions, loading }: { rows: Task[]; now: numbe
                   <td className="hide-sm">
                     <TaskPriority value={t.priority} />
                   </td>
-                  <td className={cx("tl-due", late && "late")}>
+                  <td className={cx("tl-due hide-sm", late && "late")}>
                     {due == null ? "No due date" : done ? dateShort(due) : late ? "Overdue" : until(due, now)}
                     {due == null ? null : <small>{dateShort(due)}</small>}
                   </td>
@@ -785,6 +823,7 @@ function TplList({ rows, now, hl, actions, loading }: { rows: Task[]; now: numbe
           </tbody>
         </table>
       </div>
+      <ShowMoreTasks shown={visible.length} total={rows.length} onMore={showMore} />
     </Card>
   );
 }

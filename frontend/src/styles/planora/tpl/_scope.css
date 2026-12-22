@@ -85,3 +85,8 @@
   --il-ink: var(--neutral-200);
   --il-paper: var(--neutral-800);
 }
+
+/* Inside .pl-tpl, --card holds a full colour (var(--pl-card)), so Tailwind's
+   hsl(var(--card)) is invalid and bg-card turns transparent (e.g. the employee
+   detail panel). Map the solid surface utilities to the Planora tokens. */
+.pl-tpl .bg-card { background-color: var(--pl-card); }

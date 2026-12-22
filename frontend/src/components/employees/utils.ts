@@ -23,7 +23,7 @@ export const getEmployeeStatusConfig = (status: EmployeeStatus) => {
 
 export const getEmploymentTypeConfig = (type: EmploymentType) => {
   const configs = {
-    'full-time': { label: 'Full Time', color: 'bg-[#23D3EE]/10 text-[#23D3EE]' },
+    'full-time': { label: 'Full Time', color: 'bg-cyan-100 text-cyan-800' },
     'part-time': { label: 'Part Time', color: 'bg-purple-100 text-purple-700' },
     contract: { label: 'Contract', color: 'bg-orange-100 text-orange-700' },
     intern: { label: 'Intern', color: 'bg-pink-100 text-pink-700' },

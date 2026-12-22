@@ -318,3 +318,21 @@
 .pl-tpl .an-act svg {
   color: var(--accent-text);
 }
+
+/* Custom Report: value labels over the bars (same flex columns as .bars). */
+.pl-tpl .cr-bar-values {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.pl-tpl .cr-bar-values span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11.5px;
+  font-weight: 650;
+  color: var(--ink-2);
+}

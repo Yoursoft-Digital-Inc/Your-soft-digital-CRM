@@ -58,6 +58,26 @@ export function periodLabel(period: string, groupBy: CustomGroupBy | null): stri
   return `${month} ${Number(d)}, ${y}`;
 }
 
+/** Every bucket key from `first` to `last` (inclusive), so empty periods
+ * show as zero bars instead of disappearing from the time axis. */
+export function fillPeriods(first: string, last: string, groupBy: CustomGroupBy, cap = 120): string[] {
+  const parse = (key: string) => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(key);
+    return m ? new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]))) : null;
+  };
+  const start = parse(first);
+  const end = parse(last);
+  if (!start || !end || start > end) return [first, last].filter((k, i, a) => a.indexOf(k) === i);
+  const keys: string[] = [];
+  const cursor = new Date(start);
+  while (cursor <= end && keys.length < cap) {
+    keys.push(cursor.toISOString().slice(0, 10));
+    if (groupBy === "month") cursor.setUTCMonth(cursor.getUTCMonth() + 1);
+    else cursor.setUTCDate(cursor.getUTCDate() + (groupBy === "week" ? 7 : 1));
+  }
+  return keys;
+}
+
 function csvCell(value: string | number): string {
   const text = String(value);
   return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
@@ -146,11 +166,24 @@ export default function CustomReport() {
       const key = report.groupBy ? row.period : row.area;
       byKey.set(key, (byKey.get(key) ?? 0) + row[chartMetric]);
     }
-    return [...byKey.entries()]
-      .sort(([a], [b]) => a.localeCompare(b))
+    const entries = [...byKey.entries()].sort(([a], [b]) => a.localeCompare(b));
+    if (report.groupBy && entries.length > 1) {
+      const keys = fillPeriods(entries[0][0], entries[entries.length - 1][0], report.groupBy);
+      if (keys.every((key) => /^\d{4}-\d{2}-\d{2}$/.test(key))) {
+        return keys.slice(-24).map((key) => ({ label: periodLabel(key, report.groupBy), v: byKey.get(key) ?? 0 }));
+      }
+    }
+    return entries
       .slice(-24)
       .map(([key, v]) => ({ label: report.groupBy ? periodLabel(key, report.groupBy) : key, v }));
   }, [report, chartMetric]);
+  const compactMetric = useCallback(
+    (value: number) =>
+      METRICS.find((m) => m.key === chartMetric)?.money
+        ? new Intl.NumberFormat("en-CA", { style: "currency", currency: shownCurrency, currencyDisplay: "narrowSymbol", notation: "compact", maximumFractionDigits: 1 }).format(value)
+        : value.toLocaleString("en-CA"),
+    [chartMetric, shownCurrency],
+  );
 
   const exportCsv = () => {
     if (!report) return;
@@ -258,7 +291,13 @@ export default function CustomReport() {
                 </select>
               </CardHead>
               {chartData.some((d) => d.v > 0) ? (
-                <Bars data={chartData} height={260} format={(v: number) => formatMetric(chartMetric, v)} />
+                <>
+                  {/* Each bar's value, aligned with the bar columns below. */}
+                  <div className="cr-bar-values" aria-hidden="true">
+                    {chartData.map((d) => <span key={d.label}>{compactMetric(d.v)}</span>)}
+                  </div>
+                  <Bars data={chartData} height={260} format={(v: number) => formatMetric(chartMetric, v)} />
+                </>
               ) : (
                 <div className="an-chart-empty"><Empty icon="chart" title="Nothing in this range" /></div>
               )}

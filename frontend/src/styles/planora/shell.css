@@ -438,6 +438,12 @@
   text-transform: uppercase;
 }
 
+/* Dark theme: --pl-green turns light, so white text on it fails contrast. */
+.dark .pl-tab-new {
+  background: var(--pl-green-bg);
+  color: var(--pl-green);
+}
+
 .pl-tabs-ind {
   position: absolute;
   left: 0;
@@ -509,6 +515,13 @@
   color: var(--pl-muted);
   font: 600 11px/1 var(--pl-font);
   white-space: nowrap;
+}
+
+/* No keyboard shortcut to hint at on touch phones and tablets. */
+@media (hover: none) and (pointer: coarse) {
+  .pl-kbd {
+    display: none;
+  }
 }
 
 .pl-top-actions {

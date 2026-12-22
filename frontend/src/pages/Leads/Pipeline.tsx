@@ -133,7 +133,8 @@ const pipelineStageConfig: Omit<PipelineStage, "leads">[] = [
   { id: "won", name: "Won", color: "var(--green)", bgColor: "var(--green-bg)" },
   { id: "lost", name: "Lost", color: "var(--red)", bgColor: "var(--red-bg)" },
   // Unqualified, duplicate, no response, out of area, future follow-up and dormant proposals.
-  { id: "inactive", name: "Inactive", color: "var(--muted-foreground)", bgColor: "var(--surface-2, #F1F5F9)" },
+  // Theme tokens (not --muted-foreground, an HSL triple, or a hard-coded light grey) so dark mode stays readable.
+  { id: "inactive", name: "Inactive", color: "var(--muted)", bgColor: "var(--soft-2)" },
 ];
 
 const statusToStageId: Record<string, string> = {

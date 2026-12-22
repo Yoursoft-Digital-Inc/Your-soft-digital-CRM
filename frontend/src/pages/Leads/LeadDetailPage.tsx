@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback, useRef, useId } from "react";
+import { formatPhoneDisplay } from "@/lib/phone-format";
 import { useParams, useNavigate, useLocation, Link } from "react-router-dom";
 // import { Sidebar } from "@/components/Sidebar"; // Removed: global sidebar in App.tsx
 import {
@@ -888,7 +889,7 @@ const LeadDetailPage = () => {
                         <div className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
                             {[
                                 { l: "Full Name", v: fullName }, { l: "Email", v: lead.email, href: lead.email ? `mailto:${lead.email}` : undefined },
-                                { l: "Phone", v: lead.phone, href: lead.phone ? `tel:${lead.phone}` : undefined }, { l: "Secondary Phone", v: lead.secondaryPhone },
+                                { l: "Phone", v: formatPhoneDisplay(lead.phone), href: lead.phone ? `tel:${lead.phone}` : undefined }, { l: "Secondary Phone", v: formatPhoneDisplay(lead.secondaryPhone) },
                                 { l: "Company", v: lead.companyName }, { l: "Job Title", v: lead.jobTitle },
                                 { l: "Location", v: lead.location }, { l: "Website", v: lead.website, href: lead.website || undefined },
                                 { l: "Preferred Contact", v: lead.preferredContactMethod }, { l: "Best Time", v: lead.bestTimeToContact },

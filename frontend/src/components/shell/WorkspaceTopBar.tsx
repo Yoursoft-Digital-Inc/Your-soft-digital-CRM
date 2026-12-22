@@ -118,6 +118,10 @@ function GroupTabs() {
   );
 }
 
+/** The palette opens with ⌘K on Apple devices and Ctrl K elsewhere (the hint is hidden on touch screens in CSS). */
+const SHORTCUT_HINT =
+  typeof navigator !== "undefined" && /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent) ? "⌘K" : "Ctrl K";
+
 /** Space the search bar needs (template flex-basis) plus the gaps around it. */
 const SEARCH_RESERVE = 240 + 14 * 2 + 20;
 
@@ -241,7 +245,7 @@ export function WorkspaceTopBar({ onOpenSearch, onCreate, onSave, onExport }: Wo
       >
         <Search size={18} aria-hidden />
         <span className="pl-searchbar-text">{copy.placeholder || "Search or type a command…"}</span>
-        <span className="pl-kbd">⌘K</span>
+        <span className="pl-kbd">{SHORTCUT_HINT}</span>
       </button>
 
       <div className="pl-top-actions">

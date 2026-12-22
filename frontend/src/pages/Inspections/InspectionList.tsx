@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
+import { formatPhoneDisplay } from "@/lib/phone-format";
 import { useNavigate } from "react-router-dom";
 import {
     AlertDialog,
@@ -690,7 +691,7 @@ const InspectionList = () => {
                                     </span>
                                     <span className="insp-mcard-name">
                                         <strong>{inspection.customerName}</strong>
-                                        <small>{inspection.customerPhone || inspection.customerEmail || "No contact info"}</small>
+                                        <small>{formatPhoneDisplay(inspection.customerPhone) || inspection.customerEmail || "No contact info"}</small>
                                     </span>
                                 </button>
                                 <TCheckbox checked={selectedRows.has(inspection.id)} onChange={() => toggleSelectRow(inspection.id)} label={`Select ${inspection.customerName}`} />
@@ -764,7 +765,7 @@ const InspectionList = () => {
                                         <div className="person">
                                             <div>
                                                 <strong>{inspection.customerName}</strong>
-                                                <small>{inspection.customerPhone || inspection.customerEmail || "—"}</small>
+                                                <small>{formatPhoneDisplay(inspection.customerPhone) || inspection.customerEmail || "—"}</small>
                                             </div>
                                         </div>
                                     </td>

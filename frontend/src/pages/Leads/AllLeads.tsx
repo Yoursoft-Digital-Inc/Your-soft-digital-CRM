@@ -1,4 +1,5 @@
 import { demoActionCompleted } from "@/features/guidance/events";
+import { formatPhoneDisplay } from "@/lib/phone-format";
 import { localDateStamp } from "@/pages/reports/report-dates";
 import { CoachMark } from "@/features/guidance/CoachMark";
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
@@ -552,7 +553,9 @@ const getStatusInfo = (statusId: string) => {
 
 const getSourceInfo = (sourceSlug: string) => {
   const mapping = sourceIconMap[sourceSlug] || sourceIconMap["other"];
-  return { id: sourceSlug, name: sourceSlug.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase()), icon: mapping.icon, color: mapping.color };
+  // Built-in slugs ("cold_call") read as words; a source the user named ("QA-FA-webhook") is shown exactly as entered.
+  const name = sourceIconMap[sourceSlug] ? sourceSlug.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase()) : sourceSlug;
+  return { id: sourceSlug, name, icon: mapping.icon, color: mapping.color };
 };
 
 const getTemperatureInfo = (temp: string) => {
@@ -663,7 +666,7 @@ const LeadRow = (p: LeadActionProps & { index: number }) => {
       <td className="hide-md nowrap">
         {lead.phone ? (
           <a href={`tel:${lead.phone}`} className="muted" onClick={(event) => event.stopPropagation()}>
-            {lead.phone}
+            {formatPhoneDisplay(lead.phone)}
           </a>
         ) : (
           <span className="muted">—</span>
@@ -1503,7 +1506,7 @@ export const LeadFormDialog = ({
                   <Input
                     value={formData.firstName}
                     onChange={(e) => setFieldValue("firstName", e.target.value)}
-                    placeholder="John"
+                    placeholder="e.g. John"
                     required
                     className={cn("h-11 rounded-md", getFieldErrorClass("firstName"))}
                   />
@@ -1516,7 +1519,7 @@ export const LeadFormDialog = ({
                   <Input
                     value={formData.lastName}
                     onChange={(e) => setFieldValue("lastName", e.target.value)}
-                    placeholder="Doe"
+                    placeholder="e.g. Doe"
                     required
                     className={cn("h-11 rounded-md", getFieldErrorClass("lastName"))}
                   />
@@ -1532,7 +1535,7 @@ export const LeadFormDialog = ({
                   type="email"
                   value={formData.email}
                   onChange={(e) => setFieldValue("email", e.target.value)}
-                  placeholder="john@company.com"
+                  placeholder="e.g. john@company.com"
                   required
                   className={cn("h-11 rounded-md", getFieldErrorClass("email"))}
                 />
@@ -1547,7 +1550,7 @@ export const LeadFormDialog = ({
                   <Input
                     value={formData.phone}
                     onChange={(e) => setFieldValue("phone", e.target.value)}
-                    placeholder="+1 (416) 555-0123"
+                    placeholder="e.g. +1 (416) 555-0123"
                     required
                     className={cn("h-11 rounded-md", getFieldErrorClass("phone"))}
                   />
@@ -1574,7 +1577,7 @@ export const LeadFormDialog = ({
                 <Input
                   value={formData.spouseCoOwnerName}
                   onChange={(e) => setFieldValue("spouseCoOwnerName", e.target.value)}
-                  placeholder="Jane Doe"
+                  placeholder="e.g. Jane Doe"
                   className={cn("h-11 rounded-md", getFieldErrorClass("spouseCoOwnerName"))}
                 />
                 {renderFieldError("spouseCoOwnerName")}
@@ -1587,7 +1590,7 @@ export const LeadFormDialog = ({
                 <Input
                   value={formData.companyName}
                   onChange={(e) => setFormData({ ...formData, companyName: e.target.value })}
-                  placeholder="Acme Inc."
+                  placeholder="e.g. Acme Inc."
                   className="h-11 rounded-md"
                 />
               </div>
@@ -1617,7 +1620,7 @@ export const LeadFormDialog = ({
                       return next;
                     });
                   }}
-                  placeholder="123 Main Street"
+                  placeholder="e.g. 123 Main Street"
                   className={cn("h-11 rounded-md", getFieldErrorClass("propertyAddress"))}
                 />
                 {renderFieldError("propertyAddress")}
@@ -1629,7 +1632,7 @@ export const LeadFormDialog = ({
                   <Input
                     value={formData.city}
                     onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                    placeholder="Toronto"
+                    placeholder="e.g. Toronto"
                     className="h-11 rounded-md"
                   />
                 </div>
@@ -1638,7 +1641,7 @@ export const LeadFormDialog = ({
                   <Input
                     value={formData.state}
                     onChange={(e) => setFormData({ ...formData, state: e.target.value })}
-                    placeholder="ON"
+                    placeholder="e.g. ON"
                     className="h-11 rounded-md"
                   />
                 </div>
@@ -1647,7 +1650,7 @@ export const LeadFormDialog = ({
                   <Input
                     value={formData.zipCode}
                     onChange={(e) => setFieldValue("zipCode", e.target.value)}
-                    placeholder="M5V 2H1"
+                    placeholder="e.g. M5V 2H1"
                     className={cn("h-11 rounded-md", getFieldErrorClass("zipCode"))}
                   />
                   {renderFieldError("zipCode")}
@@ -1676,7 +1679,7 @@ export const LeadFormDialog = ({
                 <Input
                   value={formData.location}
                   onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-                  placeholder="Toronto, ON"
+                  placeholder="e.g. Toronto, ON"
                   className="h-11 rounded-md"
                 />
               </div>
@@ -2687,7 +2690,7 @@ const LeadDetailsDialog = ({
                 <div className="zf-detail-main">
                   <p className="zf-detail-title">Phone</p>
                   <p className="zf-detail-sub">
-                    <a href={`tel:${lead.phone}`}>{lead.phone}</a>
+                    <a href={`tel:${lead.phone}`}>{formatPhoneDisplay(lead.phone)}</a>
                   </p>
                 </div>
               </div>
@@ -5742,7 +5745,7 @@ const AllLeads = () => {
                       {lead.phone && (
                         <div className="flex items-center gap-2 text-sm">
                           <Phone size={14} className="text-muted-foreground" />
-                          <a href={`tel:${lead.phone}`} className="text-ink-2 hover:text-primary">{lead.phone}</a>
+                          <a href={`tel:${lead.phone}`} className="text-ink-2 hover:text-primary">{formatPhoneDisplay(lead.phone)}</a>
                         </div>
                       )}
                       {lead.location && (

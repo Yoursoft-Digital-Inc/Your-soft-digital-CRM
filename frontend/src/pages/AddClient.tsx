@@ -879,7 +879,7 @@ const AddClientPage = () => {
                         label="Primary Phone"
                         required
                         id="phone"
-                        placeholder="+1 (416) 555-0199"
+                        placeholder="e.g. +1 (416) 555-0199"
                         value={formData.phone}
                         onChange={handleInputChange}
                         icon={Phone}
@@ -923,7 +923,7 @@ const AddClientPage = () => {
                       <StyledInput
                         label="GST/HST Number"
                         id="gstNumber"
-                        placeholder="12345 6789 RT0001"
+                        placeholder="e.g. 12345 6789 RT0001"
                         value={formData.gstNumber}
                         onChange={handleInputChange}
                         icon={Hash}
@@ -954,7 +954,7 @@ const AddClientPage = () => {
                       <StyledInput
                         label="Corp Registration No."
                         id="companyRegistrationNo"
-                        placeholder="123456-7"
+                        placeholder="e.g. 123456-7"
                         value={formData.companyRegistrationNo}
                         onChange={handleInputChange}
                         icon={Hash}
@@ -976,7 +976,7 @@ const AddClientPage = () => {
                           </Label>
                           <AddressAutocompleteInput
                             id="billingAddressLine1"
-                            placeholder="123 King St W"
+                            placeholder="e.g. 123 King St W"
                             value={formData.billingAddressLine1}
                             onValueChange={(value) =>
                               setFormData((prev) => ({ ...prev, billingAddressLine1: value }))
@@ -1014,7 +1014,7 @@ const AddClientPage = () => {
                       <StyledInput
                         label="City"
                         id="city"
-                        placeholder="Toronto"
+                        placeholder="e.g. Toronto"
                         value={formData.city}
                         onChange={handleInputChange}
                       />
@@ -1035,7 +1035,7 @@ const AddClientPage = () => {
                       <StyledInput
                         label="Postal Code"
                         id="pincode"
-                        placeholder="M5V 2T6"
+                        placeholder="e.g. M5V 2T6"
                         value={formData.pincode}
                         onChange={handleInputChange}
                         className="uppercase"
@@ -1123,7 +1123,7 @@ const AddClientPage = () => {
                     <StyledInput
                       label="Direct Phone"
                       id="primaryContactPhone"
-                      placeholder="+1 (416) 555-0123"
+                      placeholder="e.g. +1 (416) 555-0123"
                       value={formData.primaryContactPhone}
                       onChange={handleInputChange}
                       icon={Phone}
@@ -1366,7 +1366,7 @@ const AddClientPage = () => {
                       <StyledInput
                         label="Secondary Phone"
                         id="secondaryPhone"
-                        placeholder="+1 (416) 555-0123"
+                        placeholder="e.g. +1 (416) 555-0123"
                         value={formData.secondaryPhone}
                         onChange={handleInputChange}
                         icon={Phone}

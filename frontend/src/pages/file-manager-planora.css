@@ -533,11 +533,3 @@
     flex: 1 1 calc(50% - 5px);
   }
 }
-/* Row/tile checkboxes keep their drawn size on touch widths (the global
-   44px touch-target rule would turn them into large empty squares). */
-@media (max-width: 1024px) {
-  .pl-tpl :is(.fmx-table, .fmx-tile) .check {
-    min-width: 0;
-    min-height: 0;
-  }
-}

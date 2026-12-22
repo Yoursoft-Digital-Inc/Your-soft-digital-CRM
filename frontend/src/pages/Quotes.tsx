@@ -179,7 +179,7 @@ const QuoteRow = ({ quote, isSelected, onSelect, onView, onEdit, onDelete, onSen
       className="fin-click"
       onClick={onView}>
       <td onClick={e => e.stopPropagation()}>
-        <Checkbox className="touch-exempt" checked={isSelected} onCheckedChange={onSelect} aria-label={`Select ${quote.quoteNumber}`} />
+        <Checkbox checked={isSelected} onCheckedChange={onSelect} aria-label={`Select ${quote.quoteNumber}`} />
       </td>
       <td>
         <div className="person">
@@ -1782,7 +1782,6 @@ const QuotesPage = () => {
                         <th className="td-menu">
                           <Checkbox checked={selectedQuotes.size === paginatedQuotes.length && paginatedQuotes.length > 0}
                             onCheckedChange={toggleSelectAll}
-                            className="touch-exempt"
                             aria-label="Select all quotes on this page" />
                         </th>
                         <th>Quote</th>

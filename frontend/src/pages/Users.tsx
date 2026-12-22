@@ -853,7 +853,7 @@ const UserFormDialog = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className={cn("zf-dialog zf-scope zf-lg p-0 overflow-hidden", "[&>button]:z-20", isMobile ? "left-0 top-auto bottom-0 !w-full max-h-[92vh] !max-w-full translate-x-0 translate-y-0 !animate-none overflow-y-auto rounded-t-3xl p-0 sm:max-w-none" : "max-h-[90vh] sm:max-w-none")}>
+      <DialogContent className={cn("zf-dialog zf-scope zf-lg p-0 overflow-hidden", "[&>button]:z-20", isMobile ? "left-0 top-auto bottom-0 !w-full max-h-[92vh] !max-w-full translate-x-0 translate-y-0 overflow-y-auto rounded-t-3xl p-0 sm:max-w-none" : "max-h-[90vh] sm:max-w-none")}>
         <div className="zf-split">
           <div className="zf-split-main">
         <div className="zf-header sticky top-0 z-10">
@@ -1163,7 +1163,7 @@ const RoleFormDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={(nextOpen) => !nextOpen && onClose()}>
-      <DialogContent className={cn("zf-dialog zf-scope zf-lg p-0 overflow-hidden", isMobile ? "left-0 top-auto bottom-0 !w-full max-h-[92vh] !max-w-full translate-x-0 translate-y-0 !animate-none overflow-y-auto rounded-t-3xl p-0 sm:max-w-none" : "max-h-[90vh] sm:max-w-none")}>
+      <DialogContent className={cn("zf-dialog zf-scope zf-lg p-0 overflow-hidden", isMobile ? "left-0 top-auto bottom-0 !w-full max-h-[92vh] !max-w-full translate-x-0 translate-y-0 overflow-y-auto rounded-t-3xl p-0 sm:max-w-none" : "max-h-[90vh] sm:max-w-none")}>
         <div className="zf-split">
           <div className="zf-split-main">
         <div className="zf-header sticky top-0 z-10">
@@ -1313,7 +1313,7 @@ const UserProfileDialog = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className={isMobile ? "left-0 top-auto bottom-0 !w-full max-h-[92vh] !max-w-full translate-x-0 translate-y-0 !animate-none overflow-y-auto rounded-t-3xl p-0" : "max-h-[90vh] overflow-y-auto rounded-md p-0 sm:max-w-[760px]"}>
+      <DialogContent className={isMobile ? "left-0 top-auto bottom-0 !w-full max-h-[92vh] !max-w-full translate-x-0 translate-y-0 overflow-y-auto rounded-t-3xl p-0" : "max-h-[90vh] overflow-y-auto rounded-md p-0 sm:max-w-[760px]"}>
         <div className="relative h-32 bg-soft">
           <div className="absolute inset-0 opacity-10" />
           <Button

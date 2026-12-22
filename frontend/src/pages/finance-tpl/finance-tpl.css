@@ -934,15 +934,14 @@
 }
 /* The phone action bar floats just above the docked bottom navigation
    (64px dock at max(12px, safe-area) from the bottom), with the same side
-   margins as the dock, instead of covering it. The right edge leaves room
-   for the floating assistant button that sits at the same height. */
+   margins as the dock, instead of covering it. */
 .pl-tpl .fin-page.fin-has-mbar {
   padding-bottom: 170px;
 }
 .pl-tpl.fin-mbar {
   position: fixed;
   left: 10px;
-  right: 66px;
+  right: 10px;
   bottom: calc(max(12px, env(safe-area-inset-bottom)) + 72px);
   z-index: 40;
   padding: 10px;

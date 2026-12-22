@@ -649,7 +649,7 @@ const InvoiceRow = ({
       onClick={onView}
     >
       <td className="td-menu" onClick={(e) => e.stopPropagation()}>
-        <Checkbox className="touch-exempt" checked={isSelected} onCheckedChange={onSelect} aria-label={`Select ${invoice.invoiceNumber}`} />
+        <Checkbox checked={isSelected} onCheckedChange={onSelect} aria-label={`Select ${invoice.invoiceNumber}`} />
       </td>
       <td className="inv-number-cell">
         <div className="person">
@@ -2355,7 +2355,6 @@ const InvoicePage = () => {
                                   paginatedInvoices.length > 0
                                 }
                                 onCheckedChange={handleSelectAll}
-                                className="touch-exempt"
                                 aria-label="Select all invoices on this page"
                               />
                             </th>

@@ -1677,7 +1677,7 @@ export default function RoofEstimatorWizard() {
                   <label style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer", fontSize: 13 }}>
                     <input
                       type="checkbox"
-                      className="re-check touch-exempt"
+                      className="re-check"
                       checked={emailQuoteToClient}
                       onChange={(e) => setEmailQuoteToClient(e.target.checked)}
                       disabled={saving}
@@ -2192,7 +2192,7 @@ function Step2Address({ data, up, onAddressInput, onSelectAddress, eagleViewLoad
 
       <Field label="Tear-off Required?" compact={isCompact}>
         <label style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer", fontSize: isCompact ? 12 : 13 }}>
-          <input type="checkbox" className="re-check touch-exempt" checked={data.tearOffRequired} onChange={(e) => up("tearOffRequired", e.target.checked)} />
+          <input type="checkbox" className="re-check" checked={data.tearOffRequired} onChange={(e) => up("tearOffRequired", e.target.checked)} />
           Yes, existing roof needs to be removed
         </label>
       </Field>

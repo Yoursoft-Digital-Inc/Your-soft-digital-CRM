@@ -27,6 +27,7 @@ function mockedRequire(name) {
   if (name === '@/hooks/use-toast') return { useToast: () => ({ toast: (message) => state.toasts.push(message) }) };
   if (name === '@/features/demo/demo-safety') return { isDemoPath: (path) => /^\/demo(?:\/|$)/.test(path) };
   if (name === '@/features/guidance/events') return { openProductTour: () => state.tours++ };
+  if (name === '@/features/auth/lib/auth-storage') return { getAccessToken: () => (state.signedOut ? null : 'test-token') };
   if (name === '@/components/help/TutorialDialog') return { TutorialDialog: ({ id }) => React.createElement('div', { 'data-tutorial': id }) };
   if (name === '@/features/settings/services/settings-service' || name === '@/features/reports/services/reports-service' || name === '@/features/expenses/services/expenses-service' || name === '@/features/leads/services/lead-sources-service') {
     return proxy((method) => (...args) => {
@@ -393,6 +394,17 @@ test('help content describes roofing, not recruitment or unsupported guarantees'
   assert.doesNotMatch(content, /recruiter|candidate|resume|SOC 2|AES-256|99\.9|custom model training/i);
   for (const term of [/roof inspection/i, /insurance claim/i, /quote/i, /project/i, /payment/i]) assert.match(content, term);
   assert.ok(help.quickStartCards.every((card) => !('articles' in card)));
+});
+
+test('help hides Product Tour from signed-out visitors', async () => {
+  state.path = '/help';
+  state.signedOut = true;
+  try {
+    await mount(help.default);
+    assert.equal(mounted.root.findAllByProps({ 'data-guidance': 'help-tour' }).length, 0);
+  } finally {
+    state.signedOut = false;
+  }
 });
 
 test('help preserves Product Tour and checklist entry points', async () => {

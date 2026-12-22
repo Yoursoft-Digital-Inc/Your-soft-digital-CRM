@@ -6,6 +6,7 @@
 import { useState, useMemo, useRef, useEffect, type CSSProperties, type RefObject } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { openProductTour } from "@/features/guidance/events";
+import { getAccessToken } from "@/features/auth/lib/auth-storage";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { TutorialDialog } from "@/components/help/TutorialDialog";
@@ -168,6 +169,9 @@ export default function HelpCenterPage() {
     const { toast } = useToast();
     const navigate = useNavigate();
     const { pathname } = useLocation();
+    // The Product Tour walks the signed-in workspace; a signed-out visitor on
+    // the public /help page has nothing to tour.
+    const canTour = pathname.startsWith("/demo") || Boolean(getAccessToken());
     const demoMode = pathname.startsWith("/demo/") || pathname === "/demo";
     const demoPrefix = demoMode ? "/demo" : "";
     const supportRoute = demoMode ? "/demo/support/tickets" : "/support/tickets";
@@ -272,9 +276,11 @@ export default function HelpCenterPage() {
             <div className={cn("main quick", settled && "settled")} style={{ "--base": "0ms", "--stagger": 0.32, paddingBottom: 34 } as CSSProperties}>
                 <div className="wtp wtp-help rhc">
                     <PageHead title="Help Center" sub="Guides and answers for running your roofing business in ZODO CRM" eyebrow="Support">
-                        <button type="button" className="btn outline" data-guidance="help-tour" onClick={openProductTour}>
-                            <Icon name="workflow" size={16} /> Product Tour
-                        </button>
+                        {canTour ? (
+                            <button type="button" className="btn outline" data-guidance="help-tour" onClick={openProductTour}>
+                                <Icon name="workflow" size={16} /> Product Tour
+                            </button>
+                        ) : null}
                     </PageHead>
 
                     {/* Hero search (template Card + search input) */}

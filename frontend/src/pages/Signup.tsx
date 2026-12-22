@@ -25,6 +25,8 @@ const signupCss = `
     width: min(276px, 100%);
   }
   .zodo-signup-page .zodo-feat-row { padding-right: 0; }
+  /* Sign-up fields have no leading icon: drop the login field's icon gutter. */
+  .zodo-signup-form .zodo-field-input { padding-left: 14px; }
   .zodo-signup-password { position: relative; }
   .zodo-signup-password input { padding-right: 44px; }
   .zodo-signup-password button {
@@ -307,11 +309,11 @@ export default function SignupPage() {
               <div className="zodo-start-kicker">Getting started</div>
               <p className="zodo-start-title">Create your roofing workspace</p>
               <p className="zodo-start-text">
-                Signup creates your tenant, owner login, permissions, and onboarding workspace using the backend auth flow.
+                We&apos;ll set up your company workspace, your owner login and team permissions, then walk you through onboarding.
               </p>
               <div className="zodo-start-list">
                 <div className="zodo-start-item"><span className="zodo-start-check">✓</span>Phone OTP verification</div>
-                <div className="zodo-start-item"><span className="zodo-start-check">✓</span>Secure tenant setup</div>
+                <div className="zodo-start-item"><span className="zodo-start-check">✓</span>Secure workspace setup</div>
                 <div className="zodo-start-item"><span className="zodo-start-check">✓</span>Onboarding after signup</div>
               </div>
             </div>

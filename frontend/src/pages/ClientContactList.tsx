@@ -1834,7 +1834,7 @@ const ClientContactListPage = () => {
           <TplIcon name="download" size={17} /> <span className="plc-hide-sm">Export</span>
         </button>
         {canCreateContacts ? (
-          <button type="button" className="btn outline" disabled={isImporting} onClick={() => importInputRef.current?.click()}>
+          <button type="button" className="btn outline" disabled={isImporting} onClick={() => importInputRef.current?.click()} aria-label={isImporting ? "Importing contacts" : "Import contacts from CSV"} title="Import contacts from CSV">
             {isImporting ? <Loader2 size={16} className="animate-spin" /> : <TplIcon name="upload" size={17} />}{" "}
             <span className="plc-hide-sm">{isImporting ? "Importing..." : "Import"}</span>
           </button>

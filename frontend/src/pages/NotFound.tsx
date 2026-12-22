@@ -21,7 +21,7 @@ const NotFound = () => {
         <div className="mx-auto grid h-12 w-12 place-items-center rounded-md bg-primary-soft text-primary"><SearchX aria-hidden /></div>
         <p className="mt-5 text-sm font-bold uppercase tracking-[0.12em] text-primary">404 error</p>
         <h1 className="mt-2 text-3xl font-bold text-foreground">This page does not exist</h1>
-        <p className="mt-3 text-muted-foreground">The address may be outdated or mistyped. No homepage fallback was used.</p>
+        <p className="mt-3 text-muted-foreground">The link may be outdated or the address mistyped. Check the URL, or use the button below to get back on track.</p>
         <Link to={homePath} className="mt-6 inline-flex h-10 items-center justify-center rounded-md bg-primary px-5 font-semibold text-primary-foreground hover:bg-primary">
           {signedIn ? "Back to the app" : "Return home"}
         </Link>

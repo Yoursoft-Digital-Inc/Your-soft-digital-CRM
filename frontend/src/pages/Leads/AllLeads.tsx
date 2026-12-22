@@ -551,11 +551,20 @@ const getStatusInfo = (statusId: string) => {
   return leadStatuses.find((s) => s.id === statusId) || leadStatuses[0];
 };
 
-const getSourceInfo = (sourceSlug: string) => {
-  const mapping = sourceIconMap[sourceSlug] || sourceIconMap["other"];
-  // Built-in slugs ("cold_call") read as words; a source the user named ("QA-FA-webhook") is shown exactly as entered.
-  const name = sourceIconMap[sourceSlug] ? sourceSlug.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase()) : sourceSlug;
-  return { id: sourceSlug, name, icon: mapping.icon, color: mapping.color };
+/** "Cold Call" / "cold_call" → "cold_call" (the icon-map key). */
+const sourceSlugOf = (source: string) => (source || "other").trim().toLowerCase().replace(/\s+/g, "_");
+
+/**
+ * Leads keep the source name exactly as entered ("QA-FA-webhook"). Built-in
+ * sources get their icon and a word-cased label; any other source is shown as
+ * entered, matching Lead Sources and Analytics.
+ */
+const getSourceInfo = (source: string) => {
+  const slug = sourceSlugOf(source);
+  const builtIn = sourceIconMap[slug];
+  const mapping = builtIn || sourceIconMap["other"];
+  const name = builtIn ? slug.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase()) : source.trim();
+  return { id: source, name, icon: mapping.icon, color: mapping.color };
 };
 
 const getTemperatureInfo = (temp: string) => {
@@ -1289,7 +1298,7 @@ export const LeadFormDialog = ({
         jobTitle: lead.jobTitle,
         website: lead.website || "",
         location: lead.location,
-        source: lead.leadSourceName,
+        source: sourceSlugOf(lead.leadSourceName),
         leadSourceId: lead.leadSourceId || "",
         status: lead.status,
         temperature: lead.temperature,
@@ -3319,7 +3328,7 @@ const mapApiLead = (apiLead: LeadEntity): Lead => ({
   jobTitle: apiLead.jobTitle || "",
   website: apiLead.website,
   location: apiLead.location || "",
-  leadSourceName: (apiLead.leadSource?.name || "other").toLowerCase().replace(/\s+/g, "_"),
+  leadSourceName: apiLead.leadSource?.name?.trim() || "other",
   status: apiLead.status,
   displayScore: (() => {
     if (apiLead.leadScore != null) return Math.min(apiLead.leadScore * 10, 100);
@@ -3967,7 +3976,7 @@ const AllLeads = () => {
         companyName: data.companyName?.trim() || "",
         jobTitle: data.jobTitle?.trim() || "",
         location: data.location?.trim() || data.city?.trim() || "",
-        leadSourceName: (data.leadSourceName || "other").toLowerCase().replace(/\s+/g, "_"),
+        leadSourceName: data.leadSourceName?.trim() || "other",
         status: data.status || LeadStatus.NEW,
         displayScore: data.leadScore == null ? 0 : Math.min(data.leadScore * 10, 100),
         temperature: data.temperature || LeadTemperature.WARM,
@@ -4889,7 +4898,7 @@ const AllLeads = () => {
   // Every source the company actually has (Google Ads, Partner, custom ...) plus any
   // source already on a lead, not just the built-in icon list.
   const sourceFilterKeys = Array.from(new Set([
-    ...leadSources.map((source) => source.name.toLowerCase().replace(/\s+/g, "_")).filter(Boolean),
+    ...leadSources.map((source) => source.name?.trim()).filter(Boolean),
     ...leads.map((lead) => lead.leadSourceName).filter(Boolean),
   ])).sort();
   const sourceOptions = [

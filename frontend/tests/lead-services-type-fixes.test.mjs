@@ -169,7 +169,8 @@ test('demo lead creation preserves zero amounts and leaves unentered fields empt
   assert.equal(await handleAddLead({ firstName: 'Demo', lastName: 'Test', potentialValue: 0, leadSourceName: 'Website', leadScore: 7 }), true);
   assert.equal(saved[0].potentialValue, 0);
   assert.equal(saved[0].displayScore, 70);
-  assert.equal(saved[0].leadSourceName, 'website');
+  // Source names are kept as entered (UI-094); icons/labels normalise on display.
+  assert.equal(saved[0].leadSourceName, 'Website');
   for (const key of ['jobTitle', 'location', 'assignedTo', 'assignedToName', 'serviceType']) assert.equal(saved[0][key], '');
   assert.deepEqual(saved[0].tags, []);
   assert.deepEqual(signals, ['lead.created']);

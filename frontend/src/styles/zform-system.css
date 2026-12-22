@@ -100,7 +100,12 @@ html.dark {
   max-height: min(88dvh, 860px);
 }
 
-.zf-split-main { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+/* The main column carries the height cap itself (a grid's auto row grows past
+   the container's max-height), so the body scrolls and the footer stays in
+   view; forms that are themselves the .zf-body scroll the same way. */
+.zf-split-main { min-width: 0; min-height: 0; max-height: min(88dvh, 860px); display: flex; flex-direction: column; }
+.zf-split-main > form.zf-body { min-height: 0; overflow-y: auto; }
+.zf-split-main > form.zf-body > .zf-footer { margin: 0 -24px -8px; z-index: 2; }
 .zf-split-main > form { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .zf-split-main .zf-body { flex: 1; overflow-y: auto; }
 
@@ -554,10 +559,15 @@ html.dark .zf-scope textarea::placeholder { color: hsl(var(--muted-foreground));
 }
 
 @media (max-width: 767px) {
-  /* Sheets stack naturally: disable the split scroll contract */
+  /* Sheets stack naturally: disable the split scroll contract; the dialog
+     itself scrolls instead (it was overflow-hidden with nothing to scroll,
+     so later fields could not be reached). */
   .zf-split { display: block; max-height: none; }
-  .zf-split-main { display: block; }
+  .zf-split-main { display: block; max-height: none; }
   .zf-split-main .zf-body { overflow: visible; }
+  .zf-dialog { max-height: 92dvh; overflow-y: auto !important; overscroll-behavior: contain; }
+  .zf-split-main > form.zf-body { overflow: visible; }
+  .zf-split-main > form.zf-body > .zf-footer { margin: 0 -16px -4px; flex-direction: row; }
 
   .zf-dialog { border-radius: 18px !important; }
   .zf-header { padding: 14px 56px 12px 16px; }

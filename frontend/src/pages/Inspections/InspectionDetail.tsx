@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import { formatPhoneDisplay } from "@/lib/phone-format";
 import { useNavigate, useParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Input } from "@/components/ui/input";
@@ -954,7 +955,7 @@ const InspectionDetail = () => {
                                 {customer.phone && (
                                     <div className="flex items-center gap-2.5 text-sm">
                                         <Phone size={15} className="text-muted-foreground" />
-                                        <a href={`tel:${customer.phone}`} className="text-ink-2 hover:text-info-ink">{customer.phone}</a>
+                                        <a href={`tel:${customer.phone}`} className="text-ink-2 hover:text-info-ink">{formatPhoneDisplay(customer.phone)}</a>
                                     </div>
                                 )}
                                 {customer.email && (

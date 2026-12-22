@@ -119,6 +119,11 @@ export function AppRail() {
       }
       indicator.style.opacity = "1";
       indicator.style.translate = `${item.offsetLeft}px ${item.offsetTop}px`;
+      // Phone dock with more groups than fit: keep the active one in view.
+      if (body.scrollWidth > body.clientWidth + 1) {
+        const left = item.offsetLeft - (body.clientWidth - item.offsetWidth) / 2;
+        body.scrollTo({ left: Math.max(0, left), behavior: "auto" });
+      }
     };
 
     place();

@@ -992,9 +992,21 @@
     display: none;
   }
 
+  /* More groups than fit a phone: the dock scrolls sideways (active group is
+     scrolled into view by AppRail), and the account button stays pinned at
+     the right edge with a fade so the overflow reads as "more". */
   .pl-band-user {
+    position: sticky;
+    right: 0;
+    z-index: 2;
     margin-left: auto;
     flex-shrink: 0;
+    background: var(--pl-accent);
+    box-shadow: -14px 0 12px -2px var(--pl-accent);
+  }
+  .pl-band-body {
+    scroll-behavior: smooth;
+    overscroll-behavior-x: contain;
   }
 
   .pl-seg button span {
@@ -1073,6 +1085,15 @@
 .pl-dialog[data-state="open"] { animation: pl-dialog-in 0.5s var(--pl-spring) both; }
 .pl-dialog[data-state="closed"] { animation: pl-dialog-out 0.22s cubic-bezier(0.55, 0, 0.75, 0.2) both; }
 [data-motion="reduced"] .pl-dialog { animation-duration: 0.01ms !important; }
+
+/* Phone bottom sheets (DialogContent with left-0 bottom-0) span the whole
+   width: the base dialog width calc(100% - 2rem) used to leave a strip of
+   page on the right and cut off fields. */
+.pl-dialog.left-0.bottom-0 {
+  width: 100%;
+  max-width: none;
+  right: 0;
+}
 
 /* Template modal head (.modal-head / .modal-ic): icon tile + title + subtitle. */
 .pl-modal-head { display: flex; align-items: flex-start; gap: calc(14px * var(--pl-z)); }

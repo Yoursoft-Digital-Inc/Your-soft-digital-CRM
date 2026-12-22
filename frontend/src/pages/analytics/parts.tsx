@@ -20,14 +20,15 @@ export const money = (value: unknown) => compact(toNumber(value));
 
 /** Chart labels must be unique (they are React keys): first names, with a last initial when two clash. */
 export function uniqueLabels(names: string[]) {
-  const first = names.map((name) => String(name || "Unknown").trim().split(/\s+/)[0] || "Unknown");
-  return names.map((name, index) => {
-    const label = first[index];
-    if (first.filter((item) => item === label).length < 2) return label;
-    const last = String(name || "").trim().split(/\s+/).slice(1).join(" ");
-    const withInitial = last ? `${label} ${last[0]}.` : label;
-    const sameSoFar = names.slice(0, index).filter((_, i) => first[i] === label).length;
-    return sameSoFar ? `${withInitial} ${sameSoFar + 1}` : withInitial;
+  // Shortest label that still tells people apart: the first name when it is
+  // unique, otherwise the full name (so "QA Fa Inv2" and "QA Fa Inv3" stay
+  // distinct instead of both becoming "QA F."), numbered only if even that repeats.
+  const full = names.map((name) => String(name || "Unknown").trim().replace(/\s+/g, " ") || "Unknown");
+  const first = full.map((name) => name.split(" ")[0]);
+  return full.map((name, index) => {
+    if (first.filter((item) => item === first[index]).length < 2) return first[index];
+    const sameSoFar = full.slice(0, index).filter((item) => item === name).length;
+    return sameSoFar ? `${name} ${sameSoFar + 1}` : name;
   });
 }
 

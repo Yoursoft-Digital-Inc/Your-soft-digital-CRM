@@ -120,9 +120,27 @@ export function AppRail() {
       indicator.style.opacity = "1";
       indicator.style.translate = `${item.offsetLeft}px ${item.offsetTop}px`;
       // Phone dock with more groups than fit: keep the active one in view.
+      // Scroll only when the active group is cut off, and land on whole icons
+      // (never leave the first visible icon half hidden).
       if (body.scrollWidth > body.clientWidth + 1) {
-        const left = item.offsetLeft - (body.clientWidth - item.offsetWidth) / 2;
-        body.scrollTo({ left: Math.max(0, left), behavior: "auto" });
+        const start = body.scrollLeft;
+        const end = start + body.clientWidth;
+        const itemStart = item.offsetLeft;
+        const itemEnd = item.offsetLeft + item.offsetWidth;
+        if (itemStart < start || itemEnd > end) {
+          const items = Array.from(body.querySelectorAll<HTMLElement>("[data-group]"));
+          // Smallest whole-item scroll position that shows the active group fully.
+          const target = items
+            .map((el) => el.offsetLeft)
+            .filter((left) => left <= itemStart && left + body.clientWidth >= itemEnd)
+            .sort((a, b) => a - b)[0];
+          body.scrollTo({ left: Math.max(0, target ?? itemStart), behavior: "auto" });
+        } else if (start > 0) {
+          // Snap a half-scrolled dock back to the nearest whole icon.
+          const items = Array.from(body.querySelectorAll<HTMLElement>("[data-group]"));
+          const snap = items.map((el) => el.offsetLeft).filter((left) => left <= start).pop() ?? 0;
+          if (snap !== start && snap + body.clientWidth >= itemEnd) body.scrollTo({ left: snap, behavior: "auto" });
+        }
       }
     };
 

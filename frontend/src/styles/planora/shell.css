@@ -1059,14 +1059,16 @@
 
 /* Template modal motion (shell.css .modal → modalIn / modalOut) for every Radix
    dialog: springs up from below on open, drops away quickly on close. The
-   keyframes keep the centring translate the dialog is positioned with. */
+   motion uses the individual translate/scale properties, which add to the
+   dialog's own transform, so centred dialogs stay centred and phone bottom
+   sheets (translate-x-0 translate-y-0, bottom-0) stay on screen. */
 @keyframes pl-dialog-in {
-  from { opacity: 0; transform: translate(-50%, -50%) translateY(24px) scale(0.95); }
-  to { opacity: 1; transform: translate(-50%, -50%); }
+  from { opacity: 0; translate: 0 24px; scale: 0.95; }
+  to { opacity: 1; translate: 0 0; scale: 1; }
 }
 @keyframes pl-dialog-out {
-  from { opacity: 1; transform: translate(-50%, -50%); }
-  to { opacity: 0; transform: translate(-50%, -50%) translateY(14px) scale(0.97); }
+  from { opacity: 1; translate: 0 0; scale: 1; }
+  to { opacity: 0; translate: 0 14px; scale: 0.97; }
 }
 .pl-dialog[data-state="open"] { animation: pl-dialog-in 0.5s var(--pl-spring) both; }
 .pl-dialog[data-state="closed"] { animation: pl-dialog-out 0.22s cubic-bezier(0.55, 0, 0.75, 0.2) both; }

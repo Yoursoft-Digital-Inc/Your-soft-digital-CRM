@@ -1448,7 +1448,8 @@ export const LeadFormDialog = ({
         className={cn(
           "zf-dialog zf-scope overflow-hidden p-0",
           isMobile
-            ? "max-h-[92dvh] w-[calc(100vw-16px)] max-w-none rounded-t-[24px] rounded-b-none border-none p-0 sm:max-w-none"
+            ? // Phone bottom sheet: anchored to the bottom edge and scrollable, with the footer stuck to its bottom.
+              "bottom-0 left-0 top-auto max-h-[92dvh] w-full max-w-none translate-x-0 translate-y-0 overflow-y-auto overscroll-contain rounded-t-[24px] rounded-b-none border-none p-0 sm:max-w-none"
             : "sm:max-w-[1140px] max-h-[92dvh]"
         )}
       >
@@ -2524,7 +2525,7 @@ export const LeadFormDialog = ({
             </TabsContent>
           </Tabs>
 
-          <DialogFooter className={cn("zf-footer", isMobile && "sticky bottom-0 border-t")}>
+          <DialogFooter className={cn("zf-footer", isMobile && "sticky bottom-0 z-10 flex-row border-t pb-[max(12px,env(safe-area-inset-bottom))]")}>
             <Button type="button" variant="outline" onClick={onClose} className="zf-btn zf-btn-secondary">
               Cancel
             </Button>

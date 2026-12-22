@@ -36,6 +36,29 @@ html.dark {
   --zf-focus-ring: 0 0 0 3px rgba(120, 140, 255, 0.22);
 }
 
+/* Inside the Planora template scope (.pl-tpl) --card, --line-2, --soft … are
+   plain colours, not HSL triplets, so the hsl(var(--card)) tokens above (and
+   their copy in index.css) resolve to invalid values there and form inputs
+   lose their fill and outline. Re-point the tokens at the template colours.
+   :root raises the specificity above the index.css rule. */
+:root .pl-tpl .zf-scope,
+:root .pl-tpl .zf-dialog,
+:root .pl-tpl.zf-scope,
+:root .pl-tpl.zf-dialog {
+  --zf-bg: var(--card);
+  --zf-bg-tint: var(--soft);
+  --zf-ink: var(--ink);
+  --zf-ink-soft: var(--ink-2);
+  --zf-muted: var(--muted);
+  --zf-line: var(--line-2);
+  --zf-line-soft: var(--line);
+  --zf-blue: var(--accent-text, var(--accent));
+  --zf-violet: var(--accent);
+  --zf-chip: var(--accent-soft);
+  --zf-gradient: linear-gradient(90deg, var(--accent), var(--accent-2, var(--accent)));
+  --zf-focus-ring: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
 /* ---------- Dialog shell ---------- */
 .zf-dialog {
   border: 0 !important;

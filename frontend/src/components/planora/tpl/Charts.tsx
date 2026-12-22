@@ -363,17 +363,36 @@ export function DivergingBars({ data, height = 220, format = (v) => v }: any) {
 export function Bars({ data, height = 200, color = 'var(--accent)', format = (v) => v, highlight }: any) {
   const [hover, setHover] = useState(null)
   const max = niceMax(Math.max(...data.map((d) => d.v)))
+  // Value axis: 0, half and the rounded top, so bar heights can be read.
+  const ticks = [max, max / 2, 0]
   return (
-    <div className="bars" style={{ height }} onMouseLeave={() => setHover(null)}>
-      {data.map((d, i) => (
-        <div key={d.label} className={cx('bars-col', hover != null && hover !== i && 'dim', (highlight ?? data.length - 1) === i && 'hl')} onMouseEnter={() => setHover(i)} style={{ '--i': i }}>
-          <span className="bars-track">
-            <i style={{ height: `${(d.v / max) * 100}%`, background: d.color ?? color }} />
-            {hover === i ? <em className="bars-tip">{format(d.v)}</em> : null}
-          </span>
-          <small>{d.label}</small>
-        </div>
-      ))}
+    <div className="bars-wrap" style={{ height }}>
+      <div className="bars-axis" aria-hidden="true">
+        <span className="bars-axis-track">
+          {ticks.map((t, i) => (
+            <small key={i} style={{ bottom: `${(t / max) * 100}%` }}>
+              {format(t)}
+            </small>
+          ))}
+          <small className="bars-axis-size">{format(max)}</small>
+        </span>
+        <small className="bars-axis-x">&nbsp;</small>
+      </div>
+      <div className="bars" onMouseLeave={() => setHover(null)}>
+        {data.map((d, i) => (
+          <div key={d.label} className={cx('bars-col', hover != null && hover !== i && 'dim', (highlight ?? data.length - 1) === i && 'hl')} onMouseEnter={() => setHover(i)} style={{ '--i': i }}>
+            <span className="bars-track" aria-label={`${d.label}: ${format(d.v)}`}>
+              {ticks.map((t, ti) => (
+                <b key={ti} className="bars-grid" style={{ bottom: `${(t / max) * 100}%` }} />
+              ))}
+              <i style={{ height: `${(d.v / max) * 100}%`, background: d.color ?? color }} />
+              {hover !== i ? <span className="bars-val" style={{ bottom: `${(d.v / max) * 100}%` }}>{format(d.v)}</span> : null}
+              {hover === i ? <em className="bars-tip">{format(d.v)}</em> : null}
+            </span>
+            <small>{d.label}</small>
+          </div>
+        ))}
+      </div>
     </div>
   )
 }

@@ -271,6 +271,8 @@ const EmployeeDirectoryCard = ({
     ? format(employee.joinDate, 'MMM d, yyyy')
     : '—';
   const hue = hueFrom(fullName);
+  // A photo that cannot be loaded falls back to the initials avatar.
+  const [failedAvatar, setFailedAvatar] = React.useState<string | null>(null);
   return (
     <Card
       as="article"
@@ -281,9 +283,9 @@ const EmployeeDirectoryCard = ({
     >
       <span className="co-band" aria-hidden="true" />
       <div className="co-top rv" style={{ '--i': 0 } as React.CSSProperties}>
-        {employee.avatar ? (
+        {employee.avatar && failedAvatar !== employee.avatar ? (
           <span className="avatar tm-emp-photo">
-            <img src={employee.avatar} alt={fullName} />
+            <img src={employee.avatar} alt={fullName} onError={() => setFailedAvatar(employee.avatar || null)} />
           </span>
         ) : (
           <Avatar name={fullName} hue={hue} size={50} online={employee.status === 'active'} />
@@ -313,7 +315,7 @@ const EmployeeDirectoryCard = ({
         <li title={employee.email}><Icon name="mail" size={14} /><span>{employee.email || 'No email'}</span></li>
         <li title={employee.phone}><Icon name="phone" size={14} /><span>{employee.phone || 'No phone'}</span></li>
       </ul>
-      <dl className="co-stats rv" style={{ '--i': 3 } as React.CSSProperties}>
+      <dl className="co-stats co-stats-2 rv" style={{ '--i': 3 } as React.CSSProperties}>
         <div><dt>Joined</dt><dd>{joined}</dd></div>
         <div><dt>Type</dt><dd>{employment?.label || '—'}</dd></div>
       </dl>
@@ -378,13 +380,13 @@ const EmployeeOverviewRail = ({
                 key={department.id}
                 type="button"
                 className="tm-dept-row"
-                aria-label={`${department.name} ${count} employees`}
+                aria-label={`${department.name} ${count} ${count === 1 ? 'employee' : 'employees'}`}
                 onClick={() => onSelectDepartment(department.id)}
                 style={{ '--dc': DEPARTMENT_TONES[index % DEPARTMENT_TONES.length] } as React.CSSProperties}
               >
                 <span className="tm-dept-ic"><Icon name="briefcase" size={15} /></span>
                 <span className="tm-dept-name">{department.name}</span>
-                <em>{count} employees</em>
+                <em>{count} {count === 1 ? 'employee' : 'employees'}</em>
                 <Icon name="chevRight" size={14} />
               </button>
             );

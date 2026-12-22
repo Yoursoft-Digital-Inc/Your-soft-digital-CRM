@@ -29,7 +29,7 @@ import {
 } from '@/components/ui/sheet';
 import { useIsMobile } from '@/hooks/useIsMobile';
 import { Department } from './types';
-import { formatCurrency, getInitials } from './utils';
+import { formatCurrency, getDepartmentBadge, getDepartmentBadgeInk, getInitials } from './utils';
 
 interface DepartmentCardProps {
   department: Department;
@@ -116,11 +116,12 @@ export const DepartmentCard: React.FC<DepartmentCardProps> = ({
               className="w-12 h-12 rounded-md flex items-center justify-center"
               style={{ backgroundColor: `${department.color}20` }}
             >
-              <span 
-                className="text-lg font-bold"
-                style={{ color: department.color }}
+              <span
+                className="text-sm font-extrabold"
+                style={{ color: getDepartmentBadgeInk(department.color) }}
+                title={department.code}
               >
-                {department.code}
+                {getDepartmentBadge(department.code, department.name)}
               </span>
             </div>
             <div>

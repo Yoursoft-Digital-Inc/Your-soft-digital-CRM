@@ -1220,3 +1220,13 @@
 /* Long GPS status chip in the strip head wraps instead of clipping. */
 .pl-tpl .tm-strip-card .card-actions { min-width: 0; max-width: 100%; }
 .pl-tpl .tm-strip-card .card-actions .chip { white-space: normal; height: auto; min-height: 28px; padding-block: 5px; line-height: 1.35; max-width: 100%; overflow: visible; text-overflow: clip; }
+
+/* Departments: the four KPI cards sit in a 2×2 grid beside the overview
+   card so the row has no empty band under them (wide screens only). */
+@media (min-width: 1025px) {
+  .pl-tpl .tm-summary-stats > .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    height: 100%;
+  }
+}

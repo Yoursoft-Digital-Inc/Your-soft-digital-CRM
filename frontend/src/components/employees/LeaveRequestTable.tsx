@@ -135,7 +135,7 @@ export const LeaveRequestTable: React.FC<LeaveRequestTableProps> = ({
                   </Badge>
                 </TableCell>
                 <TableCell>
-                  <div className="flex items-center gap-1.5 text-slate-200">
+                  <div className="flex items-center gap-1.5 text-ink-2">
                     <Calendar className="w-4 h-4 text-muted-foreground" />
                     <span>
                       {format(new Date(request.startDate), 'MMM d')} -{' '}

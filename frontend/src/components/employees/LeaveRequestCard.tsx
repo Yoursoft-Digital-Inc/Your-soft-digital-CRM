@@ -222,7 +222,7 @@ export const LeaveRequestCard: React.FC<LeaveRequestCardProps> = ({
         {/* Reason */}
         <div className="mb-4">
           <p className="text-sm text-ink-2 line-clamp-2">
-            <span className="font-medium text-slate-200">Reason: </span>
+            <span className="font-medium text-ink-2">Reason: </span>
             {request.reason}
           </p>
         </div>

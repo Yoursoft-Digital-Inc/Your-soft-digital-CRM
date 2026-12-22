@@ -173,6 +173,19 @@ export const calculateLeaveBalance = (
   return Math.max(0, total - used - pending);
 };
 
+/** Two-letter badge for a department tile ("ADMIN" → "AD", "Sales" → "SA"),
+ * so the code always fits its square. */
+export const getDepartmentBadge = (code?: string | null, name?: string | null): string => {
+  const source = (code || name || '').trim();
+  const words = source.split(/[^A-Za-z0-9]+/).filter(Boolean);
+  const letters = words.length > 1 ? words[0][0] + words[1][0] : (words[0] || '').slice(0, 2);
+  return letters.toUpperCase() || '—';
+};
+
+/** Department colour darkened enough to read on its own light tint. */
+export const getDepartmentBadgeInk = (color?: string | null): string =>
+  `color-mix(in srgb, ${color || 'currentColor'} 62%, #0f172a)`;
+
 export const getInitials = (firstName: string, lastName: string): string => {
   return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase();
 };

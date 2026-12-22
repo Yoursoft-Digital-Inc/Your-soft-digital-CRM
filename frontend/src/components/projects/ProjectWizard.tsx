@@ -177,8 +177,9 @@ export function ProjectWizard({ editId, templateId }: { editId?: string; templat
             </div>
           </CardHeader>
           <CardContent>
+            {/* Phones: the steps scroll sideways on one line instead of squeezing five labels into 350px. */}
             <div
-              className="grid gap-2"
+              className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 sm:mx-0 sm:grid sm:overflow-visible sm:px-0 sm:pb-0"
               style={{ gridTemplateColumns: `repeat(${Math.max(visibleSteps.length, 1)}, minmax(0, 1fr))` }}
             >
               {visibleSteps.map((step, index) => {
@@ -190,8 +191,9 @@ export function ProjectWizard({ editId, templateId }: { editId?: string; templat
                     key={step.id}
                     type="button"
                     onClick={() => void goToStep(step.id)}
+                    aria-current={isActive ? "step" : undefined}
                     className={cn(
-                      "rounded-md border px-2 py-2 text-left transition-colors",
+                      "shrink-0 rounded-md border px-2 py-2 text-left transition-colors sm:shrink",
                       isActive && "border-primary bg-primary/5",
                       isCompleted && "border-emerald-200 bg-emerald-50",
                       !isActive && !isCompleted && "border-[rgba(15,23,42,0.08)] bg-card hover:bg-slate-50",
@@ -200,7 +202,7 @@ export function ProjectWizard({ editId, templateId }: { editId?: string; templat
                     <div className="mb-1 flex items-center gap-2 text-xs">
                       <span
                         className={cn(
-                          "inline-flex h-5 w-5 items-center justify-center rounded-full border text-[10px] font-semibold",
+                          "inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[10px] font-semibold",
                           isActive && "border-primary bg-primary text-primary-foreground",
                           isCompleted && "border-emerald-600 bg-emerald-600 text-white",
                           !isActive && !isCompleted && "border-slate-300 text-slate-500",
@@ -208,7 +210,7 @@ export function ProjectWizard({ editId, templateId }: { editId?: string; templat
                       >
                         {isCompleted ? <Check className="h-3 w-3" /> : index + 1}
                       </span>
-                      <span className={cn("font-semibold", isActive ? "text-foreground" : "text-ink-2")}>{step.title}</span>
+                      <span className={cn("whitespace-nowrap font-semibold sm:whitespace-normal", isActive ? "text-foreground" : "text-ink-2")}>{step.title}</span>
                     </div>
                     <p className="hidden text-[11px] text-muted-foreground md:block">{step.description}</p>
                   </button>
@@ -220,7 +222,8 @@ export function ProjectWizard({ editId, templateId }: { editId?: string; templat
 
         <div>{activeStep ? renderStep(activeStep.id) : null}</div>
 
-        <div className="sticky bottom-0 z-20 rounded-md border border-[rgba(15,23,42,0.08)] bg-white/95 px-3 py-3 backdrop-blur">
+        {/* Below 861px the navigation dock floats at the bottom of the screen: keep the actions above it. */}
+        <div className="sticky bottom-0 z-20 rounded-md border border-[rgba(15,23,42,0.08)] bg-white/95 px-3 py-3 backdrop-blur max-[860px]:bottom-[calc(max(12px,env(safe-area-inset-bottom))+80px)]">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
             <span>Local auto-save: {formatSavedAt(lastLocalSaveAt)}</span>
             <span>Server draft sync: {formatSavedAt(lastRemoteSaveAt)}</span>

@@ -357,7 +357,7 @@ export const EmployeeDetailPanel: React.FC<EmployeeDetailPanelProps> = ({
                         </h3>
                         <div className=" from-amber-50 to-amber-100/50 rounded-md p-4">
                           <div className="flex items-center justify-between mb-2">
-                            <span className="text-slate-200">Overall Rating</span>
+                            <span className="text-ink-2">Overall Rating</span>
                             <div className="flex items-center gap-1">
                               <Star className="w-5 h-5 text-amber-400 fill-amber-400" />
                               <span className="text-xl font-bold text-foreground">
@@ -433,7 +433,7 @@ export const EmployeeDetailPanel: React.FC<EmployeeDetailPanelProps> = ({
                         <p className="text-sm text-ink-2 mb-1">
                           {employee.emergencyContact.relationship}
                         </p>
-                        <div className="flex items-center gap-2 text-slate-200">
+                        <div className="flex items-center gap-2 text-ink-2">
                           <Phone className="w-4 h-4 text-muted-foreground" />
                           <span>{employee.emergencyContact.phone}</span>
                         </div>

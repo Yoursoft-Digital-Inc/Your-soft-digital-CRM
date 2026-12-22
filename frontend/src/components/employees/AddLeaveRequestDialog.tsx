@@ -209,7 +209,7 @@ export const AddLeaveRequestDialog: React.FC<AddLeaveRequestDialogProps> = ({
             {totalDays > 0 && (
               <div className="bg-primary/10 rounded-md p-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-200">Total Duration</span>
+                  <span className="text-ink-2">Total Duration</span>
                   <span className="text-xl font-bold text-primary">
                     {totalDays} business day{totalDays !== 1 ? 's' : ''}
                   </span>

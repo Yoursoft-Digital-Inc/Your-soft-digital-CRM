@@ -158,6 +158,9 @@ const TONE_COLOR: Record<string, string> = {
 };
 
 /** Template stat tile (icon, label, value, note). */
+const liveInvoiceStatusIsPaid = (invoice: unknown) =>
+  readText((invoice as { status?: unknown } | null | undefined)?.status).toUpperCase() === "PAID";
+
 function StatCard({
   label,
   value,
@@ -525,7 +528,12 @@ export default function ProjectDetailPage() {
   const liveInvoiceTaxAmount = toNumber(liveInvoice?.taxAmount);
   const liveInvoiceTotal = toNumber(liveInvoice?.total);
   const liveInvoiceAmountPaid = toNumber(liveInvoice?.amountPaid);
-  const liveInvoiceAmountDue = toNumber(liveInvoice?.amountDue);
+  // A paid invoice has nothing due: never fall back to the total when amountDue is 0.
+  const liveInvoiceAmountDue = liveInvoiceStatusIsPaid(liveInvoice)
+    ? 0
+    : liveInvoice?.amountDue != null
+      ? toNumber(liveInvoice.amountDue)
+      : Math.max(0, toNumber(liveInvoice?.total) - toNumber(liveInvoice?.amountPaid));
   const liveInvoiceTaxRate = toNumber(liveInvoice?.taxRate ?? project.quote?.taxRate);
   const isCompletedJob = readText(project.status).toUpperCase() === "COMPLETED" || Boolean(project.isCompleted);
   const billingSearchText = buildProjectBillingSearchText(project, liveInvoiceItems);
@@ -893,7 +901,7 @@ export default function ProjectDetailPage() {
                       </div>
                       <div>
                         <span>Amount Due</span>
-                        <strong>{formatCurrency(liveInvoiceAmountDue || liveInvoiceTotal, currencyCode)}</strong>
+                        <strong>{formatCurrency(liveInvoiceAmountDue, currencyCode)}</strong>
                       </div>
                     </div>
                   </div>

@@ -850,3 +850,13 @@
 .pricing-toggle-btn:not(.pricing-toggle-active) { color: #4b5563; }
 .pricing-popular-badge, .pricing-th-popular-badge { background-color: #15803d; }
 .pricing-cta-text p { color: #fff; }
+
+/* Two-column widths: the third plan is centred under the first two instead
+   of sitting alone in the left half. */
+@media (min-width: 769px) and (max-width: 1280px) {
+  .pricing-cards-grid > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc(50% - 12px);
+  }
+}

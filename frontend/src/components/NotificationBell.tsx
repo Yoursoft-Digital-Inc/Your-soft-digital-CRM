@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ago } from "@/components/planora/tpl/format";
 import { AnimatePresence, motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import {
@@ -99,24 +100,10 @@ const notificationTypeConfig: Record<
   },
 };
 
+/** Same wording as the dashboard Notifications card ("2h ago", "Yesterday", "3d ago"). */
 function formatRelativeTime(timestamp: string): string {
   const date = new Date(timestamp).getTime();
-
-  if (Number.isNaN(date)) {
-    return "";
-  }
-
-  const diffSeconds = Math.floor((Date.now() - date) / 1000);
-
-  if (diffSeconds < 60) return "Just now";
-  if (diffSeconds < 3600) return `${Math.floor(diffSeconds / 60)}m ago`;
-  if (diffSeconds < 86400) return `${Math.floor(diffSeconds / 3600)}h ago`;
-  if (diffSeconds < 172800) return "Yesterday";
-
-  return new Date(timestamp).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-  });
+  return Number.isNaN(date) ? "" : ago(date);
 }
 
 function normalizeNotification(notification: NotificationEntity): BellNotification {
@@ -250,7 +237,7 @@ export function NotificationBell({
         {unreadCount > 0 && (
           <span
             className={cn(
-              "absolute -top-1.5 -right-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-white bg-[#FF7B36] px-1 text-[9px] font-bold leading-none text-white",
+              "absolute -top-1.5 -right-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-white bg-[#c2410c] px-1 text-[10px] font-bold leading-none text-white",
               badgeClassName,
             )}
           >

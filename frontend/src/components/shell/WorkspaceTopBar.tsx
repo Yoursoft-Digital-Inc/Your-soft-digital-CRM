@@ -16,6 +16,7 @@ import {
   Search,
   Settings,
   SlidersHorizontal,
+  Sparkles,
   Sun,
   Zap,
   type LucideIcon,
@@ -32,6 +33,7 @@ import { fromDemoPath } from "./navigation";
 import { useWorkspaceNavigation } from "./WorkspaceNavigation";
 import type { NavItem } from "./navigation";
 import { prefetchProps } from "@/lib/route-prefetch";
+import { openAiShortcutPanel } from "@/lib/app-shortcuts";
 
 interface WorkspaceTopBarProps {
   onOpenSearch: () => void;
@@ -115,6 +117,10 @@ function GroupTabs() {
     </nav>
   );
 }
+
+/** The palette opens with ⌘K on Apple devices and Ctrl K elsewhere (the hint is hidden on touch screens in CSS). */
+const SHORTCUT_HINT =
+  typeof navigator !== "undefined" && /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent) ? "⌘K" : "Ctrl K";
 
 /** Space the search bar needs (template flex-basis) plus the gaps around it. */
 const SEARCH_RESERVE = 240 + 14 * 2 + 20;
@@ -239,12 +245,18 @@ export function WorkspaceTopBar({ onOpenSearch, onCreate, onSave, onExport }: Wo
       >
         <Search size={18} aria-hidden />
         <span className="pl-searchbar-text">{copy.placeholder || "Search or type a command…"}</span>
-        <span className="pl-kbd">⌘K</span>
+        <span className="pl-kbd">{SHORTCUT_HINT}</span>
       </button>
 
       <div className="pl-top-actions">
         <ThemeSwitch />
         {isDemoPath(location.pathname) ? <DemoNotificationBell buttonClassName="pl-bell" /> : <NotificationBell buttonClassName="pl-bell" />}
+        {/* Phones and portrait tablets: the assistant lives here instead of a floating button over the page. */}
+        {demo ? null : (
+          <button type="button" className="pl-icon-btn is-ai" onClick={openAiShortcutPanel} aria-label="Open Zodo AI assistant" title="Zodo AI" style={{ "--i": 1 } as React.CSSProperties}>
+            <Sparkles size={20} strokeWidth={1.9} aria-hidden />
+          </button>
+        )}
         <Link to={hrefFor("/settings")} className="pl-icon-btn is-gear" aria-label="Settings" style={{ "--i": 2 } as React.CSSProperties}>
           <Settings size={22} strokeWidth={1.9} aria-hidden />
         </Link>

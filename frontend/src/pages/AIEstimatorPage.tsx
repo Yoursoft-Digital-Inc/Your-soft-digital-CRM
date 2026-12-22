@@ -112,13 +112,13 @@ export default function AIEstimatorPage() {
             >
               <div className="flex items-center gap-3 px-2 text-muted-foreground">
                 <MapPin className="h-5 w-5 text-brand-cyan" />
-                <span className="hidden text-xs font-bold uppercase tracking-[0.22em] md:inline">Property address</span>
+                <span className="hidden text-xs font-bold uppercase tracking-[0.22em] 2xl:inline">Property address</span>
               </div>
               <Input
                 value={addressInput}
                 onChange={(event) => setAddressInput(event.target.value)}
                 placeholder="Enter property address"
-                className="h-12 flex-1 rounded-full border-transparent bg-muted/60 px-5 text-sm"
+                className="h-12 shrink-0 rounded-full min-w-0 md:flex-1 md:shrink border-transparent bg-muted/60 px-5 text-sm"
               />
               <Button type="submit" size="xl" variant="accent">
                 Generate Estimate

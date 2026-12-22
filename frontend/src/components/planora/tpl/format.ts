@@ -112,15 +112,16 @@ export const dateShort = (ts) => {
   return `${d.getDate()} ${MONTHS[d.getMonth()]}`
 }
 
-/** "3m ago", "2h ago", "Yesterday", "4 May" */
+/** "3m ago", "2h ago", "Yesterday", "4 May". Whole elapsed units (floored),
+ *  so the same moment reads the same everywhere (dashboard and bell). */
 export const ago = (ts, now = Date.now()) => {
-  const s = Math.max(0, Math.round((now - ts) / 1000))
+  const s = Math.max(0, Math.floor((now - ts) / 1000))
   if (s < 45) return 'Just now'
-  const m = Math.round(s / 60)
+  const m = Math.max(1, Math.floor(s / 60))
   if (m < 60) return `${m}m ago`
-  const h = Math.round(m / 60)
+  const h = Math.floor(m / 60)
   if (h < 24) return `${h}h ago`
-  const d = Math.round(h / 24)
+  const d = Math.floor(h / 24)
   if (d === 1) return 'Yesterday'
   if (d < 7) return `${d}d ago`
   return dateShort(ts)

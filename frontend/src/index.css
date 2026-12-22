@@ -1444,13 +1444,28 @@ html.dark .crm-title-accent {
 /* ── Touch target minimum ── */
 @media (max-width: 1024px) {
 
-  button:not([role="switch"]):not(.touch-exempt),
+  button:not([role="switch"]):not([role="checkbox"]):not([role="radio"]):not(.touch-exempt),
   a:not(.touch-exempt),
-  [role="button"]:not([role="switch"]):not(.touch-exempt),
-  input[type="checkbox"],
-  input[type="radio"] {
+  [role="button"]:not([role="switch"]):not(.touch-exempt) {
     min-height: 44px;
     min-width: 44px;
+  }
+
+  /* Checkboxes and radios keep their drawn size (a 44px box looked broken in
+     tables and lists); an invisible ring around them gives the 44px hit area. */
+  button[role="checkbox"]:not(.touch-exempt),
+  button[role="radio"]:not(.touch-exempt) {
+    position: relative;
+  }
+  button[role="checkbox"]:not(.touch-exempt)::after,
+  button[role="radio"]:not(.touch-exempt)::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 44px;
+    height: 44px;
+    transform: translate(-50%, -50%);
   }
 
   /* Exempt icon-only buttons, switches, and small badges that handle their own sizing */

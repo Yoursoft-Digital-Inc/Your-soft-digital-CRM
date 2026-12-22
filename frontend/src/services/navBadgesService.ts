@@ -2,7 +2,7 @@
 // aggregate `/nav/badges` endpoint, so the counts come from the same list
 // endpoints the old sidebar called. One failing (or forbidden) source leaves
 // its badge out instead of failing the rest.
-import { getSharedTaskList, type TaskEntity } from "@/features/tasks/services/tasks-service";
+import { getAllTasks, type TaskEntity } from "@/features/tasks/services/tasks-service";
 import { getNotificationCounts } from "@/features/notifications";
 import { getEmails } from "@/features/emails/services/emails-service";
 import { getTicketStats } from "@/services/supportTicketsService";
@@ -13,6 +13,7 @@ import { getConversations } from "@/features/chat";
 export type NavBadgeSource = "tasks" | "leads" | "emails" | "chat" | "support" | "notifications" | "leave";
 
 export interface NavBadges {
+  /** Overdue tasks (open tasks past their due date). */
   tasksPending?: number;
   leadsRecent?: boolean;
   emailsUnread?: number;
@@ -37,9 +38,16 @@ export const DEMO_NAV_BADGES: NavBadges = {
 
 const RECENT_LEAD_WINDOW_MS = 1000 * 60 * 60 * 24 * 3;
 
-function isPendingTask(task: TaskEntity): boolean {
+/**
+ * The Tasks badge counts overdue tasks, the same number as the Overdue card on
+ * the Tasks page. It used to count "not done" tasks within the first 200 only,
+ * a number shown nowhere else.
+ */
+function isOverdueTask(task: TaskEntity, now: number): boolean {
   const status = String(task.status || "").toUpperCase();
-  return status !== "DONE" && status !== "COMPLETED" && status !== "CANCELLED";
+  if (status === "DONE" || status === "COMPLETED" || status === "CANCELLED") return false;
+  const due = task.dueDate ? new Date(String(task.dueDate)).getTime() : NaN;
+  return Number.isFinite(due) && due < now;
 }
 
 function isRecentLead(lead: LeadEntity): boolean {
@@ -49,7 +57,10 @@ function isRecentLead(lead: LeadEntity): boolean {
 }
 
 const LOADERS: Record<NavBadgeSource, (options: NavBadgeOptions) => Promise<NavBadges>> = {
-  tasks: async () => ({ tasksPending: (await getSharedTaskList()).filter(isPendingTask).length }),
+  tasks: async () => {
+    const now = Date.now();
+    return { tasksPending: (await getAllTasks()).filter((task) => isOverdueTask(task, now)).length };
+  },
   leads: async () => ({
     leadsRecent: (await getLeads({ limit: 20, sortBy: "createdAt", sortOrder: "desc" })).some(isRecentLead),
   }),

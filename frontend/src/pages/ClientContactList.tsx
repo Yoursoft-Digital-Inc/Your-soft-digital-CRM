@@ -1,4 +1,5 @@
 // src/pages/ClientContactList.tsx
+import { formatPhoneDisplay } from "@/lib/phone-format";
 import { useEffect, useState, useMemo, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -403,7 +404,7 @@ const ContactRow = ({
                 </span>
               ) : null}
             </strong>
-            <small>{contact.contactEmail || contact.contactNo || contact.mobile || TYPE_HINT[contact.type] || "—"}</small>
+            <small>{contact.contactEmail || formatPhoneDisplay(contact.contactNo || contact.mobile) || TYPE_HINT[contact.type] || "—"}</small>
           </div>
         </div>
       </td>
@@ -438,7 +439,7 @@ const ContactRow = ({
         <td className="hide-md nowrap">
           {contact.contactNo || contact.mobile ? (
             <a href={`tel:${contact.contactNo || contact.mobile}`} onClick={(event) => event.stopPropagation()}>
-              {contact.contactNo || contact.mobile}
+              {formatPhoneDisplay(contact.contactNo || contact.mobile)}
             </a>
           ) : (
             <span className="lp-muted">—</span>
@@ -539,7 +540,7 @@ const ContactCard = ({
       </div>
       <div>
         <dt>Phone</dt>
-        <dd>{contact.contactNo || contact.mobile || "—"}</dd>
+        <dd>{formatPhoneDisplay(contact.contactNo || contact.mobile) || "—"}</dd>
       </div>
     </dl>
     <div className="co-foot rv" style={{ "--i": 4 } as React.CSSProperties}>
@@ -594,7 +595,7 @@ const MobileContactCard = ({
           disabled={!contact.contactNo}
         >
           <small>Call</small>
-          <span>{contact.contactNo || "-"}</span>
+          <span>{formatPhoneDisplay(contact.contactNo) || "-"}</span>
         </button>
         <button
           type="button"
@@ -693,7 +694,7 @@ const ContactDetailDrawer = ({
       </div>
       <div>
         <dt>Office phone</dt>
-        <dd>{contact.contactNo || "—"}</dd>
+        <dd>{formatPhoneDisplay(contact.contactNo) || "—"}</dd>
       </div>
       <div>
         <dt>Mobile</dt>
@@ -1834,7 +1835,7 @@ const ClientContactListPage = () => {
           <TplIcon name="download" size={17} /> <span className="plc-hide-sm">Export</span>
         </button>
         {canCreateContacts ? (
-          <button type="button" className="btn outline" disabled={isImporting} onClick={() => importInputRef.current?.click()}>
+          <button type="button" className="btn outline" disabled={isImporting} onClick={() => importInputRef.current?.click()} aria-label={isImporting ? "Importing contacts" : "Import contacts from CSV"} title="Import contacts from CSV">
             {isImporting ? <Loader2 size={16} className="animate-spin" /> : <TplIcon name="upload" size={17} />}{" "}
             <span className="plc-hide-sm">{isImporting ? "Importing..." : "Import"}</span>
           </button>

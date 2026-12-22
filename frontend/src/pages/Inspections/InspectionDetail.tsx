@@ -20,6 +20,7 @@ import {
     Sun,
     CloudLightning,
     Loader2,
+    Save,
 } from "lucide-react";
 import {
     deleteFile,
@@ -181,6 +182,9 @@ const SAVED_FIELD_LABELS: Record<string, string> = {
     chimneyCondition: "Chimney Condition",
     soffitFasciaCondition: "Soffit / Fascia Condition",
     dripEdgeCondition: "Drip Edge Condition",
+    chimneyPresent: "Chimney Present",
+    dripEdgePresent: "Drip Edge Present",
+    iceWaterShieldPresent: "Ice & Water Shield Present",
     stormDamageFound: "Storm Damage Found",
     windDamageDetails: "Wind Damage Details",
     hailDamageDetails: "Hail Damage Details",
@@ -224,6 +228,10 @@ const SAVED_FIELD_LABELS: Record<string, string> = {
     dumpsterOrdered: "Dumpster Ordered",
     dumpsterDeliveryDate: "Dumpster Delivery Date",
 };
+
+/** "iceWaterShieldPresent" → "Ice Water Shield Present": never show a raw key if a label is missing. */
+const humanizeFieldKey = (key: string) =>
+    key.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/^./, (c) => c.toUpperCase());
 
 const SAVED_TEXTAREA_FIELDS = new Set([
     "inspectorNotes",
@@ -854,7 +862,7 @@ const InspectionDetail = () => {
     const savedFieldEntries = SAVED_FIELD_KEYS
         .map((key) => ({
             key,
-            label: SAVED_FIELD_LABELS[key] || key,
+            label: SAVED_FIELD_LABELS[key] || humanizeFieldKey(key),
             value: formatSavedFieldValue(key, inspection[key]),
         }))
         .filter((entry) => entry.value);
@@ -873,17 +881,20 @@ const InspectionDetail = () => {
                     <Icon name="arrowLeft" size={17} />
                     Back
                 </button>
-                <button type="button" className="btn outline" onClick={() => void handleGeneratePdf()} disabled={reportGenerating}>
+                {/* Phones keep short labels: three bare icons did not say which one saves or completes. */}
+                <button type="button" className="btn outline" onClick={() => void handleGeneratePdf()} disabled={reportGenerating} aria-label="Generate PDF report" title="Generate PDF report">
                     {reportGenerating ? <Loader2 size={16} className="animate-spin" /> : <Icon name="file" size={17} />}
+                    <span className="sm:hidden">PDF</span>
                     <span className="hidden sm:inline">Generate PDF</span>
                 </button>
-                <button type="button" className="btn outline" onClick={() => handleSave(false)} disabled={saving}>
-                    {saving ? <Loader2 size={16} className="animate-spin" /> : <Icon name="download" size={17} />}
+                <button type="button" className="btn outline" onClick={() => handleSave(false)} disabled={saving} aria-label="Save draft" title="Save draft">
+                    {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={17} />}
+                    <span className="sm:hidden">Save</span>
                     <span className="hidden sm:inline">Save Draft</span>
                 </button>
-                <button type="button" className="btn accent" onClick={() => handleSave(true)} disabled={saving}>
+                <button type="button" className="btn accent" onClick={() => handleSave(true)} disabled={saving} aria-label="Complete inspection" title="Complete inspection">
                     <Icon name="checkCircle" size={17} />
-                    <span className="hidden sm:inline">Complete</span>
+                    <span>Complete</span>
                 </button>
             </>}
         >

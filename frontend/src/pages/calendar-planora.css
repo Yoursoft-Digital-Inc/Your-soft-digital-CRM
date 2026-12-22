@@ -705,3 +705,45 @@
 @media (min-width: 1280px) {
   .pl-tpl .cl > .ct-kpis { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
 }
+
+/* Side-by-side layout: the side column (today, this week, focus time,
+   calendars, suggestions) is as tall as the calendar card and scrolls inside
+   it, instead of running ~1,500px past the calendar and leaving an empty
+   column before Weekly Activity. height: 0 keeps it out of the row sizing. */
+@media (min-width: 1018px) {
+  .pl-tpl .cl-page {
+    align-items: stretch;
+  }
+  .pl-tpl .cl-page > .cl-side {
+    height: 0;
+    min-height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    align-content: start;
+    /* room for the cards' shadows inside the scroll box */
+    margin: -8px;
+    padding: 8px;
+    scrollbar-width: thin;
+  }
+}
+
+/* "+N" chip for overlapping events that don't fit a phone's time grid */
+.pl-tpl .cl-wmore {
+  position: absolute;
+  right: 4px;
+  z-index: 4;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--solid);
+  color: var(--on-solid);
+  font-size: 11px;
+  font-weight: 750;
+  box-shadow: 0 6px 14px -8px rgba(0, 0, 0, 0.5);
+}
+/* the time line never spills out of short blocks */
+.pl-tpl .cl-wev small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

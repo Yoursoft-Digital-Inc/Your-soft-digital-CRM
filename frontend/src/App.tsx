@@ -1,7 +1,7 @@
 import { GuidanceRoot } from "@/features/guidance/GuidanceRoot";
 // src/App.tsx
 
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -93,6 +93,7 @@ const ClientDetailPage = lazy(() => import("./pages/ClientDetail"));
 const CreateInvoice = lazy(() => import("./components/invoices/CreateInvoice"));
 const Index = lazy(() => import("./pages/Index"));
 const NotFound = lazy(() => import("./pages/NotFound"));
+const PublicPageChrome = lazy(() => import("./components/public-v2/PublicPageChrome"));
 const ProjectsPage = lazy(() => import("./pages/Projects"));
 const ProjectDetailPage = lazy(() => import("./pages/ProjectDetail"));
 const ClientListPage = lazy(() => import("./pages/ClientList"));
@@ -344,8 +345,10 @@ const AppRoutes = () => {
     isOnboardingRequired() &&
     !isDemoPath(location.pathname) &&
     !isPublicPath(location.pathname);
+  // The workspace frame (dock, top bar, AI assistant) is for signed-in users
+  // and the demo only; a signed-out visitor on /help or a 404 gets public chrome.
   const showPersistentSidebar = useMemo(
-    () => !isPublicPath(location.pathname),
+    () => !isPublicPath(location.pathname) && (isDemoPath(location.pathname) || Boolean(getAccessToken())),
     [location.pathname],
   );
   const demoMode = isDemoPath(location.pathname);
@@ -1382,6 +1385,10 @@ const AppRoutes = () => {
         >
           {routesContent}
         </WorkspaceShell>
+      ) : location.pathname === "/help" ? (
+        <Suspense fallback={null}>
+          <PublicPageChrome>{routesContent}</PublicPageChrome>
+        </Suspense>
       ) : (
         routesContent
       )}
@@ -1396,27 +1403,48 @@ const AppRoutes = () => {
         onToggleSidebar={toggleAppSidebar}
       />
       <SessionTakeoverGuard />
-      <GlobalAiFloatingButton />
+      <GlobalAiFloatingButton enabled={showPersistentSidebar && !demoMode} />
     </>
+  );
+};
+
+/**
+ * The marketing site and customer-facing links are designed light only. A
+ * workspace theme of Dark or System (on a dark OS) used to switch their text
+ * to dark-theme colours on the light page, so those routes force light; the
+ * saved workspace theme is untouched.
+ */
+const RoutedThemeProvider = ({ children }: { children: ReactNode }) => {
+  const { pathname } = useLocation();
+  return (
+    <ThemeProvider
+      attribute="class"
+      defaultTheme="light"
+      enableSystem
+      storageKey={WORKSPACE_THEME_STORAGE_KEY}
+      forcedTheme={isPublicPath(pathname) ? "light" : undefined}
+    >
+      {children}
+    </ThemeProvider>
   );
 };
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <ThemeProvider attribute="class" defaultTheme="light" enableSystem storageKey={WORKSPACE_THEME_STORAGE_KEY}>
-      <TooltipProvider>
-        <Toaster />
-        <Sonner />
-        <BrowserRouter>
+    <BrowserRouter>
+      <RoutedThemeProvider>
+        <TooltipProvider>
+          <Toaster />
+          <Sonner />
             <WorkspaceBrandingProvider>
               <CopilotContextProvider>
                 <WorkspaceThemeSync />
                 <NotificationProvider><AppRoutes /></NotificationProvider>
               </CopilotContextProvider>
             </WorkspaceBrandingProvider>
-        </BrowserRouter>
-      </TooltipProvider>
-    </ThemeProvider>
+        </TooltipProvider>
+      </RoutedThemeProvider>
+    </BrowserRouter>
   </QueryClientProvider>
 );
 

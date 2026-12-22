@@ -138,7 +138,9 @@
   background: color-mix(in srgb, var(--soft) 70%, var(--card));
 }
 .pl-tpl .cl-mc.out .cl-num {
-  color: var(--faint);
+  /* other-month days still carry events: keep the number readable (>3:1) */
+  color: var(--muted);
+  opacity: 0.85;
 }
 .pl-tpl .cl-mc.on {
   background: color-mix(in srgb, var(--accent) 6%, var(--card));

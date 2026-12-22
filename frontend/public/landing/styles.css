@@ -5713,3 +5713,62 @@ img.clock {
     -webkit-line-clamp: 2;
   }
 }
+
+/* Laptop / landscape-tablet footer (UI-091): the 550px headline and the link
+   columns no longer fit side by side with the 160px desktop margins, so the
+   headline ran through "About Us" / "Contact" and arrows wrapped onto their
+   own line. Let the headline shrink and keep each link on one line.
+   `body .static-landing-page` outranks the page-specific !important rules. */
+@media (min-width: 769px) and (max-width: 1365px) {
+  body .static-landing-page .footer-top,
+  .footer-top {
+    margin: 0 clamp(0px, 4vw, 60px) 40px !important;
+    max-width: none !important;
+    gap: 40px !important;
+  }
+
+  body .static-landing-page .footer-brand,
+  .footer-brand {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: none !important;
+  }
+
+  body .static-landing-page .footer-heading,
+  .footer-heading {
+    width: auto !important;
+    max-width: 520px !important;
+    font-size: clamp(34px, 3.8vw, 48px) !important;
+  }
+
+  body .static-landing-page .footer-nav,
+  .footer-nav {
+    flex: 0 0 auto;
+    gap: 40px !important;
+  }
+
+  body .static-landing-page .footer-col a,
+  .footer-col a {
+    white-space: nowrap;
+  }
+}
+
+/* Mobile menu industry list (narrow left column): labels wrap onto two lines
+   and the "Coming soon" badge sits under the name, instead of every label
+   being cut to "Real Estate …". */
+@media (max-width: 480px) {
+  .mobile-nav-tab-item span {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    text-align: left;
+  }
+  .mobile-nav-tab-item .mobile-coming-soon {
+    display: flex;
+    margin: 3px 0 0;
+    padding: 2px 6px;
+    font-size: 9px;
+  }
+}

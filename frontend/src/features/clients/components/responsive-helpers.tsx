@@ -87,12 +87,16 @@ export function SwipeActionCard({
 
   return (
     <div className={cn("relative overflow-hidden rounded-2xl", className)}>
-      <div className="absolute inset-0 flex items-center justify-between px-4">
-        <div className="flex items-center gap-2 rounded-full bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-white shadow-sm">
+      {/* The actions only show while the card is being swiped, so a dimmed (paused/archived) card never shows them through. */}
+      <div
+        aria-hidden={translateX === 0}
+        className={cn("absolute inset-0 flex items-center justify-between px-4 transition-opacity", translateX === 0 ? "invisible opacity-0" : "opacity-100")}
+      >
+        <div className="flex items-center gap-2 rounded-full bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white shadow-sm">
           <PrimaryIcon size={14} />
           {primaryLabel}
         </div>
-        <div className="flex items-center gap-2 rounded-full bg-red-500 px-3 py-1.5 text-xs font-semibold text-white shadow-sm">
+        <div className="flex items-center gap-2 rounded-full bg-red-700 px-3 py-1.5 text-xs font-semibold text-white shadow-sm">
           {secondaryLabel}
           <SecondaryIcon size={14} />
         </div>

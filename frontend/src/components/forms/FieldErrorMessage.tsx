@@ -19,7 +19,7 @@ const FieldErrorMessage = React.forwardRef<HTMLDivElement, FieldErrorMessageProp
         ref={ref}
         role="alert"
         className={cn(
-          "mt-1.5 flex items-start gap-2 rounded-md border border-red-200 bg-red-50 px-2.5 py-2 text-xs font-medium text-red-700",
+          "mt-1.5 flex items-start gap-2 rounded-md border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs font-medium text-red-700",
           className,
         )}
         {...props}
@@ -31,7 +31,8 @@ const FieldErrorMessage = React.forwardRef<HTMLDivElement, FieldErrorMessageProp
             type="button"
             aria-label="Dismiss error"
             onClick={onDismiss}
-            className="shrink-0 rounded-sm p-0.5 text-red-500 transition-colors hover:bg-red-100 hover:text-red-700"
+            // touch-exempt: the global 44px touch rule made every error box three lines tall on phones.
+            className="touch-exempt shrink-0 rounded-sm p-0.5 text-red-500 transition-colors hover:bg-red-100 hover:text-red-700"
           >
             <X className="h-3.5 w-3.5" />
           </button>

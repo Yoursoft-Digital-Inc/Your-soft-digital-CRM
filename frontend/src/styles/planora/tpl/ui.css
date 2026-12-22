@@ -430,6 +430,9 @@
 }
 .pl-tpl .form {
   display: grid;
+  /* A single shrinkable column: a wide child (segmented tabs, chip rows)
+     scrolls or wraps inside the form instead of widening it past a modal. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
 
@@ -980,4 +983,16 @@
 }
 .pl-tpl .toolbar .grow {
   flex: 1;
+}
+/* Phones: the list search takes the free width (placeholders were cut to
+   "Search clie"); the spacer is not needed once the search grows. */
+@media (max-width: 640px) {
+  .pl-tpl .toolbar .search-input {
+    flex: 1 1 180px;
+    width: auto;
+    min-width: 0;
+  }
+  .pl-tpl .toolbar > .grow {
+    display: none;
+  }
 }

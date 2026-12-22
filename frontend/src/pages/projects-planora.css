@@ -225,6 +225,27 @@
 .pl-tpl .jobs-card.is-compact .rjob-facts {
   gap: 8px 10px;
 }
+/* Lane cards are narrow: job names ("Roof Replacement - QA-FB Leadnine")
+   wrap (up to three lines) instead of every card reading "Roof Replace…". */
+.pl-tpl .jobs-card.is-compact .jobs-title {
+  align-items: flex-start;
+}
+.pl-tpl .jobs-card.is-compact .jobs-title-text strong {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.3;
+}
+.pl-tpl .jobs-card.is-compact .jobs-title-text small {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .pl-tpl .jobs-lanes .lane {
   min-height: 360px;
   background: var(--soft);
@@ -928,17 +949,24 @@
   font-size: 12px;
   margin: 8px 0 0;
 }
+/* Phones: a solid, full-width sticky bar, so cards scroll cleanly under it
+   instead of showing beside it (the 16px page gutter is bled into). */
 .pl-tpl .jd-mobile-tabs {
   position: sticky;
-  top: 8px;
+  top: 0;
   z-index: 20;
   overflow-x: auto;
+  margin: 0 -16px;
+  padding: 8px 16px;
+  background: var(--page);
+  border-bottom: 1px solid var(--line);
 }
 .pl-tpl .jd-mobile-bar {
   position: fixed;
   left: 12px;
   right: 12px;
-  bottom: 12px;
+  /* Above the bottom navigation dock (phones). */
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 80px);
   z-index: 40;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -989,13 +1017,22 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .pl-tpl .jd-page.has-bar {
-    padding-bottom: 76px;
+    padding-bottom: 96px;
   }
 }
 @media (max-width: 560px) {
   .pl-tpl .jd-stats,
   .pl-tpl .jd-stats.three {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pl-tpl .jd-stat {
+    align-items: flex-start;
+    padding: 14px;
+    gap: 10px;
+  }
+  .pl-tpl .jd-stat-ic {
+    width: 34px;
+    height: 34px;
   }
   .pl-tpl .jd-task dl {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1029,6 +1066,14 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+/* Two narrow tiles per row on phones: wrap instead of "Estimated Co…" / "Booked reven…". */
+@media (max-width: 560px) {
+  .pl-tpl .jd-stat small,
+  .pl-tpl .jd-stat em {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }
 
 /* Invoice suggestion chips hold full sentences: let them wrap inside the card. */

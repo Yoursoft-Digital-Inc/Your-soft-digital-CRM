@@ -55,7 +55,9 @@
   color: inherit;
 }
 
-.pl-tpl button {
+/* Zero specificity on the scope: the reset only styles bare buttons and never
+   overrides a class (shadcn Button padding/background inside template pages). */
+:where(.pl-tpl) button {
   cursor: pointer;
   background: none;
   border: 0;

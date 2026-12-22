@@ -997,7 +997,7 @@ const ManageMembersDialog = ({
                     {formatCurrency(client.totalRevenue)}
                   </p>
                   <p className="text-xs text-ink-2">
-                    {client.projectsCount} projects
+                    {client.projectsCount} {client.projectsCount === 1 ? "project" : "projects"}
                   </p>
                 </div>
                 {isSelected && (

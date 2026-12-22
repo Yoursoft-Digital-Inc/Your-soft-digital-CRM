@@ -797,3 +797,14 @@ left: 8px;
   .zodo-legal .privacy-card--profile { max-width: 65%; }
   .zodo-legal .privacy-card img { max-width: 100%; }
 }
+
+/* Consent banner vs the app (UI-026): never sit on top of an open dialog,
+   sheet or menu (its buttons are unreachable there anyway, since modals make
+   the rest of the page inert), and clear the bottom navigation dock. */
+body:has([aria-modal="true"]:not(.zodo-consent)) .zodo-consent-banner,
+body:has([role="dialog"][data-state="open"]:not(.zodo-consent)) .zodo-consent-banner,
+body:has([role="alertdialog"][data-state="open"]) .zodo-consent-banner,
+body:has([role="menu"][data-state="open"]) .zodo-consent-banner,
+body:has([data-guidance="notifications-open"]) .zodo-consent-banner,
+body:has(#pl-tpl-portal .veil:not(.out)) .zodo-consent-banner{display:none}
+@media(max-width:860px){body:has(.pl-band) .zodo-consent-banner{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 84px)}}

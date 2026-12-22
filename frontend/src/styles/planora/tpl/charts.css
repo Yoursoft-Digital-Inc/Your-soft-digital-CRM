@@ -132,6 +132,11 @@
   pointer-events: none;
   animation: tpl-popIn 0.25s var(--spring) both;
 }
+/* The Activity page also has an .ac-end (its "end of feed" note, margin-top: 16px);
+   keep the chart's end dot centred on the line's last point. */
+.pl-tpl .ac-plot > .ac-end {
+  margin: -6.5px 0 0 -6.5px;
+}
 .pl-tpl .ac-end {
   animation:
     tpl-popIn 0.5s var(--spring) both calc(var(--base, 0ms) + var(--d, 0ms) + 1700ms * var(--stagger, 1)),
@@ -386,13 +391,87 @@
 }
 
 /* ---------------- column bars ---------------- */
+.pl-tpl .bars-wrap {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
 .pl-tpl .bars {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: stretch;
   gap: 10px;
 }
+/* value axis: tick labels sit on the same scale as the bar tracks */
+.pl-tpl .bars-axis {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+  max-width: 64px;
+  /* room above the top tick for the value labels */
+  padding-top: 16px;
+}
+.pl-tpl .bars-axis-track {
+  position: relative;
+  flex: 1;
+  min-width: 28px;
+}
+.pl-tpl .bars-axis-track small {
+  position: absolute;
+  right: 0;
+  transform: translateY(50%);
+  font-size: 10.5px;
+  font-weight: 550;
+  color: var(--muted);
+  white-space: nowrap;
+}
+/* invisible copy of the widest label gives the axis its width */
+.pl-tpl .bars-axis-track small.bars-axis-size {
+  position: static;
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  transform: none;
+}
+.pl-tpl .bars-axis-x {
+  font-size: 11.5px;
+  visibility: hidden;
+}
+.pl-tpl .bars-grid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--line);
+  opacity: 0.6;
+  pointer-events: none;
+}
+.pl-tpl .bars-val {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -3px);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ink-2);
+  white-space: nowrap;
+  pointer-events: none;
+}
+/* value labels only where the column has room for them */
+.pl-tpl .bars-col {
+  container-type: inline-size;
+}
+@container (max-width: 46px) {
+  .pl-tpl .bars-val {
+    display: none;
+  }
+}
 .pl-tpl .bars-col {
   flex: 1;
+  min-width: 0;
+  padding-top: 16px;
   display: flex;
   flex-direction: column;
   align-items: center;

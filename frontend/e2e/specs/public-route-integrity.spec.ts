@@ -223,8 +223,9 @@ test.describe("public route and link integrity", () => {
 
     await page.goto("/login");
     await expect(page.getByRole("link", { name: "Forgot password?" })).toHaveAttribute("href", "/forgot-password");
-    await expect(page.getByRole("button", { name: "Continue with Google" })).toBeDisabled();
-    await expect(page.getByText(/Social sign-in is unavailable/)).toBeVisible();
+    // No identity provider is configured: the social buttons and admin wording are not shown.
+    await expect(page.getByRole("button", { name: "Continue with Google" })).toHaveCount(0);
+    await expect(page.getByText(/Social sign-in is unavailable/)).toHaveCount(0);
   });
 
   test("keeps the production CRM behind authentication while demo routes remain public", async ({ page }) => {

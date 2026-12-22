@@ -214,10 +214,11 @@ export const EmployeeDetailPanel: React.FC<EmployeeDetailPanelProps> = ({
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="absolute top-4 right-4 text-foreground hover:bg-white/20"
+                  className="absolute top-4 right-4 text-white bg-black/20 hover:bg-black/30"
+                  aria-label="Close"
                   onClick={onClose}
                 >
-                  <X className="w-5 h-5" />
+                  <X className="w-5 h-5 !text-white" />
                 </Button>
 
                 <div className="absolute -bottom-16 left-6">
@@ -291,12 +292,12 @@ export const EmployeeDetailPanel: React.FC<EmployeeDetailPanelProps> = ({
                         </div>
                         <div className="flex items-center gap-3 text-ink-2">
                           <Phone className="w-4 h-4 text-muted-foreground" />
-                          <span>{employee.phone}</span>
+                          <span>{employee.phone || "No phone"}</span>
                         </div>
                         <div className="flex items-center gap-3 text-ink-2">
                           <MapPin className="w-4 h-4 text-muted-foreground" />
                           <span>
-                            {employee.address.city}, {employee.address.state}
+                            {[employee.address?.city, employee.address?.state].filter(Boolean).join(", ") || "No address"}
                           </span>
                         </div>
                       </div>
@@ -410,7 +411,7 @@ export const EmployeeDetailPanel: React.FC<EmployeeDetailPanelProps> = ({
                       <div className="bg-white/5 rounded-md p-4">
                         <p className="text-foreground">{employee.address.street}</p>
                         <p className="text-foreground">
-                          {employee.address.city}, {employee.address.state} {employee.address.zipCode}
+                          {[[employee.address?.city, employee.address?.state].filter(Boolean).join(", "), employee.address?.zipCode].filter(Boolean).join(" ") || "Not provided"}
                         </p>
                         <p className="text-foreground">{employee.address.country}</p>
                       </div>

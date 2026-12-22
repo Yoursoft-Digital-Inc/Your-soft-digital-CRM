@@ -123,8 +123,13 @@ export function AppRail() {
       // Scroll only when the active group is cut off, and land on whole icons
       // (never leave the first visible icon half hidden).
       if (body.scrollWidth > body.clientWidth + 1) {
+        body.style.paddingRight = "";
+        // The account button is pinned over the right edge, so it hides that strip.
+        const pinned = body.querySelector<HTMLElement>(".pl-band-user");
+        const pinnedWidth = pinned && getComputedStyle(pinned).position === "sticky" ? pinned.offsetWidth + 8 : 0;
+        const view = body.clientWidth - pinnedWidth;
         const start = body.scrollLeft;
-        const end = start + body.clientWidth;
+        const end = start + view;
         const itemStart = item.offsetLeft;
         const itemEnd = item.offsetLeft + item.offsetWidth;
         if (itemStart < start || itemEnd > end) {
@@ -132,14 +137,22 @@ export function AppRail() {
           // Smallest whole-item scroll position that shows the active group fully.
           const target = items
             .map((el) => el.offsetLeft)
-            .filter((left) => left <= itemStart && left + body.clientWidth >= itemEnd)
+            .filter((left) => left <= itemStart && left + view >= itemEnd)
             .sort((a, b) => a - b)[0];
-          body.scrollTo({ left: Math.max(0, target ?? itemStart), behavior: "auto" });
+          const left = Math.max(0, target ?? itemStart);
+          // Near the end the dock may not scroll far enough to rest on a whole
+          // icon; add just enough end space so it can.
+          const maxScroll = body.scrollWidth - body.clientWidth;
+          if (left > maxScroll) {
+            const pad = parseFloat(getComputedStyle(body).paddingRight) || 0;
+            body.style.paddingRight = `${pad + left - maxScroll}px`;
+          }
+          body.scrollTo({ left, behavior: "auto" });
         } else if (start > 0) {
           // Snap a half-scrolled dock back to the nearest whole icon.
           const items = Array.from(body.querySelectorAll<HTMLElement>("[data-group]"));
           const snap = items.map((el) => el.offsetLeft).filter((left) => left <= start).pop() ?? 0;
-          if (snap !== start && snap + body.clientWidth >= itemEnd) body.scrollTo({ left: snap, behavior: "auto" });
+          if (snap !== start && snap + view >= itemEnd) body.scrollTo({ left: snap, behavior: "auto" });
         }
       }
     };

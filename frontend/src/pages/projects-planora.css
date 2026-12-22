@@ -117,7 +117,7 @@
 .pl-tpl .jobs-sel:focus-within {
   opacity: 1;
 }
- (hover: none) {
+@media (hover: none) {
   .pl-tpl .jobs-sel {
     opacity: 1;
   }

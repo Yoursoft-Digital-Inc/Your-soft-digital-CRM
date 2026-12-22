@@ -1230,3 +1230,14 @@
     height: 100%;
   }
 }
+
+/* Roles: description may use two lines instead of being cut after a few words */
+.pl-tpl .tm-role-top .co-name small {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  white-space: normal;
+}
+.pl-tpl .tm-role-stats .tm-role-created {
+  grid-column: 1 / -1;
+}

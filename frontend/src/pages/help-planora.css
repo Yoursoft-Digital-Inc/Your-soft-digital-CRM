@@ -453,8 +453,27 @@
   .pl-tpl .rhc-hero h2 {
     font-size: 22px;
   }
+  /* Feedback card stacks: question, choices, then Submit */
+  .pl-tpl .rhc-feedback {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .pl-tpl .rhc-fb-body {
+    flex: none;
+    width: 100%;
+  }
+  .pl-tpl .rhc-fb-body .wtp-row {
+    flex-wrap: wrap;
+  }
+  .pl-tpl .rhc-fb-body .wtp-row .btn {
+    flex: 1 1 140px;
+    justify-content: center;
+  }
   .pl-tpl .rhc-fb-side {
-    justify-items: start;
+    justify-items: stretch;
+  }
+  .pl-tpl .rhc-fb-side .btn {
+    justify-content: center;
   }
   .pl-tpl .rhc-flow li {
     flex-wrap: wrap;

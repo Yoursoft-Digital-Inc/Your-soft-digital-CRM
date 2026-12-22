@@ -2041,7 +2041,7 @@ const FileManagerPage = () => {
                   label="Sort by"
                   align="end"
                   options={[
-                    { value: "modified", label: "Date Modified" },
+                    { value: "modified", label: "Modified" },
                     { value: "name", label: "Name" },
                     { value: "size", label: "Size" },
                   ]}

@@ -960,6 +960,8 @@
 }
 .pl-tpl .agenda {
   display: grid;
+  /* Shrinkable column: a long event title ellipsises instead of widening the card. */
+  grid-template-columns: minmax(0, 1fr);
 }
 .pl-tpl .ag {
   animation: tpl-rise 0.5s var(--ease) both;
@@ -1024,6 +1026,11 @@
   font-size: 11px;
   color: var(--muted);
   white-space: nowrap;
+  overflow: hidden;
+}
+.pl-tpl .ag-row > .pop-wrap,
+.pl-tpl .ag-row > button {
+  flex-shrink: 0;
 }
 .pl-tpl .ag-txt small i {
   width: 5px;

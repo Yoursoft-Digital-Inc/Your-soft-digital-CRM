@@ -995,7 +995,7 @@ export default function RoofEstimatorWizard() {
 
     // EagleView measurement order + imagery
     setEagleViewLoading(true);
-    setEagleViewStatus("Checking EagleView sandbox measurements…");
+    setEagleViewStatus("Checking EagleView measurements…");
 
     try {
       const requestPayload = details.addressLine1 && (details.city || details.state || details.postalCode)
@@ -1183,7 +1183,7 @@ export default function RoofEstimatorWizard() {
           taxRate: Number(data.taxPercent) || 0,
           discountAmount: 0,
           notes: data.notes?.trim() || `Generated from roof estimate ${estimateDocumentNumber}`,
-          terms: "See attached estimate report for EagleView sandbox measurements and estimate context.",
+          terms: "See attached estimate report for EagleView measurements and estimate context.",
           items: [
             {
               description: `Roofing quote for ${data.address}`,
@@ -1580,7 +1580,7 @@ export default function RoofEstimatorWizard() {
             title={estimateId ? "Edit Estimate" : "Create Estimate"}
             sub={isMobile ? undefined : "Capture contact details, pull EagleView roof measurements, price the job, and generate the estimate from one cleaner workspace."}
           >
-            <Chip tone="muted">{estimateId ? "Editing Estimate" : "EagleView Sandbox Workspace"}</Chip>
+            <Chip tone="muted">{estimateId ? "Editing Estimate" : "New Estimate"}</Chip>
             {data.measurementSource === "eagleview" && (
               <Chip tone="green" dot>EagleView Connected</Chip>
             )}
@@ -1736,7 +1736,7 @@ export default function RoofEstimatorWizard() {
                 ) : (
                   <div className="re-map-empty">
                     <Illustration name="roofMeasure" />
-                    <p>Enter an Omaha, Nebraska address to load EagleView ortho and directional views</p>
+                    <p>Enter the property address to load aerial imagery</p>
                   </div>
                 )}
               </div>
@@ -2097,7 +2097,7 @@ function Step2Address({ data, up, onAddressInput, onSelectAddress, eagleViewLoad
       {!hideHeader && (
         <>
           <h2 style={{ fontSize: 18, fontWeight: 700, color: "var(--ink)", marginBottom: 4 }}>📍 Address & Roof Measurement</h2>
-          <p style={{ fontSize: 13, color: "var(--muted)", marginBottom: 20 }}>Enter an Omaha, Nebraska property address and EagleView sandbox will provide the roof measurements.</p>
+          <p style={{ fontSize: 13, color: "var(--muted)", marginBottom: 20 }}>Enter the property address and EagleView will provide the roof measurements.</p>
         </>
       )}
 
@@ -2124,7 +2124,7 @@ function Step2Address({ data, up, onAddressInput, onSelectAddress, eagleViewLoad
         }}>
           <div style={{ width: 16, height: 16, border: "2px solid var(--line-2)", borderTopColor: "var(--accent)", borderRadius: "50%", animation: "spin 1s linear infinite" }} />
           <div style={{ fontSize: 13, color: "var(--accent)", fontWeight: 500 }}>
-            {eagleViewStatus || "Loading EagleView sandbox data…"}
+            {eagleViewStatus || "Loading EagleView data…"}
           </div>
         </div>
       )}
@@ -2152,7 +2152,7 @@ function Step2Address({ data, up, onAddressInput, onSelectAddress, eagleViewLoad
             background: "var(--blue-bg)",
             color: "var(--blue)",
           }}>
-            📡 EagleView Sandbox Measurement
+            📡 EagleView Measurement
           </span>
         </div>
       )}

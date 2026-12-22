@@ -527,9 +527,9 @@ export default function RoofEstimator() {
           <PageHead
             eyebrow="Estimating"
             title="AI Roof Estimator"
-            sub={`${estimates.length} estimates • Manage EagleView sandbox measurements and pricing`}
+            sub={`${estimates.length} ${estimates.length === 1 ? "estimate" : "estimates"} • Manage EagleView roof measurements and pricing`}
           >
-            <Chip tone="blue" dot>EagleView Sandbox</Chip>
+            <Chip tone="blue" dot>EagleView</Chip>
             {!isMobile && canCreateEstimates && (
               <button type="button" className="btn accent" onClick={() => navigate("/roof-estimator/new")}>
                 <Icon name="plus" size={17} />
@@ -654,7 +654,7 @@ export default function RoofEstimator() {
               <div className="empty re-empty">
                 <Illustration name="roofMeasure" />
                 <strong>No estimates found</strong>
-                <p>Create your first EagleView sandbox estimate to get started.</p>
+                <p>Create your first roof estimate to get started.</p>
                 {canCreateEstimates ? (
                   <button type="button" className="btn accent sm" onClick={() => navigate("/roof-estimator/new")}>
                     <Icon name="plus" size={15} />

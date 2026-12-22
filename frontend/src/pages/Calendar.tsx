@@ -246,6 +246,33 @@ function layout(list: CalendarEvent[]) {
   return placed.map((p) => ({ ...p, lanes: Math.max(1, lanes.length) }));
 }
 
+const NARROW_GRID_QUERY = "(max-width: 640px)";
+
+/**
+ * Narrow time grids show at most `cap` lanes. Events in later lanes are hidden
+ * and gathered into overlapping groups, each shown as one "+N" chip, so a
+ * phone never draws seven 10px slivers.
+ */
+function capLanes(placed: ReturnType<typeof layout>, cap: number) {
+  if (!placed.length || placed[0].lanes <= cap) return { shown: placed, more: [] as { top: number; end: number; count: number }[] };
+  const shown = placed.filter((p) => p.lane < cap).map((p) => ({ ...p, lanes: cap }));
+  const hidden = placed
+    .filter((p) => !shown.some((x) => x.e.id === p.e.id))
+    .map((p) => ({ s: minutesOfDate(p.e.start), en: endMinutes(p.e) }))
+    .sort((a, b) => a.s - b.s);
+  const more: { top: number; end: number; count: number }[] = [];
+  for (const h of hidden) {
+    const last = more[more.length - 1];
+    if (last && h.s < last.end) {
+      last.count += 1;
+      last.end = Math.max(last.end, h.en);
+    } else {
+      more.push({ top: h.s, end: h.en, count: 1 });
+    }
+  }
+  return { shown, more };
+}
+
 /** Keeps a template Modal/Drawer mounted long enough to play its exit animation. */
 function useMounted(open: boolean, ms = 320) {
   const [mounted, setMounted] = useState(open);
@@ -1298,6 +1325,15 @@ const CalendarPage = () => {
     return new Date(d.getFullYear(), d.getMonth(), 1);
   });
   const [view, setView] = useState<ViewMode>("month");
+  // Phones: overlapping events don't fit side by side in the time grid.
+  const [narrowGrid, setNarrowGrid] = useState(() => typeof window !== "undefined" && window.matchMedia(NARROW_GRID_QUERY).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(NARROW_GRID_QUERY);
+    const sync = () => setNarrowGrid(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
   const [dir, setDir] = useState(0);
   const [hidden, setHidden] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
@@ -1948,7 +1984,8 @@ const CalendarPage = () => {
                       </div>
                       {columns.map((d) => {
                         const iso = isoDay(d);
-                        const list = layout((byDay.get(iso) ?? []).filter((e) => !e.allDay));
+                        const laneCap = narrowGrid ? (view === "day" ? 2 : 1) : Infinity;
+                        const { shown: list, more } = capLanes(layout((byDay.get(iso) ?? []).filter((e) => !e.allDay)), laneCap);
                         return (
                           <div
                             key={iso}
@@ -1979,9 +2016,28 @@ const CalendarPage = () => {
                                 >
                                   <strong>{e.title}</strong>
                                   <small>
-                                    {hhmm(e.start)} – {sameDay(e.start, e.end) ? hhmm(e.end) : "24:00"}
+                                    {ampm(hhmm(e.start))} – {sameDay(e.start, e.end) ? ampm(hhmm(e.end)) : "12:00 AM"}
                                     {view === "day" && e.property ? ` · ${e.property}` : ""}
                                   </small>
+                                </button>
+                              );
+                            })}
+                            {more.map((m) => {
+                              const top = Math.max(m.top, h0 * 60);
+                              if (top >= h1 * 60) return null;
+                              return (
+                                <button
+                                  key={`more-${m.top}`}
+                                  type="button"
+                                  className="cl-wmore touch-exempt"
+                                  style={{ top: ((top - h0 * 60) / 60) * ROW + 4 }}
+                                  onClick={() => {
+                                    setSel(iso);
+                                    setView("day");
+                                  }}
+                                  aria-label={`${m.count} more event${m.count === 1 ? "" : "s"} at this time, open the day`}
+                                >
+                                  +{m.count}
                                 </button>
                               );
                             })}

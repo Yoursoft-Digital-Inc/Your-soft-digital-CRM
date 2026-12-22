@@ -110,9 +110,11 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* sized so "100%" stays inside the ring's stroke */
 .pl-tpl .ct-ring-val {
-  font-size: 16px;
+  font-size: 13px;
   font-weight: 800;
+  letter-spacing: -0.3px;
 }
 
 /* ---------------- table ---------------- */

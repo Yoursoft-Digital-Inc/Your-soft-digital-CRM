@@ -177,7 +177,23 @@
   border-radius: 50%;
   border: 2.6px solid var(--accent);
   border-right-color: transparent;
-  animation: tpl-spin 1.8s linear infinite;
+  /* "Synced just now": spins twice on load, then settles as a full ring
+     instead of looking like a load that never finishes. */
+  animation: pl-sync-settle 2.4s var(--ease, ease-out) 1 forwards;
+}
+@keyframes pl-sync-settle {
+  0% {
+    transform: rotate(0deg);
+    border-right-color: transparent;
+  }
+  85% {
+    transform: rotate(720deg);
+    border-right-color: transparent;
+  }
+  100% {
+    transform: rotate(720deg);
+    border-right-color: var(--accent);
+  }
 }
 .pl-tpl .hero-sub {
   max-width: 430px;
@@ -354,11 +370,8 @@
   font-size: 13px;
   font-weight: 650;
   color: var(--muted);
-  opacity: 0;
-  transform: translateY(-4px);
-  transition:
-    opacity 0.25s,
-    transform 0.3s var(--ease);
+  /* always visible: on touch screens there is no hover to reveal it */
+  transition: color 0.25s;
 }
 .pl-tpl .board.add:hover .board-add-txt {
   opacity: 1;
@@ -376,8 +389,15 @@
   opacity: 0;
   transition: opacity 0.25s;
 }
-.pl-tpl .boards-wrap:hover .boards-nav {
+.pl-tpl .boards-wrap:hover .boards-nav,
+.pl-tpl .boards-wrap:focus-within .boards-nav {
   opacity: 1;
+}
+/* touch screens have no hover: keep the scroll arrows visible */
+@media (hover: none) {
+  .pl-tpl .boards-nav {
+    opacity: 1;
+  }
 }
 .pl-tpl .boards-nav .icon-btn {
   background: var(--card);

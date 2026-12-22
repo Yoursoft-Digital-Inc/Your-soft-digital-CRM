@@ -93,6 +93,25 @@
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
+/* Between 1018px and 1181px the row has four columns: five tiles would leave
+   one alone on a second row, so they sit three over two instead. */
+@media (min-width: 1018px) and (max-width: 1181px) {
+  .pl-tpl .kpis.n5 {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .pl-tpl .kpis.n5 > * {
+    grid-column: span 2;
+  }
+  .pl-tpl .kpis.n5 > :nth-child(n + 4) {
+    grid-column: span 3;
+  }
+}
+/* Two-column widths: an odd last tile takes the whole row. */
+@media (min-width: 561px) and (max-width: 1017px) {
+  .pl-tpl .kpis > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
 
 /* Active jobs: board-style cards with the property's house artwork. */
 .pl-tpl .dash-jobs {

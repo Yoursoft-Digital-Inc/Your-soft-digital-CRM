@@ -932,18 +932,23 @@
   font-size: 12px;
   padding: 4px 0 8px;
 }
+/* The phone action bar floats just above the docked bottom navigation
+   (64px dock at max(12px, safe-area) from the bottom), with the same side
+   margins as the dock, instead of covering it. The right edge leaves room
+   for the floating assistant button that sits at the same height. */
 .pl-tpl .fin-page.fin-has-mbar {
-  padding-bottom: 88px;
+  padding-bottom: 170px;
 }
 .pl-tpl.fin-mbar {
   position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  left: 10px;
+  right: 66px;
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 72px);
   z-index: 40;
-  padding: 12px;
+  padding: 10px;
+  border-radius: 20px;
   background: var(--card);
-  box-shadow: 0 -10px 30px -18px rgb(0 0 0 / 0.25);
+  box-shadow: 0 10px 30px -12px rgb(0 0 0 / 0.3), inset 0 0 0 1px var(--line);
 }
 .pl-tpl.fin-mbar .fin-mbar-grid {
   display: grid;
@@ -952,7 +957,8 @@
 }
 .pl-tpl.fin-mbar .btn {
   justify-content: center;
-  padding-inline: 6px;
+  gap: 4px;
+  padding-inline: 4px;
   font-size: 12px;
 }
 

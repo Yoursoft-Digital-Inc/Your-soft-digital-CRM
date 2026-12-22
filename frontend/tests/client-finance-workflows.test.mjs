@@ -582,15 +582,11 @@ test('quote statistics have no fabricated period trends', async () => {
   assert.ok(cards.every((node) => node.props.trend == null));
 });
 
-test('unsupported payment actions are disabled and missing email is honest', async () => {
+test('unsupported payment actions are not offered and missing email is honest', async () => {
   await mount(payments.PaymentCreateWorkspace, { invoices: [invoice()], payments: [], demoMode: false, canCreate: true, onRecorded() {}, onShowHistory() {} });
-  for (const label of ['Email Receipt Unavailable', 'Custom Allocation Unavailable', 'Upload Unavailable', 'PDF Receipts Unavailable']) {
-    const action = mounted.root.findAllByType('button').find((node) => text(node).trim() === label);
-    assert.equal(action?.props.disabled, true, label);
-    assert.equal(action?.props.onClick, undefined, label);
-  }
-  const emailOption = mounted.root.findAllByType('button').find((node) => text(node).startsWith('Email Receipts Unavailable'));
-  assert.equal(emailOption.props.disabled, true);
+  const buttons = mounted.root.findAllByType('button').map((node) => text(node).trim());
+  assert.equal(buttons.some((label) => /Unavailable|Upload|Custom Allocation|Email Receipt|PDF Receipt/i.test(label)), false, buttons.join(' | '));
+  assert.match(text(mounted.root), /Receipts are not sent automatically/);
   assert.match(text(mounted.root), /No email on file/);
   assert.doesNotMatch(text(mounted.root), /client@example\.com/);
   assert.equal(state.calls.length, 0);

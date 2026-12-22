@@ -379,7 +379,6 @@ function PaymentCreateWorkspace({
         <TplButton variant="outline" onClick={onShowHistory}><Icon name="list" size={16} />Payment History</TplButton>
         <TplButton variant="outline" onClick={saveDraft}><Icon name="archive" size={16} />Save Draft</TplButton>
         <TplButton data-testid="demo-block-payment" disabled={saving} onClick={() => void recordPayment()}><Icon name="dollar" size={16} /> Record Payment</TplButton>
-        <TplButton variant="secondary" data-testid="demo-block-payment-receipt" disabled title="Email receipt delivery is unavailable"><Icon name="send" size={16} /> Email Receipt Unavailable</TplButton>
       </PageHead>
 
       <div className="pay-grid">
@@ -392,22 +391,22 @@ function PaymentCreateWorkspace({
               <label className="pay-field"><span>Reference / Transaction ID</span><span className="pay-control"><Hash size={15} /><input value={reference} onChange={event => setReference(event.target.value)} /><button type="button" className="pay-copy" aria-label="Copy reference" disabled={!reference} onClick={async () => { try { if (!navigator.clipboard) throw new Error("Clipboard unavailable"); await navigator.clipboard.writeText(reference); toast({ title: "Reference copied" }); } catch { toast({ title: "Unable to copy reference", variant: "destructive" }); } }}><Icon name="copy" size={14} /></button></span></label>
               <label className="pay-field"><span>Payment Amount <em>*</em></span><span className="pay-control pay-amount"><b>$</b><input inputMode="decimal" value={amount} onChange={event => setAmount(event.target.value)} /><small>{selectedInvoice?.currency || "CAD"}</small></span></label>
               <label className="pay-field pay-wide"><span>Notes (Optional)</span><textarea className="pay-notes" value={notes} onChange={event => setNotes(event.target.value)} placeholder="Add a note about this payment..." /></label>
-              <div className="pay-field pay-wide"><span>Attachments</span><div className="pay-upload" aria-disabled="true"><Icon name="upload" size={22} /><p>Payment attachments unavailable</p><button type="button" className="btn soft sm" disabled>Upload Unavailable</button></div></div>
             </div>
           </FinCard>
 
           <FinCard title={<StepTitle n={2}>Apply Payment</StepTitle>} sub="Choose how this payment should be applied" d={280}>
             <div className="pay-options">
               <div className="pay-option on"><span className="pay-option-check"><Icon name="check" size={12} stroke={2.6} /></span><span className="pay-option-body"><strong>Apply to Invoice Balance</strong><p>Apply this payment to the outstanding balance.</p><span className="pay-option-balance"><span>Remaining Balance</span><strong>{currency(outstanding, selectedInvoice?.currency)}</strong></span></span></div>
-              <button type="button" className="pay-option" disabled><span className="pay-option-body"><strong>Custom Allocation Unavailable</strong></span></button>
             </div>
             <div className="fin-alert info pay-note"><Icon name="checkCircle" size={16} /><p>This payment will be applied to invoice <strong>{selectedInvoice?.invoiceNumber || "Select an invoice"}</strong>. The remaining balance will be updated automatically.</p></div>
           </FinCard>
 
-          <FinCard title={<StepTitle n={3}>Receipt &amp; Communication</StepTitle>} sub="Choose how to prepare the receipt" d={360}>
-            <div className="pay-options">
-              <button type="button" className="pay-option" disabled><span className="pay-option-body"><strong>Email Receipts Unavailable</strong><span className="pay-option-email"><span>Email:</span><span className="chip">{selectedEmail}</span></span></span></button>
-              <button type="button" className="pay-option" disabled><span className="pay-option-body"><strong>PDF Receipts Unavailable</strong></span></button>
+          {/* Receipt delivery is not available from this page yet: one plain note
+              instead of a set of disabled placeholder controls. */}
+          <FinCard title={<StepTitle n={3}>Receipt</StepTitle>} sub="Let the client know the payment was received" d={360}>
+            <div className="fin-alert info pay-note">
+              <Icon name="info" size={16} />
+              <p>Receipts are not sent automatically. The payment is saved on the invoice and listed in Payment History. Client email: <strong>{selectedEmail}</strong></p>
             </div>
           </FinCard>
         </div>

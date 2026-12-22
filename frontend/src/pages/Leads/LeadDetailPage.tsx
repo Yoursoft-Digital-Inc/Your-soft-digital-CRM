@@ -234,33 +234,23 @@ const PipelineProgress = ({ currentStatus }: { currentStatus: string }) => {
     const idx = PIPELINE_STAGES.indexOf(currentStatus);
     const isTerminal = currentStatus === "WON" || currentStatus === "LOST";
 
+    // One column per stage: the label sits centred under its own circle at every width.
     return (
-        <div className="space-y-2">
-            <div className="flex items-center justify-between">
-                {PIPELINE_STAGES.map((stage, i) => {
-                    const active = !isTerminal && i <= idx;
-                    const cfg = STATUS_CONFIG[stage];
-                    return (
-                        <div key={stage} className="flex items-center flex-1">
-                            <div className={`w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold transition-all ${active ? "bg-primary text-primary-foreground shadow-sm" : "bg-gray-100 text-gray-400"
-                                }`}>
-                                {i + 1}
-                            </div>
-                            {i < PIPELINE_STAGES.length - 1 && (
-                                <div className={`flex-1 h-0.5 mx-1 ${active && i < idx ? "bg-primary" : "bg-gray-200"}`} />
-                            )}
+        <ol className="grid grid-cols-5" aria-label="Pipeline stage">
+            {PIPELINE_STAGES.map((stage, i) => {
+                const active = !isTerminal && i <= idx;
+                return (
+                    <li key={stage} className="relative flex flex-col items-center gap-1.5" aria-current={!isTerminal && i === idx ? "step" : undefined}>
+                        {i > 0 && <span aria-hidden className={`absolute left-0 right-1/2 top-3.5 h-0.5 -translate-y-1/2 ${active ? "bg-primary" : "bg-gray-200"}`} />}
+                        {i < PIPELINE_STAGES.length - 1 && <span aria-hidden className={`absolute left-1/2 right-0 top-3.5 h-0.5 -translate-y-1/2 ${!isTerminal && i < idx ? "bg-primary" : "bg-gray-200"}`} />}
+                        <div className={`relative z-[1] w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold transition-all ${active ? "bg-primary text-primary-foreground shadow-sm" : "bg-gray-100 text-gray-500"}`}>
+                            {i + 1}
                         </div>
-                    );
-                })}
-            </div>
-            <div className="flex justify-between px-0.5">
-                {PIPELINE_STAGES.map(s => (
-                    <span key={s} className="text-[9px] text-gray-400 text-center" style={{ width: "20%" }}>
-                        {STATUS_CONFIG[s]?.label}
-                    </span>
-                ))}
-            </div>
-        </div>
+                        <span className="max-w-full truncate text-center text-[10px] text-muted-foreground">{STATUS_CONFIG[stage]?.label}</span>
+                    </li>
+                );
+            })}
+        </ol>
     );
 };
 
@@ -757,20 +747,27 @@ const LeadDetailPage = () => {
         : "ZODO Team";
     const leadAge = Math.floor((Date.now() - new Date(lead.createdAt).getTime()) / 86400000);
     const propertyAddr = [lead.propertyAddress, lead.city, lead.state, lead.zipCode].filter(Boolean).join(", ");
+    const propertyRows = [
+        { l: "Property Address", v: propertyAddr }, { l: "Property Type", v: lead.propertyType },
+        { l: "Service Type", v: lead.serviceType }, { l: "Insurance Claim?", v: lead.isInsuranceClaim },
+        { l: "Urgency", v: lead.urgencyLevel }, { l: "Homeowner?", v: lead.isHomeowner },
+        { l: "Roof Age", v: lead.roofAge }, { l: "Roof Material", v: lead.currentRoofMaterial },
+        { l: "Stories", v: lead.numberOfStories }, { l: "Previous Work", v: lead.previousRoofWork },
+    ].filter((r) => r.v);
     const openRelatedTasks = relatedTasks.filter((task) => !["DONE", "COMPLETED"].includes(String(task.status || "").toUpperCase())).length;
 
     // ── Render ────────────────────────────────────────────────────────────
 
     return (
-        <div className="min-h-screen bg-background pb-24 md:pb-0">
+        <div className="min-h-screen bg-background pb-44 md:pb-0">
             <style>{`
                 @keyframes fadeSlideUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
             `}</style>
 
             {/* ═══════════ STICKY HEADER ═══════════ */}
             <header className="crm-module-header sticky top-0 z-30 bg-card border-b border-border shadow-[0_2px_4px_rgba(0,0,0,0.05)]">
-                <div className="px-6 pt-3 pb-1">
-                    <Breadcrumb><BreadcrumbList>
+                <div className="px-4 sm:px-6 pt-3 pb-1">
+                    <Breadcrumb><BreadcrumbList className="flex-nowrap">
                         <BreadcrumbItem><BreadcrumbLink href="/dashboard" className="text-xs">Dashboard</BreadcrumbLink></BreadcrumbItem>
                         <BreadcrumbSeparator />
                         <BreadcrumbItem>
@@ -786,12 +783,12 @@ const LeadDetailPage = () => {
                             </BreadcrumbLink>
                         </BreadcrumbItem>
                         <BreadcrumbSeparator />
-                        <BreadcrumbItem><BreadcrumbPage className="text-xs font-semibold text-primary">{fullName}</BreadcrumbPage></BreadcrumbItem>
+                        <BreadcrumbItem className="min-w-0"><BreadcrumbPage className="truncate text-xs font-semibold text-primary">{fullName}</BreadcrumbPage></BreadcrumbItem>
                     </BreadcrumbList></Breadcrumb>
                 </div>
-                <div className="px-6 pb-3 flex items-center justify-between gap-4">
+                <div className="px-4 sm:px-6 pb-3 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                     <div className="flex items-center gap-3 min-w-0">
-                        <button onClick={handleBackNavigation} className="p-1.5 rounded-lg hover:bg-soft text-muted-foreground transition-colors flex-shrink-0"><ArrowLeft size={18} /></button>
+                        <button type="button" onClick={handleBackNavigation} aria-label={`Back to ${backLabel}`} title={`Back to ${backLabel}`} className="p-1.5 rounded-lg hover:bg-soft text-muted-foreground transition-colors flex-shrink-0"><ArrowLeft size={18} /></button>
                         <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-[#0D9488] flex items-center justify-center text-white font-bold text-sm flex-shrink-0 shadow-sm">
                             {getInitials(lead.firstName, lead.lastName)}
                         </div>
@@ -809,7 +806,7 @@ const LeadDetailPage = () => {
                             </p>
                         </div>
                     </div>
-                    <div className="flex items-center gap-2 flex-shrink-0">
+                    <div className="flex flex-wrap items-center gap-2 sm:flex-shrink-0 sm:justify-end">
                         {lead.phone && <a href={`tel:${lead.phone}`} className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-border text-xs font-medium text-ink-2 hover:bg-soft transition-all"><Phone size={14} className="text-primary" />Call</a>}
                         {lead.email && <button type="button" onClick={() => setShowComposeEmail(true)} className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-border text-xs font-medium text-ink-2 hover:bg-soft transition-all"><Mail size={14} className="text-primary" />Email</button>}
                         {isConverted && <Link to={`/client-list/${lead.convertedToClientId}`}><Button variant="outline" size="sm" className="gap-1.5 text-green-600 border-green-200 hover:bg-green-50 text-xs"><ExternalLink size={14} />View Client</Button></Link>}
@@ -819,7 +816,7 @@ const LeadDetailPage = () => {
                 </div>
                 {/* Pipeline Progress Bar */}
                 {!isConverted && lead.status !== "LOST" && (
-                    <div className="px-6 pb-3"><PipelineProgress currentStatus={lead.status} /></div>
+                    <div className="px-4 sm:px-6 pb-3"><PipelineProgress currentStatus={lead.status} /></div>
                 )}
             </header>
 
@@ -828,9 +825,9 @@ const LeadDetailPage = () => {
 
                 {/* Convert/Converted Banner */}
                 {canConvert && (
-                    <div className="rounded-xl border border-green-200 bg-gradient-to-r from-green-50 to-emerald-50 p-4 flex items-center justify-between" style={{ animation: 'fadeSlideUp 0.35s ease both' }}>
-                        <div><h3 className="font-semibold text-green-800 text-sm">Ready to convert?</h3><p className="text-xs text-green-600 mt-0.5">Turn this lead into a client to unlock projects, invoicing, and more.</p></div>
-                        <Button size="sm" onClick={() => setShowConvertDialog(true)} className="bg-green-600 hover:bg-green-700 text-white gap-1.5 text-xs"><ArrowRightLeft size={14} />Convert to Client</Button>
+                    <div className="rounded-xl border border-green-200 bg-gradient-to-r from-green-50 to-emerald-50 p-4 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between" style={{ animation: 'fadeSlideUp 0.35s ease both' }}>
+                        <div className="min-w-0"><h3 className="font-semibold text-green-800 text-sm">Ready to convert?</h3><p className="text-xs text-green-600 mt-0.5">Turn this lead into a client to unlock projects, invoicing, and more.</p></div>
+                        <Button size="sm" onClick={() => setShowConvertDialog(true)} className="shrink-0 bg-green-600 hover:bg-green-700 text-white gap-1.5 text-xs"><ArrowRightLeft size={14} />Convert to Client</Button>
                     </div>
                 )}
                 {isConverted && (
@@ -850,15 +847,15 @@ const LeadDetailPage = () => {
                     ].map((s, i) => (
                         <div key={i} className="bg-card rounded-xl border border-border p-4 shadow-[0_1px_3px_rgba(0,0,0,0.08)] transition-all duration-200 hover:shadow-[0_4px_12px_rgba(0,0,0,0.12)] hover:-translate-y-0.5" style={{ animation: `fadeSlideUp 0.4s ease ${100 + i * 80}ms both` }}>
                             <div className="flex items-center gap-3">
-                                <div className={`w-10 h-10 rounded-lg ${s.bg} flex items-center justify-center ${s.color}`}>{s.icon}</div>
-                                <div><div className="text-xl font-bold text-foreground">{s.value}</div><div className="text-[11px] text-muted-foreground font-medium">{s.label}</div></div>
+                                <div className={`w-10 h-10 shrink-0 rounded-lg ${s.bg} flex items-center justify-center ${s.color}`}>{s.icon}</div>
+                                <div className="min-w-0"><div className="truncate text-lg font-bold text-foreground sm:text-xl" title={s.value}>{s.value}</div><div className="text-[11px] text-muted-foreground font-medium">{s.label}</div></div>
                             </div>
                         </div>
                     ))}
                 </div>
 
                 {isMobile && (
-                    <div className="sticky top-[78px] z-20 -mx-1 overflow-x-auto rounded-2xl bg-white/95 px-1 py-2 shadow-sm backdrop-blur">
+                    <div className="sticky top-0 z-20 -mx-4 overflow-x-auto border-b border-border bg-card px-3 py-2 shadow-sm">
                         <div className="flex gap-2 px-1">
                             {[
                                 { id: "overview", label: "Info" },
@@ -884,7 +881,7 @@ const LeadDetailPage = () => {
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
 
                     {/* CARD 1: Contact & Lead Info */}
-                    <div ref={infoSectionRef} className="bg-card rounded-xl border border-border p-5 shadow-[0_1px_3px_rgba(0,0,0,0.08)] hover:shadow-[0_4px_12px_rgba(0,0,0,0.12)] hover:-translate-y-0.5 transition-all" style={{ animation: 'fadeSlideUp 0.4s ease 200ms both' }}>
+                    <div ref={infoSectionRef} className="scroll-mt-16 bg-card rounded-xl border border-border p-5 shadow-[0_1px_3px_rgba(0,0,0,0.08)] hover:shadow-[0_4px_12px_rgba(0,0,0,0.12)] hover:-translate-y-0.5 transition-all" style={{ animation: 'fadeSlideUp 0.4s ease 200ms both' }}>
                         <div className="flex items-center justify-between mb-3 pb-3 border-b border-border">
                             <div className="flex items-center gap-2"><div className="w-7 h-7 rounded-lg bg-teal-soft flex items-center justify-center"><User size={14} className="text-teal" /></div><h3 className="text-sm font-semibold text-foreground">Contact Information</h3></div>
                         </div>
@@ -910,17 +907,19 @@ const LeadDetailPage = () => {
                         <div className="flex items-center justify-between mb-3 pb-3 border-b border-border">
                             <div className="flex items-center gap-2"><div className="w-7 h-7 rounded-lg bg-warning-soft flex items-center justify-center"><Home size={14} className="text-warning-ink" /></div><h3 className="text-sm font-semibold text-foreground">Property & Service</h3></div>
                         </div>
-                        <div className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
-                            {[
-                                { l: "Property Address", v: propertyAddr }, { l: "Property Type", v: lead.propertyType },
-                                { l: "Service Type", v: lead.serviceType }, { l: "Insurance Claim?", v: lead.isInsuranceClaim },
-                                { l: "Urgency", v: lead.urgencyLevel }, { l: "Homeowner?", v: lead.isHomeowner },
-                                { l: "Roof Age", v: lead.roofAge }, { l: "Roof Material", v: lead.currentRoofMaterial },
-                                { l: "Stories", v: lead.numberOfStories }, { l: "Previous Work", v: lead.previousRoofWork },
-                            ].filter(r => r.v).map((r, i) => (
-                                <div key={i} className="py-1"><p className="text-[10px] text-muted-foreground uppercase tracking-wider font-medium">{r.l}</p><p className="font-medium text-foreground">{r.v}</p></div>
-                            ))}
-                        </div>
+                        {propertyRows.length > 0 ? (
+                            <div className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
+                                {propertyRows.map((r, i) => (
+                                    <div key={i} className="py-1"><p className="text-[10px] text-muted-foreground uppercase tracking-wider font-medium">{r.l}</p><p className="font-medium text-foreground">{r.v}</p></div>
+                                ))}
+                            </div>
+                        ) : !lead.issueDescription && !lead.knownDamageType?.length ? (
+                            <div className="text-center py-8">
+                                <Home size={24} className="text-faint mx-auto mb-2" />
+                                <p className="text-xs text-muted-foreground">No property or service details yet</p>
+                                <button type="button" onClick={() => navigate("/leads", { state: { editLeadId: lead.id } })} className="mt-2 text-xs font-medium text-primary hover:text-teal">+ Add property details</button>
+                            </div>
+                        ) : null}
                         {lead.issueDescription && <div className="mt-3 pt-3 border-t border-border"><p className="text-[10px] text-muted-foreground uppercase tracking-wider font-medium mb-1">Issue Description</p><p className="text-sm text-foreground bg-soft p-3 rounded-lg">{lead.issueDescription}</p></div>}
                         {lead.knownDamageType && lead.knownDamageType.length > 0 && <div className="mt-3 flex flex-wrap gap-1.5">{lead.knownDamageType.map(d => <span key={d} className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-destructive-soft text-[#FF2E2D] flex items-center gap-0.5"><AlertTriangle size={10} />{d}</span>)}</div>}
                     </div>
@@ -985,7 +984,7 @@ const LeadDetailPage = () => {
                             <button onClick={() => navigate('/projects')} className="text-xs font-medium text-primary hover:text-teal">View All →</button>
                         </div>
                         {loadingProjects ? <div className="flex justify-center py-8"><Loader2 className="animate-spin text-primary" size={20} /></div> :
-                            relatedProjects.length === 0 ? <div className="text-center py-8"><DollarSign size={24} className="text-faint mx-auto mb-2" /><p className="text-xs text-muted-foreground">No projects linked to this lead yet</p></div> :
+                            relatedProjects.length === 0 ? <div className="text-center py-8"><DollarSign size={24} className="text-faint mx-auto mb-2" /><p className="text-xs text-muted-foreground">No deals linked to this lead yet</p></div> :
                                 <div className="space-y-2">{relatedProjects.slice(0, 4).map((project: any) => {
                                     const status = String(project.status || 'PENDING').toUpperCase();
                                     const statusColor = status === 'COMPLETED' ? 'bg-success-soft text-success-ink' : status === 'ON_HOLD' ? 'bg-warning-soft text-warning-ink' : status === 'CANCELLED' ? 'bg-destructive-soft text-destructive-ink' : 'bg-info-soft text-info-ink';
@@ -1136,7 +1135,7 @@ const LeadDetailPage = () => {
                     </div>
 
                     {/* CARD 12: Notes */}
-                    <div ref={notesSectionRef} className="bg-card rounded-xl border border-border p-5 shadow-[0_1px_3px_rgba(0,0,0,0.08)] hover:shadow-[0_4px_12px_rgba(0,0,0,0.12)] hover:-translate-y-0.5 transition-all" style={{ animation: 'fadeSlideUp 0.4s ease 1080ms both' }}>
+                    <div ref={notesSectionRef} className="scroll-mt-16 bg-card rounded-xl border border-border p-5 shadow-[0_1px_3px_rgba(0,0,0,0.08)] hover:shadow-[0_4px_12px_rgba(0,0,0,0.12)] hover:-translate-y-0.5 transition-all" style={{ animation: 'fadeSlideUp 0.4s ease 1080ms both' }}>
                         <div className="flex items-center justify-between mb-3 pb-3 border-b border-border">
                             <div className="flex items-center gap-2"><div className="w-7 h-7 rounded-lg bg-[#FEF9C3] flex items-center justify-center"><FileText size={14} className="text-[#CA8A04]" /></div><h3 className="text-sm font-semibold text-foreground">Notes</h3></div>
                         </div>
@@ -1151,7 +1150,7 @@ const LeadDetailPage = () => {
                     </div>
 
                     {/* CARD 13: Activity Timeline */}
-                    <div ref={activitySectionRef} className="bg-card rounded-xl border border-border p-5 shadow-[0_1px_3px_rgba(0,0,0,0.08)] hover:shadow-[0_4px_12px_rgba(0,0,0,0.12)] hover:-translate-y-0.5 transition-all" style={{ animation: 'fadeSlideUp 0.4s ease 1160ms both' }}>
+                    <div ref={activitySectionRef} className="scroll-mt-16 bg-card rounded-xl border border-border p-5 shadow-[0_1px_3px_rgba(0,0,0,0.08)] hover:shadow-[0_4px_12px_rgba(0,0,0,0.12)] hover:-translate-y-0.5 transition-all" style={{ animation: 'fadeSlideUp 0.4s ease 1160ms both' }}>
                         <div className="flex items-center justify-between mb-3 pb-3 border-b border-border">
                             <div className="flex items-center gap-2"><div className="w-7 h-7 rounded-lg bg-info-soft flex items-center justify-center"><Clock size={14} className="text-info-ink" /></div><h3 className="text-sm font-semibold text-foreground">Recent Activity</h3></div>
                         </div>
@@ -1169,7 +1168,7 @@ const LeadDetailPage = () => {
             </div>
 
             {isMobile && (
-                <div className="fixed inset-x-4 bottom-4 z-40 grid grid-cols-3 gap-2 rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/95 p-2 shadow-2xl backdrop-blur">
+                <div className="fixed inset-x-4 bottom-[calc(max(12px,env(safe-area-inset-bottom))+80px)] z-40 grid grid-cols-3 gap-2 rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/95 p-2 shadow-2xl backdrop-blur">
                     <Button
                         type="button"
                         variant="outline"
